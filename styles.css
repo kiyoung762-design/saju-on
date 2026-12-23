@@ -178,6 +178,14 @@ html[data-lang="hi"] .hero-badge::before{content:"🪷";margin-right:2px}
 html[data-lang="en"] .hero-title{letter-spacing:-.01em;color:var(--hero-accent)}
 html[data-lang="hi"] .hero-title{color:var(--hero-ink)}
 .hero-desc{margin-top:10px;font-size:13.5px;line-height:1.6;color:color-mix(in srgb, var(--hero-ink) 86%, transparent);max-width:520px}
+/* ko 입력 히어로 = 영화 포스터 표지 (포스터 글씨와 겹치는 배지·제목·낙관 텍스트는 숨김) */
+.hero-poster{display:none}
+html[data-lang="ko"] .hero{min-height:0;align-items:stretch;background:#0d0a08}
+html[data-lang="ko"] .hero-media,
+html[data-lang="ko"] .hero-overlay,
+html[data-lang="ko"] .hero-deco,
+html[data-lang="ko"] .hero-inner{display:none}
+html[data-lang="ko"] .hero-poster{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 
 /* seal (낙관) */
 .seal{
