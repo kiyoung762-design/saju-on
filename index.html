@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>운명 — 사주팔자</title>
+<meta name="description" content="운명(運命) — 생년월일시로 사주팔자 원국·오행·대운을 풀고 2027 정미년과 오늘의 기운까지 읽는 K-Four Pillars 사주 웹앱. 무료 · 가입 0 · 광고 0 · 서버 전송 0.">
+<meta name="theme-color" content="#faf6ef">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="운명">
+<meta property="og:title" content="운명 — 사주팔자 · K-Four Pillars">
+<meta property="og:description" content="네 기둥에 새겨진 운명을 읽다. 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="운명">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+          <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2.4" stroke-opacity=".9"/>
+          <circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="1" stroke-opacity=".45"/>
+          <rect x="20" y="20" width="10.5" height="10.5" rx="2" fill="currentColor" fill-opacity=".92"/>
+          <rect x="33.5" y="20" width="10.5" height="10.5" rx="2" fill="currentColor" fill-opacity=".38"/>
+          <rect x="20" y="33.5" width="10.5" height="10.5" rx="2" fill="currentColor" fill-opacity=".38"/>
+          <rect x="33.5" y="33.5" width="10.5" height="10.5" rx="2" fill="currentColor" fill-opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-name" data-i18n="appName">운명</span>
+      <span class="brand-hanja" aria-hidden="true">運命</span>
+    </a>
+    <div class="top-right">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="언어 선택">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+        <button type="button" data-lang="hi" aria-pressed="false">HI</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= INPUT VIEW ================= -->
+  <main id="viewInput" class="view view-input">
+    <section class="hero" id="hero">
+      <div class="hero-media" aria-hidden="true"></div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-deco" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <span class="seal seal-hero" aria-hidden="true"><span>運命</span></span>
+        <p class="hero-badge"><span data-i18n="formBadge">四柱命理 · 전통 만세력 계산</span></p>
+        <h1 class="hero-title" data-i18n="heroTitle">네 기둥에 새겨진 운명</h1>
+        <p class="hero-desc" data-i18n="heroDesc"></p>
+      </div>
+    </section>
+
+    <form id="form" class="card form-card" novalidate autocomplete="off">
+      <div class="field">
+        <label class="field-label" for="nameInput" data-i18n="nameLabel">이름 (선택)</label>
+        <input id="nameInput" class="input" type="text" maxlength="24" autocomplete="off" data-i18n-ph="namePh" placeholder="이름 또는 별명">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <span class="field-label" data-i18n="genderLabel">성별</span>
+          <div class="seg" role="radiogroup">
+            <label class="seg-item"><input type="radio" name="gender" value="M" checked><span data-i18n="male">남</span></label>
+            <label class="seg-item"><input type="radio" name="gender" value="F"><span data-i18n="female">여</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="calLabel">달력</span>
+          <div class="seg" role="radiogroup">
+            <label class="seg-item"><input type="radio" name="cal" value="solar" checked><span data-i18n="solar">양력</span></label>
+            <label class="seg-item"><input type="radio" name="cal" value="lunar"><span data-i18n="lunar">음력</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field field-leap" id="leapField" hidden>
+        <label class="toggle"><input type="checkbox" id="leapChk"><span class="toggle-dot" aria-hidden="true"></span><span data-i18n="leap">윤달</span></label>
+      </div>
+
+      <div class="field">
+        <span class="field-label" data-i18n="dateLabel">생년월일</span>
+        <div class="date-row">
+          <select id="yearSel" class="select" aria-label="year"></select>
+          <select id="monthSel" class="select" aria-label="month"></select>
+          <select id="daySel" class="select" aria-label="day"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="hourSel" data-i18n="timeLabel">태어난 시간</label>
+          <label class="toggle toggle-sm"><input type="checkbox" id="unknownChk"><span class="toggle-dot" aria-hidden="true"></span><span data-i18n="timeUnknown">시간 모름</span></label>
+        </div>
+        <div class="date-row time-row">
+          <select id="hourSel" class="select" aria-label="hour"></select>
+          <select id="minSel" class="select" aria-label="minute"></select>
+        </div>
+      </div>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <button type="submit" class="btn-primary" id="submitBtn">
+        <span class="btn-ico" aria-hidden="true">🔮</span><span data-i18n="submit">내 사주 보기</span>
+      </button>
+      <p class="form-hint" data-i18n="timeHint"></p>
+    </form>
+
+    <p class="disclaimer" data-i18n="disclaimer"></p>
+    <footer class="foot">
+      <a href="./privacy.html" data-i18n="privacy">개인정보처리방침</a>
+      <span class="foot-dot">·</span>
+      <span data-i18n="footerNote"></span>
+    </footer>
+  </main>
+
+  <!-- ================= RESULT VIEW ================= -->
+  <main id="viewResult" class="view view-result" hidden>
+    <section class="result-head card">
+      <span class="seal seal-stamp" id="resultSeal" aria-hidden="true"><span>運命</span></span>
+      <div class="result-head-text">
+        <p class="result-eyebrow" id="resultEyebrow"></p>
+        <h1 class="result-name" id="resultName"></h1>
+        <p class="result-meta" id="resultMeta"></p>
+      </div>
+      <button type="button" class="btn-ghost" id="editBtn" data-i18n="editInput">다시 입력</button>
+    </section>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="사주 메뉴">
+      <button type="button" role="tab" class="tab is-active" data-tab="chart" aria-selected="true"><span class="tab-ico">🔮</span><span data-i18n="tab1">내 사주</span></button>
+      <button type="button" role="tab" class="tab" data-tab="yun" aria-selected="false"><span class="tab-ico">📜</span><span data-i18n="tab2">대운·2027</span></button>
+      <button type="button" role="tab" class="tab" data-tab="compat" aria-selected="false"><span class="tab-ico">💞</span><span data-i18n="tab3">궁합</span></button>
+      <button type="button" role="tab" class="tab" data-tab="share" aria-selected="false"><span class="tab-ico">🗂</span><span data-i18n="tab4">저장·공유</span></button>
+    </nav>
+
+    <div id="tab-chart" class="tab-panel" role="tabpanel"></div>
+    <div id="tab-yun" class="tab-panel" role="tabpanel" hidden></div>
+    <div id="tab-compat" class="tab-panel" role="tabpanel" hidden></div>
+    <div id="tab-share" class="tab-panel" role="tabpanel" hidden></div>
+
+    <p class="disclaimer" data-i18n="disclaimer"></p>
+    <footer class="foot">
+      <a href="./privacy.html" data-i18n="privacy">개인정보처리방침</a>
+      <span class="foot-dot">·</span>
+      <span data-i18n="footerNote"></span>
+    </footer>
+  </main>
+</div>
+
+<div id="loading" class="loading" hidden aria-live="polite">
+  <div class="loading-inner">
+    <span class="seal seal-loading" aria-hidden="true"><span>運命</span></span>
+    <p id="loadingText" data-i18n="loading">사주를 펼치는 중…</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="./vendor/lunar.js"></script>
+<script src="./js/saju.js"></script>
+<script src="./js/content.ko.js"></script>
+<script src="./js/content.en.js"></script>
+<script src="./js/content.ja.js"></script>
+<script src="./js/content.hi.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

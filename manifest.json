@@ -1,0 +1,20 @@
+{
+  "name": "운명 — 사주팔자 · K-Four Pillars of Destiny",
+  "short_name": "운명",
+  "id": "/saju-on/",
+  "description": "네 기둥에 새겨진 운명을 읽다. 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합. 무료 · 가입 0 · 광고 0 · 서버 전송 0.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ef",
+  "theme_color": "#faf6ef",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

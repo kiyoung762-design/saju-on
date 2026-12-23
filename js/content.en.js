@@ -1,0 +1,334 @@
+/* Unmyeong — English (EN) content: Obsidian Velvet · Champagne Gold · Tarot Art-Deco theme */
+window.UNMYEONG_DATA = window.UNMYEONG_DATA || {};
+window.UNMYEONG_DATA.en = {
+  meta: {
+    title: 'Unmyeong — K-Four Pillars of Destiny', sub: 'K-Four Pillars · Destiny', tagline: 'Read the destiny carved in your four pillars',
+    htmlLang: 'en'
+  },
+  ui: {
+    appName: 'Unmyeong', appHanja: '運命',
+    heroTitle: 'Your Destiny, Carved in Four Pillars',
+    heroDesc: 'Enter your birth date and hour. Read your Four Pillars chart, the Five Elements, your 10-year luck cycles, the 2027 Fire Goat year — and the current of today.',
+    formBadge: 'K-Four Pillars · Authentic Lunar Calendar',
+    nameLabel: 'Name (optional)', namePh: 'Name or nickname',
+    genderLabel: 'Gender', male: 'Male', female: 'Female',
+    calLabel: 'Calendar', solar: 'Solar', lunar: 'Lunar', leap: 'Leap month',
+    dateLabel: 'Birth date', yearUnit: 'Year', monthUnit: 'Month', dayUnit: 'Day',
+    timeLabel: 'Birth time', timeUnknown: 'Time unknown', hourUnit: 'h', minuteUnit: 'min',
+    timeHint: '23:00–23:59 falls in the Rat hour (子時) and attaches to the next day. If unknown, we read three pillars.',
+    timeUnknownNote: 'Time unknown — read as three pillars (six characters) without the Hour pillar.',
+    submit: 'Reveal My Destiny',
+    loading: 'Unfolding your chart…',
+    privacy: 'Privacy Policy',
+    disclaimer: 'This reading is traditional Korean Four-Pillars (Myeongni-hak) content for reference only and cannot be grounds for medical, legal, or investment decisions.',
+    footerNote: 'Every calculation and record stays on this device · zero server uploads',
+    tab1: 'My Chart', tab2: 'Cycles · 2027', tab3: 'Chemistry', tab4: 'Save · Share',
+    editInput: 'Edit input',
+    chartTitle: 'The Four Pillars', chartSub: '四柱原局',
+    hourPillar: 'Hour', dayPillar: 'Day', monthPillar: 'Month', yearPillar: 'Year',
+    hourPillarHanja: '時柱', dayPillarHanja: '日柱', monthPillarHanja: '月柱', yearPillarHanja: '年柱',
+    timeUnknownCol: 'Time unknown', timeUnknownColSub: '時未知',
+    stem: 'Stem', branch: 'Branch', dayMaster: 'Day Master', tenGod: 'Ten God',
+    twelveStage: '12 Stages', hiddenStem: 'Hidden Stems', naYin: 'Na Yin',
+    elementBalance: 'Five Elements Balance', chars: 'chars',
+    excessWarn: 'EXCESS WATCH', deficitWarn: 'DEFICIT ALERT', lowWarn: 'LOW',
+    neededEnergy: 'The Element You Need', yongsin: 'Favorable (用神)', huisin: 'Ally (喜神)', gisin: 'Drain (忌神)',
+    strengthStrong: 'Strong Day Master (身强)', strengthWeak: 'Weak Day Master (身弱)',
+    luckyColor: 'Lucky Color', luckyNumbers: 'Lucky Numbers', luckyDir: 'Lucky Direction', remedy: 'Remedy',
+    deepReading: 'Deep Reading', deepReadingSub: 'Blunt Truth',
+    cardPersona: 'The Core', cardMask: 'The Mask', cardMoney: 'Money Leak',
+    cardRelation: 'Relationship Trap', cardThorn: 'The Forbidden Nerve',
+    cardWork: 'Work & Calling', cardLove: 'Love', cardHealth: 'Health Watch',
+    daYunTitle: '10-Year Luck Cycles', daYunSub: '大運 · Decennial Currents',
+    daYunForward: 'Forward (順行)', daYunBackward: 'Reverse (逆行)',
+    daYunRule: 'Direction is set by the yin/yang of your birth-year stem and your gender.',
+    daYunStart: 'Cycles begin', daYunStartFmt: 'around age {age} ({year})',
+    daYunNow: 'NOW', daYunNowAge: 'You are {age} now',
+    daYunPre: 'Before cycles', daYunAgeUnit: '', daYunYears: 'span',
+    year2027Title: '2027 · Year of the Fire Goat', year2027Sub: '丁未年 · Yin Fire over Earth',
+    overall: 'Overall', wealth: 'Wealth', work: 'Work', relationship: 'Relationships',
+    watchMonths: 'Months to Watch', goodMonths: 'Tailwinds',
+    yearScoreLabel: '2027 Energy Index',
+    monthApprox: ['~Feb 4 – Mar 5', '~Mar 6 – Apr 4', '~Apr 5 – May 5', '~May 6 – Jun 5', '~Jun 6 – Jul 6', '~Jul 7 – Aug 7', '~Aug 8 – Sep 7', '~Sep 8 – Oct 7', '~Oct 8 – Nov 6', '~Nov 7 – Dec 6', '~Dec 7 – Jan 4', '~Jan 5 – Feb 3'],
+    monthName: 'Month', lunarMonth: 'lunar', monthLabelFmt: 'Month {n}',
+    yearAvoidLabel: 'How to Evade It',
+    todayTitle: "Today's Fortune", todaySub: '今日 일진 · Daily Current', todayIljin: "Today's Pillar",
+    todayScore: "Today's Current", todayAdvice: 'One-line Advice', todayDo: 'Recommended', todayAvoid: 'Avoid',
+    scoreUnit: 'pts',
+    compatTitle: 'Chemistry Reading', compatSub: 'Two Souls · 二人의 氣',
+    compatMe: 'Me', compatPartner: 'Partner', compatNamePh: "Partner's name (optional)",
+    compatSubmit: 'Read Chemistry', compatScore: 'Chemistry Score',
+    compatGood: 'What Works', compatWarn: 'What to Watch', compatAdvice: 'One-line Advice', compatThorn: 'Each Other’s Forbidden Nerve',
+    compatEmpty: 'Enter your partner’s birth date to align your two currents.',
+    compatFallbackGood: 'No special combination — yet a respectful pair like this lasts a long time.',
+    compatFallbackWarn: 'No fatal clashes. Trying to change each other is what will wear you out.',
+    saveTitle: 'Save My Chart', savedTitle: 'Saved Charts', saveBtn: 'Save this chart',
+    load: 'Load', del: 'Delete', savedEmpty: 'No saved charts yet. Add a name and save one.',
+    savedToast: 'Saved.', loadedToast: 'Loaded.', deletedToast: 'Deleted.',
+    shareTitle: 'Share Card', shareSub: 'Image · Text',
+    savePng: 'Save Image (PNG)', copyText: 'Copy Text', copiedToast: 'Copied.',
+    sharePreviewAlt: 'Shareable Four Pillars summary card',
+    cardFooter: 'Unmyeong · Traditional Myeongni-hak reference content',
+    errInvalidDate: 'That date does not exist. Please check your birth date.',
+    errInvalidLunar: 'That date does not exist on the lunar calendar. Check the leap-month toggle.',
+    errGeneric: 'Please check your input.',
+    langAria: 'Choose language',
+    resultFor: '{name}’s Chart',
+    resultForAnon: 'My Chart',
+    solarShort: 'Solar', lunarShort: 'Lunar', leapShort: 'leap',
+    ageAt: 'age {age}',
+    fortuneYear: '2027 Fire Goat',
+    clashNote: 'This year clashes your Day branch (沖) — body and bonds shake easily. Do not rush big contracts, moves, or surgery.',
+    noClashNote: 'No clash with your Day branch. No sudden fire — keep the basics and you win.',
+    yongsinReasonStrongControl: 'Your Day Master is strong, so the element that controls it is your medicine.',
+    yongsinReasonStrongDrain: 'Your Day Master is strong with no controller — the element that drains it is your medicine.',
+    yongsinReasonWeak: 'Your Day Master is weak, so the element that feeds it is your medicine.',
+    elemLackSentence: 'Missing or low energy: {elems}.',
+    strengthExplainStrong: 'More than half of your chart feeds you — your drive is heavy, and control is the weak spot.',
+    strengthExplainWeak: 'Less than half of your chart feeds you — without support you sway; you must train endurance.',
+    shareCardSub: '四柱 · 運命',
+    shareScoreLabel: "Today's Current",
+    unknown: 'Unknown'
+  },
+  tenGodNames: {
+    비견: 'Companion', 겁재: 'Rival', 식신: 'Eating God', 상관: 'Hurting Officer', 편재: 'Indirect Wealth',
+    정재: 'Direct Wealth', 편관: 'Seven Killings', 정관: 'Direct Officer', 편인: 'Indirect Resource', 정인: 'Direct Resource'
+  },
+  dishiNames: {
+    '장생': 'Birth', '목욕': 'Bath', '관대': 'Cap', '임관': 'Office', '제왕': 'Peak', '쇠': 'Decline',
+    '병': 'Illness', '사': 'Death', '묘': 'Tomb', '절': 'Cutoff', '태': 'Womb', '양': 'Nurture'
+  },
+  elems: {
+    목: {
+      name: 'Wood (木)', key: 'Growth · Planning · Expansion',
+      excess: 'Stubbornness and drive overheat — you push people out of the way, start hard, and finish weak. Anger stacks in the liver and muscles.',
+      deficit: 'The nerve to open a game and the long vision wobble. You get dragged by others’ decisions and start too slowly.',
+      remedy: 'Dawn walks, green plants, long breaths. Never postpone a decision; start one small thing every day.',
+      color: 'Emerald · Green', numbers: '3 · 8', dir: 'East', activity: 'Walks · Gardening · Reading'
+    },
+    화: {
+      name: 'Fire (火)', key: 'Expression · Passion · Need for Approval',
+      excess: 'Emotion flies out first and words wound; mood spending drains your money. Watch blood pressure, heart, and insomnia.',
+      deficit: 'Passion and expression go cold and flat; hiding your interior earns you misunderstandings. Relationships turn grey.',
+      remedy: 'Sunlight, red accents, laughing with good company. No late-night rage; 30 minutes of cardio.',
+      color: 'Coral · Red', numbers: '2 · 7', dir: 'South', activity: 'Sun walks · Singing · Socializing'
+    },
+    토: {
+      name: 'Earth (土)', key: 'Center · Trust · Accumulation',
+      excess: 'Stubbornness and worry harden into refusal to change. The body feels heavy — stomach and weight signal first.',
+      deficit: 'Your center sways, so you lean on people; holding money and promises is hard. Drifting without roots.',
+      remedy: 'Regular meals, barefoot walking on soil, yellow foods. Practice saying no; automate savings.',
+      color: 'Ochre · Yellow', numbers: '5 · 10', dir: 'Center (SW · NE)', activity: 'Hiking · Cooking · Decluttering'
+    },
+    금: {
+      name: 'Metal (金)', key: 'Decisiveness · Principle · Order',
+      excess: 'The blade stands upright — you judge and cut people off. Lungs, colon, joints, and skin dry out.',
+      deficit: 'You cannot cut what must be cut and keep clutching what is gone. Principles slip, decisions slow, losses follow.',
+      remedy: 'White, metal objects, breathwork. Bed before 11 pm; finish one unfinished thing.',
+      color: 'Silver · White', numbers: '4 · 9', dir: 'West', activity: 'Strength training · Tidying · Breathwork'
+    },
+    수: {
+      name: 'Water (水)', key: 'Wisdom · Fluidity · Ocean of Feeling',
+      excess: 'Thoughts whirl into anxiety, insomnia, indecision; fear makes you drop chances. Kidneys, bladder, coldness.',
+      deficit: 'Wisdom and flexibility dry up; feeling dries into stubbornness and stiffness. Not enough rest.',
+      remedy: 'Drink water often, navy and black, night walks and journaling. Decide in the morning; do not postpone.',
+      color: 'Navy · Black', numbers: '1 · 6', dir: 'North', activity: 'Swimming · Meditation · Journaling'
+    }
+  },
+  dayMaster: {
+    甲: {
+      title: 'Jia Wood (甲) · The Towering Great Tree',
+      persona: 'You draw the map and walk in front. Once a goal hooks you, nobody talks you out of it — and you cannot stand being steered from behind.',
+      mask: 'Calm and commanding outside; inside, you are razor-sensitive to whether you are truly respected. One hint of being brushed aside and you quietly close the door.',
+      money: 'Leaks through pride, footing the bill, and stubbornly pouring more into whatever you started. The bigger the money, the more “partnership” and “guarantee” talk will test you — put every outflow on paper.',
+      relation: 'You grade people by your own standard, then resent the weight of favors you could not refuse. Stop quietly expecting “I did this much for you” to be repaid — that is what keeps bonds alive.',
+      thorn: 'Public dismissal, a bossy tone, and anyone casually eyeing your seat. Touch these three and your patience hits zero at once.',
+      work: 'Planning, founding, sales, teaching — anything where you build the board and put your name on it. You bloom as the owner, not the hand.',
+      love: 'You lead and prove love through responsibility. Words stay short, so partners often miss your heart; pride keeps you from apologizing first.',
+      health: 'Liver, gallbladder, neck, shoulders, muscular tension. Swallowed anger climbs as headaches and a locked neck — loosen your body for 30 minutes a day.'
+    },
+    乙: {
+      title: 'Yi Wood (乙) · The Vine That Bends but Never Breaks',
+      persona: 'Soft on the surface with a fierce survival instinct. Rather than push with force, you read the room, bend toward the best opening, and outlast everyone.',
+      mask: 'You smile and go along outside; inside, you keep a score for every person. Grievances go unsaid, pile up, and one day you simply turn away.',
+      money: 'People, favors, and walking on eggshells bleed your wallet. You also soothe your mood with decor, beauty, and small luxuries — auto-transfer savings first, spend only what is left.',
+      relation: 'You want to lean on someone and pull away for fear of being left, at the same time. Stop testing people with comparisons; say the grievance on the spot in one sentence.',
+      thorn: 'Being ignored and being abandoned. The moment you sense “you do not matter,” you leave silently — and forever.',
+      work: 'Planning, design, counseling, sales, service — anything that reads and matches the human heart. You rise as the adaptable operator inside a strong organization.',
+      love: 'You give everything, and you quietly expect the same back. Give freely, but if you make someone your whole world, the bond starts to bend.',
+      health: 'Liver, nerves, digestion. Worry steals sleep and hardens your stomach. Deliberately keep time alone; cut caffeine and all-nighters.'
+    },
+    丙: {
+      title: 'Bing Fire (丙) · The Sun That Lights the World',
+      persona: 'You are the center of the atmosphere wherever you go. Emotions show on your face and decisions move like fire. You were born pulling people in.',
+      mask: 'Easygoing and bright outside; inside you sink fast when attention moves away. The bigger the shine, the bigger the void when you are not recognized.',
+      money: 'Leaks through mood, showing off, and treating everyone. You earn big, but keeping is the problem — open a separate account and build an untouchable sum first.',
+      relation: 'When anger rises, words leave first and cut people; when it cools, you regret. A ten-second pause before you speak will change your life more than any apology.',
+      thorn: 'Dismissal and cold indifference. Being ignored — not even hated — is your greatest insult.',
+      work: 'Sales, broadcasting, marketing, business — stages where you stand in front of people and generate heat. Buried alone, you show less than half your power.',
+      love: 'You express boldly and give generously, but you tire if the other does not match your heat. Do not mistake a slower pace for disloyalty.',
+      health: 'Heart, blood pressure, eyes, inflammation. Excitement and overwork go straight to your arteries. Cut late-night rage and caffeine binges.'
+    },
+    丁: {
+      title: 'Ding Fire (丁) · The Candle and Star in the Dark',
+      persona: 'Small but deep — an observer who reads what is inside others. You pour all your light onto one person, and once resolved, you will not bend no matter how gentle you look.',
+      mask: 'Warm and docile outside; inside you are hot and sensitive like an ember. You never say what hurt you — you remember it and turn away at the decisive moment.',
+      money: 'Money leaks for feelings and people. You open your wallet to comfort, gift, and help — then nothing is left for you. Set a hard ceiling on help.',
+      relation: 'You give your whole heart and quietly expect the same, then test people because you hate being fully seen. Say your expectation out loud or it becomes resentment.',
+      thorn: 'Betrayal and lies. Once you see your sincerity was used, you blow out the flame and never look back.',
+      work: 'Art, counseling, research, planning, education — delicate, penetrating work that heals people. You shine moving one person deeply, not a crowd.',
+      love: 'You bet everything on one person. When they cannot measure the size of your heart, hurt piles up — do not test silently; say what you want.',
+      health: 'Heart, nerves, eyes, insomnia. Thoughts chase each other at night and sleep escapes. Screens off before bed; warm tea and slow breath to even the flame.'
+    },
+    戊: {
+      title: 'Wu Earth (戊) · The Mountain That Does Not Move',
+      persona: 'Weighty and trustworthy. You speak slowly, keep every word you give, and when crisis arrives, your strength to hold firm comes out.',
+      mask: 'Silent and composed outside; inside, pride and calculation run fine and deep. You rarely share your inner world — even those close to you do not really know you.',
+      money: 'You insist on big spending and push it through, and stand as guarantor out of loyalty only to be tied down for years. With family, separate money on paper.',
+      relation: 'You seem accepting, but your standard has hardened and you refuse change. Often you only hold on after the other has left, tired of the silence.',
+      thorn: 'Broken trust and being made to look foolish. Once faith cracks, you never rebuild it.',
+      work: 'Real estate, construction, management, administration, distribution — building foundations and controlling people and resources. You fit the long game, not the fast flip.',
+      love: 'Taciturn, you save words and show love through action. Remember: they want words, while you keep trying to prove it with work.',
+      health: 'Stomach, spleen, weight, blood sugar. Swallowed emotion lands in the body. Cut late-night food and salt; walk to empty your gut.'
+    },
+    己: {
+      title: 'Ji Earth (己) · The Rich Field That Grows Everything',
+      persona: 'A practical, attentive mediator. You seem to accept everything politely while calculating firmly inside — and eventually steer things exactly where you wanted.',
+      mask: 'Gentle and accommodating outside; inside, anxiety and arithmetic tangle. The one who endures and then explodes all at once — that is this chart.',
+      money: 'Either you hoard out of fear, or you give out of affection and lose the whole thing. Save wisely, but draw the line between money you are too anxious to spend and money you give away.',
+      relation: 'You endure and endure and then collapse at one word from them — always understanding them, never saying your own side. Speak before it piles up.',
+      thorn: 'Disrespect and unfairness. The moment you feel you are the only one losing, you quietly close the account in your heart.',
+      work: 'Service, counseling, accounting, cooking, education, farming — caring for people and running a household. You are stronger behind the system than in front of it.',
+      love: 'You accept people as they are and take care of them, but without return the hurt is stored for years. Do not let “I give” hide “I want” — say what you want directly.',
+      health: 'Digestion, blood sugar, weight, swelling. Too much thinking injures the spleen. Eat on schedule; put night thoughts on paper, not in your body.'
+    },
+    庚: {
+      title: 'Geng Metal (庚) · The Forging Steel and Blade',
+      persona: 'Fast decisions, iron loyalty. Right and wrong are clear to you, and once you decide, you cut clean without regret. People fear you — and still trust your judgment.',
+      mask: 'Open and bold outside; inside you store wounds for a long time. Not showing anger does not mean understanding — it means the blade is still sheathed.',
+      money: 'You open your wallet for bold bets and for brothers in arms. The urge to win big in one shot is what empties you — stake only a slice of your assets.',
+      relation: 'Your directness cuts people around you. When you cut someone off, you do it once and completely, and they leave without even knowing why. Pause one beat; give the verdict, then the reasons.',
+      thorn: 'Betrayal and a knife in the back. Once loyalty you trusted is broken, that person is deleted from your life.',
+      work: 'Law, military, engineering, construction, machinery, surgery, sales — work that needs principle and decision. You gain power where you stand in front and take responsibility.',
+      love: 'You love through action and duty more than words. But if your bluntness wounds them, apologize at once — apologizing does not make you weak.',
+      health: 'Lungs, colon, airways, joints, skin. Anger and dryness stiffen the body. Cut late-night drink and smoke; take time every day to breathe deep.'
+    },
+    辛: {
+      title: 'Xin Metal (辛) · The Jewel and the Needle',
+      persona: 'Rare aesthetic sense and pride. Neat and refined outside; inside, a delicate tongue and perfectionism. Even the smallest misalignment is hard for you to forgive.',
+      mask: 'Graceful and unhurried outside; inside, the standard “can nobody even do this right?” turns like a blade. Catching every word-ending wears people out.',
+      money: 'Weak against beauty and face. You must choose the good one or you cannot relax — leave any purchase overnight before you buy.',
+      relation: 'High expectations make every small disappointment stick. Before pointing out their clumsy part, recall three good things about them.',
+      thorn: 'Being ignored, losing face, messiness, unfairness. When manners are disregarded, you quietly start sharpening your knife.',
+      work: 'Design, finance, law, craft, planning, medicine — work that demands precision and taste. Nobody keeps up where you refine the details.',
+      love: 'You care deeply, but love that wants to fix the other becomes a wound. Remember: a lover is a rough stone polished together, not a finished product.',
+      health: 'Lungs, bronchials, skin, allergies. Precision becomes illness as sleep and breath get shallow. Air the room often; allow “good enough” instead of perfect.'
+    },
+    壬: {
+      title: 'Ren Water (壬) · The Sea That Accepts Everything',
+      persona: 'Vast curiosity and scale. You flow flexibly and see the big board, and once you fix a direction you swallow everything in your path. Moods turn just as fast.',
+      mask: 'Free and offhand outside; inside, someone hiding loneliness. However many people surround you, not one of them has seen all of you.',
+      money: 'Strong on the big picture, careless with small spending. All-in on one big bet is how you shake — stake only what you can afford to lose.',
+      relation: 'Many people around you, yet no one enters the deep room. Trust takes you time — tell the ones who stay, once, that you are lonely.',
+      thorn: 'Confinement and interference. Try to control your flow and you will drift away fastest.',
+      work: 'Planning, distribution, trade, content, sales, logistics — large boards with strong currents. You gain momentum in the open, not in a cage.',
+      love: 'You cannot stand boredom and may sway toward novelty. You fit love that gives freedom, but you must tend their anxiety too or the bond snaps.',
+      health: 'Kidneys, bladder, circulation, cold body. All-nighters and heavy drinking chill you. Warm water, enough sleep, regular exercise to warm the flow.'
+    },
+    癸: {
+      title: 'Gui Water (癸) · The Dew and Rain That Seeps in Silence',
+      persona: 'Swift intuition and deep interior. Gentle and quiet outside; inside, cool judgment and a rebellious streak never stop moving.',
+      mask: 'Soft and obedient outside; inside, you have already decided everything and are only waiting. Because you hide so much, people find it hard to know the real you.',
+      money: 'You seem to save quietly, yet anxiety triggers impulse buys and big money never accumulates. Auto-transfer on payday first; spend only what remains.',
+      relation: 'You keep many secrets, so even those closest to you can feel lonely beside you. You need not reveal everything — open a little to those you trust.',
+      thorn: 'Exposing your secrets and prying into your interior. These two you never forgive.',
+      work: 'Art, research, counseling, planning, medicine — quiet, deep dives. You are more accurate observing and discerning than standing in front.',
+      love: 'Once you open, you fall deep; once closed, you rarely open. Give at least one sentence so they do not mistake your silence for coldness.',
+      health: 'Kidneys, reproductive system, swelling, low mood. Stagnant thoughts make the body swell. Get sunlight by day; at night, move your body instead of thinking.'
+    }
+  },
+  ss: {
+    비견: { year: 'A year to raise your own flag. Rivals multiply and your will hardens — so count your partner’s share and your spending.', today: 'Push your own agenda — it works. Comparing yourself to others is meaningless today.' },
+    겁재: { year: 'The urge to bet everything in one shot is strong. Lend and it is gone; partner and the share breaks. Tighten your wallet and your signature.', today: 'Close your wallet. Lending or investing together loses today.' },
+    식신: { year: 'Hidden talent turns into value — food, content, skill. Ship it steadily, as if letting water flow, and it becomes money.', today: 'A good day to eat, express, and make. Put out one idea.' },
+    상관: { year: 'Your words and talents spin like blades. You will collide with superiors — prove with documents and results, not emotional rebuttals.', today: 'Words sharpen easily. Write it down instead of saying it straight.' },
+    편재: { year: 'The board widens and chances pour in. Spending grows with every catch — focus on one or lose them all.', today: 'Opportunity shows, and so does spending. Grab only the best one.' },
+    정재: { year: 'What you built steadily finally turns to cash. But do not go stiff in comfort or you miss the next opening.', today: 'Steady work turns straight into money. No reckless gamble.' },
+    편관: { year: 'Tests and pressure rush in. Endure and it becomes honor — head-on fights and emotional rebuttals are poison.', today: 'Pressure and nagging are loud. Do not argue back; answer with results.' },
+    정관: { year: 'Responsibility and a seat are handed to you. Keep contracts, papers, and rules and trust becomes capital. Do not lose your spine.', today: 'Rules and courtesy win. Handle documents and promises and trust accrues.' },
+    편인: { year: 'A year when intuition and secrets deepen. Think and never act, and gloom and isolation follow.', today: 'Intuition is sharp. Do not just grow thoughts — execute one thing.' },
+    정인: { year: 'Learning, mentors, and protection come in. But settle too safely and growth stops.', today: 'Study, counsel, and rest are medicine. Take a mentor’s words to heart.' }
+  },
+  groups: {
+    비겁: {
+      money: 'Money leaks to peers, loyalty, and rivalry. Never co-invest or stand as guarantor.',
+      work: 'It resolves when you go independent and lead under your own name. Competing with your own side is poison.',
+      love: 'Fights over the steering wheel cool the room. Choose expression over stubbornness.',
+      activity: 'Exercise or co-work with peers',
+      avoid: 'Lending · partnerships · impulse buys',
+      advice: 'Never stake money together; keep your name and put any partnership on paper.'
+    },
+    식상: {
+      money: 'Talent, content, and skill convert to money. It leaks through words — and earns through words.',
+      work: 'New attempts, a move, or a new pitch work. Prove it with documents and results.',
+      love: 'Expression and gestures land. Nitpicking and nagging backfire.',
+      activity: 'Writing · video · cooking · presenting',
+      avoid: 'Emotional bluntness · arguing with superiors',
+      advice: 'Do not win with words — show the output.'
+    },
+    재성: {
+      money: 'Cash flow opens. But if greed leads, spending grows with it.',
+      work: 'Favorable for sales, contracts, monetization. Rush and your weak spot shows.',
+      love: 'Practicality and attraction at once. Do not wound feelings when talking money.',
+      activity: 'Sales · settling accounts · planning purchases',
+      avoid: 'Overexpansion · oversized bets',
+      advice: 'Chase profit ahead of skill and you collapse in one shot.'
+    },
+    관성: {
+      money: 'Rules, position, and duty bring money. Watch fines, contracts, paperwork.',
+      work: 'Promotion, exams, official seats. Hold under pressure and the next seat is yours.',
+      love: 'Responsibility, marriage, promises are the theme. Control feels like a cage.',
+      activity: 'Documents · exams · sorting promises',
+      avoid: 'Head-on showdowns · emotional rebuttals',
+      advice: 'Avoid head-on fights and emotional comebacks — win with papers and procedure.'
+    },
+    인성: {
+      money: 'Protection and mentors arrive, yet too much thinking slows action and ties money up.',
+      work: 'Study, credentials, documents, planning. Delay decisions and you miss chances.',
+      love: 'Care overflows and can smother. Lower your expectations.',
+      activity: 'Reading · study · counseling · rest',
+      avoid: 'Thinking only · postponing decisions',
+      advice: 'Do not pile up thoughts — put a date on it and execute.'
+    }
+  },
+  compat: {
+    items: {
+      stemHe: 'Day-stem harmony (天干合) — your natures pull toward each other: {text}',
+      stemClash: 'Day-stem clash — opposite ways of expressing, small things spark: {text}',
+      stemSame: 'Same Day stem — you know each other too well; kinship and rivalry at once.',
+      elemGen: 'Day elements generate — one naturally nourishes the other: {text}',
+      elemCtrl: 'Day elements control — each presses on the other. Watch the power struggle: {text}',
+      elemSame: 'Same Day element — comfortable, but together you overheat.',
+      branchHe: 'Day-branch union (六合) — bodies and daily rhythms fit: {text}',
+      branchClash: 'Day-branch clash (六沖) — habits and home views collide head-on: {text}',
+      branchHarm: 'Day-branch harm (害) — fine on the surface, festering inside: {text}',
+      branchSame: 'Same Day branch — daily rhythms are alike and easy.',
+      branchTriple: 'Day-branch trine (三合) — aimed at the same goal, you are a force: {text}',
+      extraHe: '{text} more branch unions — the thread of fate is tightly woven.',
+      extraClash: '{text} more branch clashes — surroundings, family, or work shake the bond.',
+      fill: 'Element fill {text} — your partner supplies what is empty in you.',
+      overlap: 'Overlapping excess {text} — the same stubbornness collides and neither bends.'
+    },
+    bands: [
+      { min: 80, text: 'A destined pair. But do not take each other’s effort for granted because it is easy.' },
+      { min: 65, text: 'A good match. Yield one thing each and it lasts.' },
+      { min: 50, text: 'A pair that meets halfway. Lower expectations and it gets easier.' },
+      { min: 35, text: 'Different grains. Do not try to change each other — set rules and you hold.' },
+      { min: 0, text: 'Heavy friction. Keep distance and separate space, always.' }
+    ]
+  },
+  share: {
+    tagline: 'Destiny in Four Pillars',
+    labels: { yongsin: 'Favorable', dayMaster: 'Day Master', today: "Today's Current" }
+  }
+};
