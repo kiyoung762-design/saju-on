@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<div class="aura-fx" aria-hidden="true"></div>
 <div class="app" id="app">
 
   <header class="topbar">
@@ -38,6 +39,7 @@
       <span class="brand-hanja" aria-hidden="true">運命</span>
     </a>
     <div class="top-right">
+      <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true" aria-label="배경음 켜짐 — 누르면 끄기" title="배경음 켜짐 — 누르면 끄기">🔊</button>
       <div class="lang-switch" id="langSwitch" role="group" aria-label="언어 선택">
         <button type="button" data-lang="ko" aria-pressed="true">KO</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -172,6 +174,7 @@
 <script src="./js/content.en.js"></script>
 <script src="./js/content.ja.js"></script>
 <script src="./js/content.hi.js"></script>
+<script src="./js/sound.js"></script>
 <script src="./js/app.js"></script>
 </body>
 </html>

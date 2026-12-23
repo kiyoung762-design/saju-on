@@ -21,6 +21,38 @@
   function elemName(e) { return D().elems[e].name; }
   function tenGodName(ss) { return D().tenGodNames[ss] || ss; }
   function dishiName(d) { return D().dishiNames[d] || d; }
+
+  /* 천간·지지의 언어별 독음 — 한글 독음은 ko에서만, EN 로마자 · JA 히라가나 · HI 데바나가리 */
+  var READ = {
+    ko: {
+      gan: ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'],
+      zhi: ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해']
+    },
+    en: {
+      gan: ['Gap', 'Eul', 'Byeong', 'Jeong', 'Mu', 'Gi', 'Gyeong', 'Sin', 'Im', 'Gye'],
+      zhi: ['Ja', 'Chuk', 'In', 'Myo', 'Jin', 'Sa', 'O', 'Mi', 'Sin', 'Yu', 'Sul', 'Hae']
+    },
+    ja: {
+      gan: ['きのえ', 'きのと', 'ひのえ', 'ひのと', 'つちのえ', 'つちのと', 'かのえ', 'かのと', 'みずのえ', 'みずのと'],
+      zhi: ['ね', 'うし', 'とら', 'う', 'たつ', 'み', 'うま', 'ひつじ', 'さる', 'とり', 'いぬ', 'い']
+    },
+    hi: {
+      gan: ['गप', 'उल', 'ब्योंग', 'जोंग', 'मु', 'गि', 'ग्योंग', 'सिन', 'इम', 'ग्ये'],
+      zhi: ['जा', 'चुक', 'इन', 'म्यो', 'जिन', 'सा', 'ओ', 'मि', 'सिन', 'यु', 'सुल', 'हे']
+    }
+  };
+  function ganRead(g) { var r = READ[state.lang] || READ.ko; var i = S.GAN.indexOf(g); return i >= 0 ? r.gan[i] : (g || ''); }
+  function zhiRead(z) { var r = READ[state.lang] || READ.ko; var i = S.ZHI.indexOf(z); return i >= 0 ? r.zhi[i] : (z || ''); }
+
+  function syncSoundUi() {
+    var btn = $('#soundToggle'); if (!btn) return;
+    var muted = !!(window.UnmyeongSound && window.UnmyeongSound.isMuted());
+    btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    btn.textContent = muted ? '🔇' : '🔊';
+    var label = muted ? ui().soundOff : ui().soundOn;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
   function godHtml(ss) {
     if (!ss) return '';
     if (ss === '일간') return '';
@@ -59,11 +91,13 @@
     $$('#langSwitch button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     $$('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (ui()[k] !== undefined) el.textContent = ui()[k]; });
     $$('[data-i18n-ph]').forEach(function (el) { var k = el.getAttribute('data-i18n-ph'); if (ui()[k] !== undefined) el.setAttribute('placeholder', ui()[k]); });
+    $$('a[href^="./privacy.html"]').forEach(function (a) { a.setAttribute('href', './privacy.html?lang=' + lang); });
     try { localStorage.setItem(LS_LANG, lang); } catch (e) {}
     buildMainSelects(true);
+    if (window.UnmyeongSound) syncSoundUi();
     if (state.chart) {
       renderResult();
-      if (state.view === 'result') stampSeal();
+      if (state.view === 'result') stampSeal(true);
     }
     if (!opts || !opts.silent) { /* no-op */ }
   }
@@ -180,11 +214,14 @@
   }
 
   /* ======================= RESULT RENDER ======================= */
-  function stampSeal() {
+  function stampSeal(quiet) {
     var seal = $('#resultSeal');
     seal.classList.remove('stamped');
     void seal.offsetWidth;
-    setTimeout(function () { seal.classList.add('stamped'); }, 60);
+    setTimeout(function () {
+      seal.classList.add('stamped');
+      if (!quiet && window.UnmyeongSound) window.UnmyeongSound.stamp();
+    }, 60);
   }
 
   function showResult() {
@@ -236,6 +273,7 @@
     $('#tab-share').innerHTML = shareTabHtml(c);
     bindCompatForm();
     bindShareTab();
+    bindPosterBtn();
     switchTab(state.tab);
   }
 
@@ -262,14 +300,14 @@
         '<div class="pillar-cell e-' + p.ganElem + '">' +
           '<div class="pillar-god">' + (isDay ? '<span class="dm-badge">' + esc(u.dayMaster) + '</span>' : godHtml(p.ganShiShen)) + '</div>' +
           '<div class="pillar-char"><span class="ch">' + p.gan + '</span></div>' +
-          '<div class="pillar-ko">' + p.ganKo + '</div>' +
+          '<div class="pillar-ko">' + esc(ganRead(p.gan)) + '</div>' +
           '<span class="elem-chip">' + esc(elemName(p.ganElem)) + '</span>' +
         '</div>' +
         '<div class="pillar-sep"><span>' + esc(u.branch) + '</span></div>' +
         '<div class="pillar-cell e-' + p.zhiElem + '">' +
           '<div class="pillar-god">' + godHtml(p.zhiShiShen) + '</div>' +
           '<div class="pillar-char"><span class="ch">' + p.zhi + '</span></div>' +
-          '<div class="pillar-ko">' + p.zhiKo + '</div>' +
+          '<div class="pillar-ko">' + esc(zhiRead(p.zhi)) + '</div>' +
           '<span class="elem-chip">' + esc(elemName(p.zhiElem)) + '</span>' +
         '</div>' +
         '<div class="pillar-foot">' +
@@ -333,6 +371,64 @@
       '<div class="remedy-box"><b>' + esc(u.remedy) + '</b><p>' + esc(y.remedy) + '</p></div>';
   }
 
+  /* ---------- 5대 인생 운세 (금전·사업·건강·여행·학업) ---------- */
+  function groupCounts(c) {
+    var gc = { '비겁': 0, '식상': 0, '재성': 0, '관성': 0, '인성': 0 };
+    gc['비겁'] += 1;
+    ['hour', 'day', 'month', 'year'].forEach(function (k) {
+      var p = c.pillars[k]; if (!p) return;
+      if (p.ganShiShen && p.ganShiShen !== '일간' && S.TEN_GOD_GROUP[p.ganShiShen]) gc[S.TEN_GOD_GROUP[p.ganShiShen]]++;
+      if (p.zhiShiShen && S.TEN_GOD_GROUP[p.zhiShiShen]) gc[S.TEN_GOD_GROUP[p.zhiShiShen]]++;
+    });
+    return gc;
+  }
+  function clampScore(n) { return Math.max(24, Math.min(97, Math.round(n))); }
+  function lifeScores(c) {
+    var gc = groupCounts(c), a = c.analysis, cnt = c.counts, dayElem = c.dayElem;
+    var wealthElem = S.CTRL[dayElem], officerElem = S.CTRL_BY[dayElem], resourceElem = S.GEN_BY[dayElem], outputElem = S.GEN[dayElem], peerElem = dayElem;
+    var yima = 0;
+    ['hour', 'day', 'month', 'year'].forEach(function (k) { var p = c.pillars[k]; if (p && ['寅', '申', '巳', '亥'].indexOf(p.zhi) >= 0) yima++; });
+    function fav(e) { return e === a.yongsin ? 1 : (e === a.huisin ? 0.5 : (e === a.gisin ? -1 : 0)); }
+    var money = 46 + gc['재성'] * 8 + fav(wealthElem) * 12 - (cnt[wealthElem] === 0 ? 12 : 0) - (a.excess.indexOf(wealthElem) >= 0 ? 8 : 0) - (cnt[wealthElem] >= 4 ? 5 : 0);
+    var business = 44 + gc['관성'] * 8 + gc['식상'] * 7 + gc['비겁'] * 3 + fav(officerElem) * 8 + fav(outputElem) * 4 - (cnt[officerElem] === 0 ? 8 : 0) - (gc['비겁'] >= 5 ? 6 : 0);
+    var spread = 0;
+    S.ELEMS.forEach(function (e) { spread += Math.abs((c.ratios[e] || 0) - 20); });
+    var balance = Math.max(0, 100 - spread);
+    var health = 54 + balance * 0.42 - a.excess.length * 8 - (a.hasLacking ? 6 : 0) + (cnt[a.yongsin] >= 2 ? 6 : 0) - (cnt[peerElem] >= 4 ? 4 : 0);
+    var travel = 48 + cnt['수'] * 6 + cnt['목'] * 5 + fav('수') * 8 + fav('목') * 5 + yima * 6;
+    var study = 45 + gc['인성'] * 10 + gc['식상'] * 5 + fav(resourceElem) * 10 + (gc['관성'] >= 2 ? 5 : 0) - (cnt[resourceElem] === 0 ? 10 : 0) - (gc['비겁'] >= 5 ? 5 : 0);
+    return {
+      money: clampScore(money), business: clampScore(business), health: clampScore(health), travel: clampScore(travel), study: clampScore(study),
+      gc: gc, wealthElem: wealthElem, officerElem: officerElem, outputElem: outputElem, resourceElem: resourceElem, yima: yima
+    };
+  }
+  function fortuneCardHtml(c, fs, key, ico) {
+    var u = ui(), F = D().fortunes, f = F[key], score = fs[key];
+    var band = f.bands.filter(function (b) { return score >= b.min; })[0] || f.bands[f.bands.length - 1];
+    var meta = '';
+    if (key === 'money') meta = u.groupWealth + ' ' + fs.gc['재성'] + ' · ' + elemName(fs.wealthElem) + ' ' + c.counts[fs.wealthElem];
+    else if (key === 'business') meta = u.groupOfficer + ' ' + fs.gc['관성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'] + ' · ' + u.groupPeer + ' ' + fs.gc['비겁'];
+    else if (key === 'health') meta = elemName(c.analysis.yongsin) + ' ' + c.counts[c.analysis.yongsin] + ' · ' + elemName(c.dayElem) + ' ' + c.counts[c.dayElem];
+    else if (key === 'travel') meta = elemName('수') + ' ' + c.counts['수'] + ' · ' + elemName('목') + ' ' + c.counts['목'] + ' · ' + u.fortuneYima + ' ' + fs.yima;
+    else if (key === 'study') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'];
+    return '<article class="fortune-card fc-' + key + '" data-fortune="' + key + '" data-score="' + score + '">' +
+      '<span class="card-wm" aria-hidden="true"></span>' +
+      '<div class="fc-head"><span class="fc-ico" aria-hidden="true">' + ico + '</span><h3 class="fc-name">' + esc(f.name) + '</h3><div class="fc-score"><b>' + score + '</b><small>/100</small></div></div>' +
+      '<div class="fc-bar"><i style="width:' + score + '%"></i></div>' +
+      '<div class="fc-meta">' + esc(meta) + '</div>' +
+      '<p class="fc-insight">' + esc(band.insight) + '</p>' +
+      '<div class="fc-advice"><b>' + esc(F.adviceLabel) + '</b><p>' + esc(band.advice) + '</p></div>' +
+    '</article>';
+  }
+  function fortunesHtml(c) {
+    var F = D().fortunes, fs = lifeScores(c);
+    var cards = [['money', '💰'], ['business', '🏢'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']].map(function (x) { return fortuneCardHtml(c, fs, x[0], x[1]); }).join('');
+    return '<div class="fortunes-wrap">' +
+      '<div class="section-head"><h2 class="section-title">' + esc(F.title) + '</h2><span class="section-sub">' + esc(F.sub) + '</span></div>' +
+      '<div class="fortune-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
   function readingCardsHtml(c) {
     var u = ui(), dm = D().dayMaster[c.dayGan];
     var cards = [
@@ -346,7 +442,7 @@
       { k: 'health', cls: 'rc-health', ico: '✚', title: u.cardHealth, text: dm.health }
     ];
     return cards.map(function (cd) {
-      return '<article class="read-card ' + cd.cls + '" data-card="' + cd.k + '">' +
+      return '<article class="read-card ' + cd.cls + '" data-card="' + cd.k + '"><span class="card-wm" aria-hidden="true"></span>' +
         '<div class="rc-head"><span class="rc-ico" aria-hidden="true">' + cd.ico + '</span><h3 class="rc-title">' + esc(cd.title) + '</h3></div>' +
         (cd.lead ? '<p class="rc-lead">' + esc(cd.lead) + '</p>' : '') +
         '<p class="rc-text">' + esc(cd.text) + '</p>' +
@@ -361,9 +457,9 @@
     var note = c.pillars.hour ? '' : '<p class="unknown-note">⏳ ' + esc(u.timeUnknownNote) + '</p>';
     return '' +
       '<div class="chart-layout">' +
-        '<section class="card chart-card" id="chartCard">' +
+        '<section class="card chart-card" id="chartCard"><span class="card-wm" aria-hidden="true"></span>' +
           '<div class="card-head"><h2 class="card-title">' + esc(u.chartTitle) + '<span class="hanja">' + esc(u.chartSub) + '</span></h2>' +
-          '<span class="card-sub">' + esc(u.dayMaster) + ' ' + c.dayGan + ' ' + c.dayGanKo + ' · ' + esc(elemName(c.dayElem)) + '</span></div>' +
+          '<span class="card-sub">' + esc(u.dayMaster) + ' ' + c.dayGan + ' ' + esc(ganRead(c.dayGan)) + ' · ' + esc(elemName(c.dayElem)) + '</span></div>' +
           pillars + note +
         '</section>' +
         '<section class="card balance-card" id="balanceCard">' +
@@ -376,6 +472,7 @@
         '</section>' +
         '<div class="section-head"><h2 class="section-title">' + esc(u.deepReading) + '</h2><span class="section-sub">' + esc(u.deepReadingSub) + '</span></div>' +
         '<div class="advice-grid">' + readingCardsHtml(c) + '</div>' +
+        fortunesHtml(c) +
       '</div>';
   }
 
@@ -402,7 +499,7 @@
       return '<div class="dy-item' + (now ? ' is-now' : '') + '" data-index="' + d.index + '" data-gz="' + d.ganZhi + '">' +
         (now ? '<span class="dy-now-tag">' + esc(u.daYunNow) + '</span>' : '') +
         '<div class="dy-gz e-' + d.ganElem + '">' + d.gan + d.zhi + '</div>' +
-        '<div class="dy-ko">' + d.ganKo + '·' + d.zhiKo + '</div>' +
+        '<div class="dy-ko">' + esc(ganRead(d.gan)) + (state.lang === 'ko' ? '·' : ' · ') + esc(zhiRead(d.zhi)) + '</div>' +
         '<div class="dy-ss">' + esc(tenGodName(d.ganSS)) + '</div>' +
         '<div class="dy-age">' + esc(fmt(u.ageAt, { age: (d.startAge - 1) + '–' + (d.endAge - 1) })) + '</div>' +
         '<div class="dy-year">' + d.startYear + '–' + d.endYear + '</div>' +
@@ -428,7 +525,7 @@
       '<section class="card" id="year2027Card">' +
         '<div class="card-head"><h2 class="card-title">' + esc(u.year2027Title) + '<span class="hanja">' + esc(f.ganZhi) + '</span></h2><span class="card-sub">' + esc(u.yearScoreLabel) + '</span></div>' +
         '<div class="ring-wrap">' + ringSvg(f.score, u.scoreUnit) +
-          '<div class="ring-side"><div class="gz-big">' + f.ganZhi + '<small>' + esc(f.ganElem) + ' · ' + esc(f.zhiElem) + '</small></div>' +
+          '<div class="ring-side"><div class="gz-big">' + f.ganZhi + '<small>' + esc(elemName(f.ganElem)) + ' · ' + esc(elemName(f.zhiElem)) + '</small></div>' +
           '<div class="year-chips"><span class="year-chip">' + esc(u.tenGod) + ' ' + esc(tenGodName(f.ganSS)) + '</span><span class="year-chip">' + f.zhi + ' ' + esc(tenGodName(f.zhiSS)) + '</span>' +
           (f.clashDay ? '<span class="year-chip warn">⚡ ' + esc(u.watchMonths) + '</span>' : '') + '</div></div>' +
         '</div>' +
@@ -454,7 +551,7 @@
           '<div class="today-score"><b>' + tf.score + '</b><small>' + esc(u.scoreUnit) + '</small></div>' +
           '<div class="today-main">' +
             '<div class="tm-date">' + tf.y + '.' + pad2(tf.m) + '.' + pad2(tf.d) + ' · ' + esc(u.todayIljin) + '</div>' +
-            '<div class="tm-gz">' + tf.ganZhi + ' <small style="font-size:12px;color:var(--muted)">' + (state.lang === 'ko' ? (S.GAN_KO[S.GAN.indexOf(tf.gan)] + S.ZHI_KO[S.ZHI.indexOf(tf.zhi)] + ' · ') : '') + esc(tenGodName(tf.ganSS)) + '</small></div>' +
+            '<div class="tm-gz">' + tf.ganZhi + ' <small style="font-size:12px;color:var(--muted)">' + esc(ganRead(tf.gan)) + (state.lang === 'ko' ? '·' : ' · ') + esc(zhiRead(tf.zhi)) + ' · ' + esc(tenGodName(tf.ganSS)) + '</small></div>' +
             '<div class="tm-advice">' + esc(D().ss[tf.ganSS].today) + '</div>' +
           '</div>' +
           '<div class="today-acts">' +
@@ -464,12 +561,54 @@
         '</div>' +
       '</section>';
 
-    return '<div class="year-grid">' + dayun + year2027 + today + '</div>';
+    return '<div class="poster-cta"><button type="button" class="btn-primary poster-btn" id="posterBtn"><span class="btn-ico" aria-hidden="true">📸</span><span>' + esc(u.posterBtn) + '</span></button></div>' +
+      '<div class="year-grid">' + dayun + year2027 + today + '</div>';
   }
 
-  /* ---------- TAB 3: 궁합 ---------- */
+  /* ---------- TAB 3: 인연♡ 궁합 ---------- */
+  var COMPAT_AXES = ['emotion', 'communication', 'trust', 'reality', 'endurance'];
+  var COMPAT_AXIS_UI = { emotion: 'axisEmotion', communication: 'axisCommunication', trust: 'axisTrust', reality: 'axisReality', endurance: 'axisEndurance' };
+
+  function compatItemText(it) {
+    if (state.lang !== 'ko' && (it.code === 'elemGen' || it.code === 'elemCtrl')) {
+      var parts = String(it.text).split('>');
+      if (parts.length === 2) return elemName(parts[0]) + (it.code === 'elemGen' ? ' → ' : ' ✕ ') + elemName(parts[1]);
+    }
+    return it.text;
+  }
+
+  function radarSvg(axes) {
+    var u = ui();
+    var cx = 210, cy = 160, R = 90;
+    function pt(i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
+      var pts = [0, 1, 2, 3, 4].map(function (i) { var p = pt(i, R * f); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      return '<polygon class="radar-ring' + (f === 1 ? ' outer' : '') + '" points="' + pts + '"/>';
+    }).join('');
+    var spokes = [0, 1, 2, 3, 4].map(function (i) {
+      var p = pt(i, R);
+      return '<line class="radar-axis" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>';
+    }).join('');
+    var dpts = COMPAT_AXES.map(function (k, i) {
+      var v = Math.max(12, Math.min(100, axes[k] || 0));
+      var p = pt(i, R * v / 100);
+      return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    });
+    var dots = dpts.map(function (s) { var p = s.split(','); return '<circle class="radar-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>'; }).join('');
+    var labels = COMPAT_AXES.map(function (k, i) {
+      var p = pt(i, R + 24);
+      var anchor = Math.abs(p[0] - cx) < 10 ? 'middle' : (p[0] > cx ? 'start' : 'end');
+      return '<text class="radar-label" x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(u[COMPAT_AXIS_UI[k]]) + '</text>';
+    }).join('');
+    return '<svg class="radar-svg" viewBox="0 0 420 320" role="img" aria-label="' + esc(u.compatChartTitle) + '">' +
+      rings + spokes + '<polygon class="radar-data" points="' + dpts.join(' ') + '"/>' + dots + labels + '</svg>';
+  }
+
   function compatTabHtml(c) {
     var u = ui();
+    var cpm = D().compat;
+    var modes = cpm.modes || {};
+    var modeKeys = ['lover', 'crush', 'married', 'friend', 'partner'];
     if (!state.compat) {
       var dm = D().dayMaster[c.dayGan];
       return '<section class="card compat-form-card" id="compatFormCard">' +
@@ -477,6 +616,12 @@
         '<div class="compat-mini"><span>' + esc(u.compatMe) + '</span><span class="cm-gz">' + c.pillars.day.gan + c.pillars.day.zhi + '</span><span style="font-weight:700;color:var(--ink-2)">' + esc(dm.title) + '</span></div>' +
         '<p class="rc-text" style="margin-bottom:14px">' + esc(u.compatEmpty) + '</p>' +
         '<form id="compatForm" class="compat-inputs" novalidate autocomplete="off">' +
+          '<div class="field"><span class="field-label compact">' + esc(u.compatModeLabel) + '</span><div class="mode-chips" role="radiogroup" aria-label="' + esc(u.compatModeLabel) + '">' +
+            modeKeys.map(function (mk) {
+              var m = modes[mk] || { label: mk };
+              return '<label class="mode-chip"><input type="radio" name="cpMode" value="' + mk + '"' + (mk === 'lover' ? ' checked' : '') + '><span>' + esc(m.label) + '</span></label>';
+            }).join('') +
+          '</div></div>' +
           '<div class="field"><label class="field-label compact" for="cpName">' + esc(u.compatPartner) + ' · ' + esc(u.nameLabel) + '</label><input class="input" id="cpName" type="text" maxlength="24" placeholder="' + esc(u.compatNamePh) + '"></div>' +
           '<div class="field-row">' +
             '<div class="field"><span class="field-label compact">' + esc(u.genderLabel) + '</span><div class="seg" role="radiogroup">' +
@@ -498,24 +643,52 @@
       '</section>';
     }
     var cp = state.compat;
-    var cpm = D().compat;
+    var modeKey = (cp.mode && modes[cp.mode]) ? cp.mode : 'lover';
+    var mode = modes[modeKey] || { label: modeKey, tag: '', attraction: '', mine: '', taboo: '', rules: [], flow: '' };
     var band = cpm.bands.filter(function (b) { return cp.score >= b.min; })[0] || cpm.bands[cpm.bands.length - 1];
     var good = cp.items.filter(function (it) { return it.type === 'good'; });
     var warn = cp.items.filter(function (it) { return it.type === 'warn'; });
     function itemLine(it) {
       var tpl = cpm.items[it.code] || '';
-      return '<div class="cp-item ' + it.type + '"><span class="cp-ic">' + (it.type === 'good' ? '✦' : '⚡') + '</span><span>' + esc(fmt(tpl, { text: it.text })) + '</span></div>';
+      return '<div class="cp-item ' + it.type + '"><span class="cp-ic">' + (it.type === 'good' ? '✦' : '⚡') + '</span><span>' + esc(fmt(tpl, { text: compatItemText(it) })) + '</span></div>';
     }
     var dmA = D().dayMaster[c.dayGan], dmB = D().dayMaster[cp.chart.dayGan];
     var nameA = c.input.name || u.compatMe;
     var nameB = cp.input.name || u.compatPartner;
-    return '<section class="card" id="compatResultCard">' +
+    var axes = cp.axes || { emotion: 50, communication: 50, trust: 50, reality: 50, endurance: 50 };
+    var axisRows = COMPAT_AXES.map(function (k) {
+      var v = axes[k] || 0;
+      return '<div class="ax-row"><span class="ax-k">' + esc(u[COMPAT_AXIS_UI[k]]) + '</span><span class="ax-track"><i style="width:' + Math.max(6, Math.min(100, v)) + '%"></i></span><b class="ax-v">' + v + '</b></div>';
+    }).join('');
+    var rulesHtml = (mode.rules || []).map(function (r, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(r) + '</span></li>'; }).join('');
+    var thread = '<div class="bond-thread">' +
+      '<div class="bond-node"><span class="bn-name">' + esc(nameA) + '</span><b class="bn-gz">' + c.dayGan + c.dayZhi + '</b></div>' +
+      '<div class="bond-mid" role="img" aria-label="' + esc(u.compatThreadLabel) + '">' +
+        '<svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true"><path class="thread-glow" d="M4 44 C 58 4, 92 78, 120 40 S 182 4, 236 40"/><path class="thread-path" d="M4 44 C 58 4, 92 78, 120 40 S 182 4, 236 40"/></svg>' +
+        '<span class="bond-heart" aria-hidden="true">♡</span>' +
+      '</div>' +
+      '<div class="bond-node right"><span class="bn-name">' + esc(nameB) + '</span><b class="bn-gz">' + cp.chart.dayGan + cp.chart.dayZhi + '</b></div>' +
+    '</div>';
+    return '<section class="card bond-card" id="compatResultCard"><span class="card-wm" aria-hidden="true"></span>' +
         '<div class="card-head"><h2 class="card-title">' + esc(u.compatTitle) + '<span class="hanja">' + esc(u.compatSub) + '</span></h2><span class="card-sub">' + esc(u.compatScore) + '</span></div>' +
-        '<div class="compat-result-head">' + ringSvg(cp.score, u.scoreUnit) +
-          '<div><div class="compat-score-big">' + cp.score + '<small>/ 100</small></div><p class="compat-band">' + esc(band.text) + '</p></div></div>' +
-        '<div class="compat-people">' +
-          '<span class="cp-person">' + esc(nameA) + ' <b>' + c.dayGan + c.dayZhi + '</b></span><span class="cp-heart">💞</span>' +
-          '<span class="cp-person">' + esc(nameB) + ' <b>' + cp.chart.dayGan + cp.chart.dayZhi + '</b></span>' +
+        '<div class="bond-mode-badge"><b>' + esc(mode.label) + '</b><span>' + esc(mode.tag || '') + '</span></div>' +
+        thread +
+        '<div class="bond-top">' +
+          '<div class="bond-radar">' + radarSvg(axes) + '</div>' +
+          '<div class="bond-side">' +
+            '<div class="compat-score-big">' + cp.score + '<small>/ 100</small></div>' +
+            '<p class="compat-band">' + esc(band.text) + '</p>' +
+            '<div class="bond-axes">' + axisRows + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bond-analysis">' +
+          '<div class="bond-block bb-sweet"><div class="bb-k">✦ ' + esc(u.compatSweetTitle) + '</div><p class="bb-v">' + esc(mode.attraction || '') + '</p></div>' +
+          '<div class="bond-block bb-mine"><div class="bb-k">⚡ ' + esc(u.compatMineTitle) + '</div>' +
+            '<div class="bb-line"><b>' + esc(u.compatMineBtn) + '</b><span>' + esc(mode.mine || '') + '</span></div>' +
+            '<div class="bb-line"><b>' + esc(u.compatTaboo) + '</b><span>' + esc(mode.taboo || '') + '</span></div>' +
+          '</div>' +
+          '<div class="bond-block bb-rules"><div class="bb-k">◆ ' + esc(u.compatRulesTitle) + '</div><ol class="bond-rules">' + rulesHtml + '</ol></div>' +
+          '<div class="bond-block bb-flow"><div class="bb-k">✦ ' + esc(u.compatFlowTitle) + '</div><p class="bb-v">' + esc(mode.flow || '') + '</p></div>' +
         '</div>' +
         '<div class="subhead"><span class="sh-ico">✦</span>' + esc(u.compatGood) + '</div>' +
         '<div class="cp-list">' + (good.length ? good.map(itemLine).join('') : '<div class="cp-item good"><span class="cp-ic">✦</span><span>' + esc(u.compatFallbackGood) + '</span></div>') + '</div>' +
@@ -587,7 +760,8 @@
       try {
         var chartB = S.compute(inp);
         var res = S.compat(state.chart, chartB);
-        state.compat = { chart: chartB, input: inp, score: res.score, items: res.items };
+        var modeEl = document.querySelector('input[name="cpMode"]:checked');
+        state.compat = { chart: chartB, input: inp, score: res.score, items: res.items, axes: res.axes, mode: modeEl ? modeEl.value : 'lover' };
         $('#tab-compat').innerHTML = compatTabHtml(state.chart);
         bindCompatForm();
       } catch (err) {
@@ -607,8 +781,11 @@
       '</section>' +
       '<section class="card" id="shareCard">' +
         '<div class="card-head"><h2 class="card-title">' + esc(u.shareTitle) + '<span class="hanja">' + esc(u.shareSub) + '</span></h2></div>' +
-        '<div class="share-preview"><img id="shareImg" alt="' + esc(u.sharePreviewAlt) + '"></div>' +
-        '<div class="share-actions"><button type="button" class="btn-sm primary" id="pngBtn">⬇ ' + esc(u.savePng) + '</button><button type="button" class="btn-sm" id="copyBtn">📋 ' + esc(u.copyText) + '</button></div>' +
+        '<div class="share-previews">' +
+          '<div class="share-page"><span class="share-page-tag">1 / 2</span><img id="shareImg" alt="' + esc(u.sharePreviewAlt) + '"></div>' +
+          '<div class="share-page"><span class="share-page-tag">2 / 2</span><img id="shareImg2" alt="' + esc(u.sharePreviewAlt) + '"></div>' +
+        '</div>' +
+        '<div class="share-actions"><button type="button" class="btn-sm primary" id="pngBtn">⬇ ' + esc(u.savePng1) + '</button><button type="button" class="btn-sm primary" id="pngBtn2">⬇ ' + esc(u.savePng2) + '</button><button type="button" class="btn-sm" id="pngBothBtn">📦 ' + esc(u.savePngBoth) + '</button><button type="button" class="btn-sm" id="copyBtn">📋 ' + esc(u.copyText) + '</button></div>' +
       '</section>';
   }
 
@@ -639,10 +816,10 @@
 
   function drawSharePreview() {
     if (!state.chart) return;
-    var img = $('#shareImg'); if (!img) return;
     try {
-      var cv = drawShareCard(state.chart);
-      img.src = cv.toDataURL('image/png');
+      var im1 = $('#shareImg'), im2 = $('#shareImg2');
+      if (im1) im1.src = drawPosterPage1(state.chart).toDataURL('image/png');
+      if (im2) im2.src = drawPosterPage2(state.chart).toDataURL('image/png');
     } catch (e) { /* ignore */ }
   }
 
@@ -687,14 +864,11 @@
       }
     });
     var pngBtn = $('#pngBtn');
-    if (pngBtn) pngBtn.addEventListener('click', function () {
-      var cv = drawShareCard(state.chart);
-      var a = document.createElement('a');
-      a.href = cv.toDataURL('image/png');
-      a.download = state.lang === 'ko' ? '운명-사주팔자.png' : state.lang === 'ja' ? '運命-四柱推命.png' : state.lang === 'hi' ? 'Niyati-Kundli.png' : 'Unmyeong-K-Four-Pillars.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      imgReady(cv.toDataURL('image/png'));
-    });
+    if (pngBtn) pngBtn.addEventListener('click', function () { downloadPoster(1); });
+    var pngBtn2 = $('#pngBtn2');
+    if (pngBtn2) pngBtn2.addEventListener('click', function () { downloadPoster(2); });
+    var bothBtn = $('#pngBothBtn');
+    if (bothBtn) bothBtn.addEventListener('click', function () { downloadBothPosters(); });
     var copyBtn = $('#copyBtn');
     if (copyBtn) copyBtn.addEventListener('click', function () {
       var text = buildShareText(state.chart);
@@ -702,7 +876,30 @@
     });
     drawSharePreview();
   }
-  function imgReady(url) { var img = $('#shareImg'); if (img && !img.src) img.src = url; }
+  function posterFilename(page) {
+    var base = state.lang === 'ko' ? '운명-사주-포스터' : state.lang === 'ja' ? '運命-四柱ポスター' : state.lang === 'hi' ? 'Niyati-Kundli-Poster' : 'Unmyeong-Poster';
+    return base + '-' + page + '.png';
+  }
+  function downloadPoster(page, silent) {
+    var cv = drawPosterPage(state.chart, page);
+    var url = cv.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = posterFilename(page);
+    document.body.appendChild(a); a.click(); a.remove();
+    if (!silent) showToast(ui().posterToast);
+    return cv;
+  }
+  function downloadBothPosters() {
+    try {
+      downloadPoster(1, true);
+      setTimeout(function () { downloadPoster(2, true); showToast(ui().bothToast || ui().posterToast); }, 350);
+    } catch (e) { showToast(ui().errGeneric); }
+  }
+  function bindPosterBtn() {
+    var btn = $('#posterBtn'); if (!btn) return;
+    btn.addEventListener('click', function () { try { downloadPoster(2); } catch (e) { showToast(ui().errGeneric); } });
+  }
 
   function copyToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -729,7 +926,7 @@
     var order = c.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
     var pn = { hour: u.hourPillar, day: u.dayPillar, month: u.monthPillar, year: u.yearPillar };
     lines.push(order.map(function (k) { return pn[k] + ' ' + c.pillars[k].gan + c.pillars[k].zhi; }).join(' | '));
-    lines.push(u.dayMaster + ': ' + c.dayGan + '(' + c.dayGanKo + ' ' + elemName(c.dayElem) + ') · ' + d.dayMaster[c.dayGan].title);
+    lines.push(u.dayMaster + ': ' + c.dayGan + '(' + ganRead(c.dayGan) + ' ' + elemName(c.dayElem) + ') · ' + d.dayMaster[c.dayGan].title);
     lines.push(d.elems ? '' : '');
     var el = S.ELEMS.map(function (e) { return d.elems[e].name + ' ' + c.counts[e]; }).join(' · ');
     lines.push(u.elementBalance + ': ' + el);
@@ -759,6 +956,41 @@
       elem: { 목: '#8fd6a0', 화: '#ff9270', 토: '#e9bd63', 금: '#d9d2cc', 수: '#8ab8ea' }, elemBg: { 목: 'rgba(143,214,160,.15)', 화: 'rgba(255,146,112,.17)', 토: 'rgba(233,189,99,.17)', 금: 'rgba(217,210,204,.14)', 수: 'rgba(138,184,234,.17)' } }
   };
 
+  var HERO_SRC = { ko: './assets/hero-ko.jpg', en: './assets/hero-en.jpg', ja: './assets/hero-ja.jpg', hi: './assets/hero-hi.jpg' };
+  var HERO_IMGS = {};
+  function preloadHeroes() {
+    LANGS.forEach(function (l) {
+      try { var im = new Image(); im.src = HERO_SRC[l]; HERO_IMGS[l] = im; } catch (e) {}
+    });
+  }
+  function drawHeroWatermark(ctx, W, H, T, lang) {
+    var im = HERO_IMGS[lang];
+    if (!im || !im.complete || !im.naturalWidth) return;
+    ctx.save();
+    var s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    var dx = (W - dw) / 2, dy = (H - dh) * 0.26;
+    if (T.dark) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.20; }
+    else { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.115; }
+    try { ctx.drawImage(im, dx, dy, dw, dh); } catch (e) {}
+    // fade the watermark out toward the bottom so text stays crisp
+    ctx.globalCompositeOperation = 'source-over';
+    var grad = ctx.createLinearGradient(0, H * 0.30, 0, H);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.55, hexToRgba(T.bg, T.dark ? 0.18 : 0.10));
+    grad.addColorStop(1, hexToRgba(T.bg, 0.92));
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H * 0.30, W, H * 0.70);
+    ctx.restore();
+  }
+  function hexToRgba(hex, a) {
+    var h = String(hex).replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
   function rr(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -766,23 +998,27 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
   function wrapLines(ctx, text, maxW, maxLines) {
-    var words = String(text).split(/\s+/);
-    var lines = [], cur = '';
-    for (var i = 0; i < words.length; i++) {
-      var test = cur ? cur + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; if (lines.length === maxLines) break; }
-      else cur = test;
-    }
-    if (lines.length < maxLines && cur) lines.push(cur);
-    if (lines.length === maxLines) {
-      var joined = lines.join(' ');
-      if (joined.length < String(text).replace(/\s+/g, ' ').length) {
-        var last = lines[maxLines - 1];
-        while (last.length > 2 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
-        lines[maxLines - 1] = last + '…';
+    var str = String(text).replace(/\s+/g, ' ').trim();
+    var lines = [], i = 0, guard = 0;
+    while (i < str.length && lines.length < maxLines && guard++ < 200) {
+      var j = i, lastSpace = -1;
+      while (j < str.length && ctx.measureText(str.slice(i, j + 1)).width <= maxW) {
+        if (str[j] === ' ') lastSpace = j;
+        j++;
       }
+      if (j >= str.length) { lines.push(str.slice(i).trim()); i = str.length; break; }
+      var cut = lastSpace > i ? lastSpace : j;
+      if (cut <= i) cut = i + 1;
+      lines.push(str.slice(i, cut).trim());
+      i = cut;
+      while (i < str.length && str[i] === ' ') i++;
     }
-    return lines;
+    if (lines.length === maxLines && i < str.length) {
+      var last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last.replace(/\s+$/, '') + '…';
+    }
+    return lines.filter(function (l) { return l !== ''; });
   }
 
   function drawSeal(ctx, cx, cy, size, T, rotate) {
@@ -799,35 +1035,32 @@
     ctx.restore();
   }
 
-  function drawShareCard(chart) {
-    var T = THEMES[state.lang] || THEMES.ko;
-    var u = ui(), d = D();
-    var W = 1080, H = 1350;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d');
-    var FONT_SERIF = '"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",serif';
-    var FONT_SANS = '"Noto Sans CJK KR","Noto Sans KR","Noto Sans Devanagari","Apple SD Gothic Neo",sans-serif';
+  var FONT_SERIF = '"Noto Serif CJK KR","Noto Serif KR","Noto Serif JP","Noto Serif Devanagari","Nanum Myeongjo","AppleMyungjo","Batang",serif';
+  var FONT_SANS = '"Noto Sans CJK KR","Noto Sans KR","Noto Sans JP","Noto Sans Devanagari","Apple SD Gothic Neo",sans-serif';
 
-    // background
+  function paintPosterBackground(ctx, W, H, T, lang) {
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
-    var g = ctx.createRadialGradient(W / 2, -60, 0, W / 2, -60, H * 0.85);
+    var g = ctx.createRadialGradient(W / 2, -60, 0, W / 2, -60, H * 0.72);
     g.addColorStop(0, T.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // hero watermark (current country's hero image, faint)
+    drawHeroWatermark(ctx, W, H, T, lang);
 
     // theme deco
     if (T.deco === 'stars') {
       var seed = 7;
       function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      for (var i = 0; i < 70; i++) {
-        var px = rnd() * W, py = rnd() * H * 0.55, pr = 0.8 + rnd() * 1.8;
-        ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.fillStyle = T.accent2;
+      for (var i = 0; i < 110; i++) {
+        var px = rnd() * W, py = rnd() * H * 0.8, pr = 0.8 + rnd() * 1.8;
+        ctx.globalAlpha = 0.22 + rnd() * 0.6; ctx.fillStyle = T.accent2;
         ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
     } else if (T.deco === 'lotus') {
       ctx.strokeStyle = T.accent; ctx.lineWidth = 1.5;
-      for (var k = 0; k < 4; k++) {
-        ctx.globalAlpha = 0.14 - k * 0.025;
+      for (var k = 0; k < 5; k++) {
+        ctx.globalAlpha = 0.14 - k * 0.022;
         ctx.beginPath(); ctx.arc(W / 2, 120, 180 + k * 70, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -842,109 +1075,514 @@
       ctx.globalAlpha = 1;
     }
 
-    // frame
+    // frame (double)
     ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
     rr(ctx, 26, 26, W - 52, H - 52, 26); ctx.stroke();
     ctx.globalAlpha = 0.35; ctx.lineWidth = 1.2;
     rr(ctx, 42, 42, W - 84, H - 84, 18); ctx.stroke();
     ctx.globalAlpha = 1;
+  }
 
-    // header
+  function posterHeader(ctx, W, T, u, chart, page) {
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = T.ink; ctx.font = '800 68px ' + FONT_SERIF;
-    ctx.fillText(u.appName, 92, 136);
-    ctx.fillStyle = T.accent; ctx.font = '700 24px ' + FONT_SANS;
-    ctx.fillText(u.shareCardSub, 94, 176);
-    drawSeal(ctx, W - 148, 132, 104, T, -6 * Math.PI / 180);
-
-    // name/meta
+    ctx.fillStyle = T.ink; ctx.font = '800 60px ' + FONT_SERIF;
+    ctx.fillText(u.appName, 92, 108);
+    ctx.fillStyle = T.accent; ctx.font = '700 21px ' + FONT_SANS;
+    ctx.fillText(u.shareCardSub, 94, 144);
+    drawSeal(ctx, W - 148, 102, 88, T, -6 * Math.PI / 180);
+    ctx.fillStyle = T.muted; ctx.font = '700 18px ' + FONT_SANS; ctx.textAlign = 'right';
+    ctx.fillText('Page ' + page + ' / 2', W - 92, 172);
+    ctx.textAlign = 'left';
     var nm = chart.input.name ? fmt(u.resultFor, { name: chart.input.name }) : u.resultForAnon;
-    ctx.fillStyle = T.ink; ctx.font = '800 50px ' + FONT_SANS;
-    ctx.fillText(wrapLines(ctx, nm, W - 200, 1)[0], 92, 270);
-    ctx.fillStyle = T.ink2; ctx.font = '600 25px ' + FONT_SANS;
-    ctx.fillText([u[chart.input.gender === 'M' ? 'male' : 'female'], calText(chart), fmt(u.ageAt, { age: chart.daYun.nowAge })].join(' · '), 94, 314);
+    ctx.fillStyle = T.ink; ctx.font = '800 44px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, nm, W - 200, 1)[0], 92, 214);
+    ctx.fillStyle = T.ink2; ctx.font = '600 22px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, [u[chart.input.gender === 'M' ? 'male' : 'female'], calText(chart), fmt(u.ageAt, { age: chart.daYun.nowAge })].join(' · '), W - 200, 1)[0], 94, 248);
+  }
+
+  function posterFooter(ctx, W, T, u, footY) {
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(92, footY); ctx.lineTo(W - 92, footY); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = T.muted; ctx.font = '600 18px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, u.cardFooter, W - 200, 1)[0], 92, footY + 30);
+    ctx.fillStyle = T.accent; ctx.font = '700 18px ' + FONT_SANS;
+    ctx.fillText('kiyoung762-design.github.io/saju-on', 92, footY + 60);
+  }
+
+  /* ---------- PAGE 1: 사주 원국 · 성향 · 5대 운세 ---------- */
+  function drawPosterPage1(chart) {
+    var T = THEMES[state.lang] || THEMES.ko;
+    var u = ui(), d = D();
+    var W = 1080, H = 1920;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    paintPosterBackground(ctx, W, H, T, state.lang);
+    posterHeader(ctx, W, T, u, chart, 1);
 
     // pillars
     var order = chart.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
-    var n = order.length, left = 90, top = 366, gap = 18, boxW = (W - 180 - gap * (n - 1)) / n, boxH = 366;
+    var n = order.length, left = 90, top = 272, gap = 16, boxW = (W - 180 - gap * (n - 1)) / n, boxH = 312;
     var labelKey = { hour: 'hourPillar', day: 'dayPillar', month: 'monthPillar', year: 'yearPillar' };
     order.forEach(function (k, idx) {
       var p = chart.pillars[k];
       var x = left + idx * (boxW + gap);
-      ctx.fillStyle = T.card; rr(ctx, x, top, boxW, boxH, 22); ctx.fill();
+      ctx.fillStyle = T.card; rr(ctx, x, top, boxW, boxH, 20); ctx.fill();
       ctx.strokeStyle = T.accent; ctx.globalAlpha = k === 'day' ? 0.95 : 0.4; ctx.lineWidth = k === 'day' ? 4 : 2;
-      rr(ctx, x, top, boxW, boxH, 22); ctx.stroke(); ctx.globalAlpha = 1;
+      rr(ctx, x, top, boxW, boxH, 20); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
+      rr(ctx, x + 7, top + 7, boxW - 14, boxH - 14, 14); ctx.stroke(); ctx.globalAlpha = 1;
       var cx = x + boxW / 2;
       ctx.textAlign = 'center';
-      ctx.fillStyle = k === 'day' ? T.accentInk : T.ink2; ctx.font = '800 23px ' + FONT_SANS;
-      ctx.fillText(u[labelKey[k]], cx, top + 42);
-      // stem
-      ctx.fillStyle = k === 'day' ? T.elem[p.ganElem] : T.ink; ctx.font = '800 86px ' + FONT_SERIF;
-      ctx.fillText(p.gan, cx, top + 138);
-      ctx.fillStyle = T.elem[p.ganElem]; ctx.font = '800 20px ' + FONT_SANS;
-      ctx.fillText(d.elems[p.ganElem].name, cx, top + 168);
-      ctx.fillStyle = T.ink2; ctx.font = '700 21px ' + FONT_SANS;
+      ctx.fillStyle = k === 'day' ? T.accentInk : T.ink2; ctx.font = '800 20px ' + FONT_SANS;
+      ctx.fillText(u[labelKey[k]], cx, top + 30);
+      // localized reading small at top right? keep clean
+      ctx.fillStyle = k === 'day' ? T.elem[p.ganElem] : T.ink; ctx.font = '800 80px ' + FONT_SERIF;
+      ctx.fillText(p.gan, cx, top + 112);
+      ctx.fillStyle = T.elem[p.ganElem]; ctx.font = '800 17px ' + FONT_SANS;
+      ctx.fillText(wrapLines(ctx, d.elems[p.ganElem].name, boxW - 14, 1)[0], cx, top + 138);
+      ctx.fillStyle = T.ink2; ctx.font = '700 18px ' + FONT_SANS;
       var godTxt = k === 'day' ? u.dayMaster : tenGodName(p.ganShiShen);
-      ctx.fillText(godTxt, cx, top + 202);
-      // branch
-      ctx.fillStyle = T.ink; ctx.font = '800 86px ' + FONT_SERIF;
-      ctx.fillText(p.zhi, cx, top + 296);
-      ctx.fillStyle = T.elem[p.zhiElem]; ctx.font = '800 20px ' + FONT_SANS;
-      ctx.fillText(d.elems[p.zhiElem].name, cx, top + 326);
-      ctx.fillStyle = T.muted; ctx.font = '700 19px ' + FONT_SANS;
-      ctx.fillText(dishiName(p.diShi), cx, top + 352);
+      ctx.fillText(wrapLines(ctx, godTxt, boxW - 14, 1)[0], cx, top + 166);
+      ctx.fillStyle = T.ink; ctx.font = '800 80px ' + FONT_SERIF;
+      ctx.fillText(p.zhi, cx, top + 244);
+      ctx.fillStyle = T.elem[p.zhiElem]; ctx.font = '800 17px ' + FONT_SANS;
+      ctx.fillText(wrapLines(ctx, d.elems[p.zhiElem].name, boxW - 14, 1)[0], cx, top + 270);
+      ctx.fillStyle = T.muted; ctx.font = '700 16px ' + FONT_SANS;
+      ctx.fillText(wrapLines(ctx, dishiName(p.diShi), boxW - 14, 1)[0], cx, top + 294);
     });
     ctx.textAlign = 'left';
 
-    // elements row
-    var ey = 790;
-    ctx.fillStyle = T.ink2; ctx.font = '800 22px ' + FONT_SANS;
+    // elements balance
+    var ey = 624;
+    ctx.fillStyle = T.ink2; ctx.font = '800 21px ' + FONT_SANS;
     ctx.fillText(u.elementBalance, 92, ey);
     var colW = (W - 180) / 5;
     S.ELEMS.forEach(function (e, i) {
       var x = 90 + i * colW, cnt = chart.counts[e];
-      ctx.fillStyle = T.elem[e]; ctx.font = '800 24px ' + FONT_SANS;
-      ctx.fillText(d.elems[e].name, x, ey + 48);
-      ctx.fillStyle = T.ink; ctx.font = '800 44px ' + FONT_SERIF;
-      ctx.fillText(String(cnt), x, ey + 98);
-      ctx.fillStyle = T.elemBg[e]; rr(ctx, x, ey + 114, colW - 26, 12, 6); ctx.fill();
-      if (cnt) { ctx.fillStyle = T.elem[e]; rr(ctx, x, ey + 114, Math.max(14, (colW - 26) * Math.min(1, cnt / chart.totalChars)), 12, 6); ctx.fill(); }
+      ctx.fillStyle = T.elem[e]; ctx.font = '800 20px ' + FONT_SANS;
+      ctx.fillText(wrapLines(ctx, d.elems[e].name, colW - 16, 1)[0], x, ey + 36);
+      ctx.fillStyle = T.ink; ctx.font = '800 38px ' + FONT_SERIF;
+      ctx.fillText(String(cnt), x, ey + 76);
+      ctx.fillStyle = T.elemBg[e]; rr(ctx, x, ey + 86, colW - 26, 11, 6); ctx.fill();
+      if (cnt) { ctx.fillStyle = T.elem[e]; rr(ctx, x, ey + 86, Math.max(14, (colW - 26) * Math.min(1, cnt / chart.totalChars)), 11, 6); ctx.fill(); }
     });
+    // warnings (excess / deficit / low)
+    var a = chart.analysis;
+    var warnParts = [];
+    a.excess.forEach(function (e) { warnParts.push(u.excessWarn + ' ' + d.elems[e].name); });
+    a.lacking.forEach(function (e) { if (chart.counts[e] === 0) warnParts.push(u.deficitWarn + ' ' + d.elems[e].name); else warnParts.push(u.lowWarn + ' ' + d.elems[e].name); });
+    if (warnParts.length) {
+      ctx.fillStyle = T.seal; ctx.font = '700 17px ' + FONT_SANS;
+      var wl = wrapLines(ctx, '◆ ' + warnParts.join('  ·  '), W - 184, 2);
+      wl.forEach(function (line, i) { ctx.fillText(line, 92, ey + 124 + i * 21); });
+    }
 
-    // yongsin strip
-    var sy = 968;
-    ctx.fillStyle = T.card; rr(ctx, 90, sy, W - 180, 84, 18); ctx.fill();
-    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.6; ctx.lineWidth = 2; rr(ctx, 90, sy, W - 180, 84, 18); ctx.stroke(); ctx.globalAlpha = 1;
-    var rightTxt = u.luckyColor + ' ' + d.elems[chart.analysis.yongsin].color;
-    ctx.font = '700 22px ' + FONT_SANS; var rw = ctx.measureText(rightTxt).width;
+    // yongsin + lucky strip
+    var sy = 792;
+    ctx.fillStyle = T.card; rr(ctx, 90, sy, W - 180, 92, 18); ctx.fill();
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.6; ctx.lineWidth = 2; rr(ctx, 90, sy, W - 180, 92, 18); ctx.stroke(); ctx.globalAlpha = 1;
+    var yTxt = u.yongsin + '  ' + elemName(chart.analysis.yongsin);
+    ctx.fillStyle = T.accentInk; ctx.font = '800 25px ' + FONT_SERIF;
+    ctx.fillText(wrapLines(ctx, yTxt, 440, 1)[0], 116, sy + 36);
+    var subY = (chart.analysis.strength === 'strong' ? u.strengthStrong : u.strengthWeak) + '  ·  ' + u.huisin + ' ' + elemName(chart.analysis.huisin);
+    var sfs = 16;
+    ctx.fillStyle = T.ink2; ctx.font = '700 ' + sfs + 'px ' + FONT_SANS;
+    while (sfs > 11 && ctx.measureText(subY).width > 440) { sfs -= 1; ctx.font = '700 ' + sfs + 'px ' + FONT_SANS; }
+    ctx.fillText(wrapLines(ctx, subY, 440, 1)[0], 116, sy + 68);
+    var luckyA = u.luckyColor + ' ' + d.elems[chart.analysis.yongsin].color + '  ·  ' + u.luckyNumbers + ' ' + d.elems[chart.analysis.yongsin].numbers;
+    var luckyB = u.luckyDir + ' ' + d.elems[chart.analysis.yongsin].dir;
     ctx.textAlign = 'right'; ctx.fillStyle = T.ink2;
-    ctx.fillText(rightTxt, W - 116, sy + 52);
+    var lfs = 16;
+    ctx.font = '700 ' + lfs + 'px ' + FONT_SANS;
+    while (lfs > 11 && ctx.measureText(luckyA).width > 350) { lfs -= 1; ctx.font = '700 ' + lfs + 'px ' + FONT_SANS; }
+    ctx.fillText(wrapLines(ctx, luckyA, 350, 1)[0], W - 116, sy + 40);
+    ctx.font = '700 16px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, luckyB, 350, 1)[0], W - 116, sy + 68);
     ctx.textAlign = 'left';
-    var leftTxt = u.yongsin + '  ' + elemName(chart.analysis.yongsin) + '  ·  ' + (chart.analysis.strength === 'strong' ? u.strengthStrong : u.strengthWeak);
-    var maxLeft = W - 116 - 116 - rw - 28;
-    var lf = 30;
-    ctx.font = '800 ' + lf + 'px ' + FONT_SERIF;
-    while (lf > 22 && ctx.measureText(leftTxt).width > maxLeft) { lf -= 2; ctx.font = '800 ' + lf + 'px ' + FONT_SERIF; }
-    if (ctx.measureText(leftTxt).width > maxLeft) leftTxt = wrapLines(ctx, leftTxt, maxLeft, 1)[0];
-    ctx.fillStyle = T.accentInk;
-    ctx.fillText(leftTxt, 116, sy + 53);
 
-    // headline + persona
+    // deep reading 2x2: core / mask / money leak / forbidden nerve
     var dm = d.dayMaster[chart.dayGan];
-    ctx.fillStyle = T.ink; ctx.font = '800 31px ' + FONT_SERIF;
-    ctx.fillText(wrapLines(ctx, dm.title, W - 200, 1)[0], 92, 1104);
-    ctx.fillStyle = T.ink2; ctx.font = '600 27px ' + FONT_SANS;
-    var pl = wrapLines(ctx, dm.mask, W - 200, 2);
-    pl.forEach(function (line, i) { ctx.fillText(line, 92, 1150 + i * 40); });
+    var blocks = [
+      { k: u.cardPersona, v: dm.title + ' — ' + dm.persona },
+      { k: u.cardMask, v: dm.mask },
+      { k: u.cardMoney, v: dm.money },
+      { k: u.cardThorn, v: dm.thorn }
+    ];
+    var gx = 90, gw = W - 180, colGap = 14, blockW = (gw - colGap) / 2, blockTop = 902;
+    var blkPlans = blocks.map(function (b) {
+      ctx.font = '600 16px ' + FONT_SANS;
+      return { k: b.k, lines: wrapLines(ctx, b.v, blockW - 32, 4) };
+    });
+    var rowHeights = [0, 0];
+    blkPlans.forEach(function (bp, i) { rowHeights[Math.floor(i / 2)] = Math.max(rowHeights[Math.floor(i / 2)], bp.lines.length * 20 + 38); });
+    var rowTops = [blockTop, blockTop + rowHeights[0] + 10];
+    blkPlans.forEach(function (bp, i) {
+      var bx = gx + (i % 2) * (blockW + colGap);
+      var by = rowTops[Math.floor(i / 2)], bh = rowHeights[Math.floor(i / 2)];
+      ctx.fillStyle = T.card; rr(ctx, bx, by, blockW, bh, 14); ctx.fill();
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = i === 3 ? 0.55 : 0.3; ctx.lineWidth = i === 3 ? 1.6 : 1.2;
+      rr(ctx, bx, by, blockW, bh, 14); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = i === 3 ? T.seal : T.accentInk; ctx.font = '800 15px ' + FONT_SANS;
+      ctx.fillText(bp.k, bx + 16, by + 24);
+      ctx.fillStyle = i === 3 ? T.ink : T.ink2; ctx.font = '600 16px ' + FONT_SANS;
+      bp.lines.forEach(function (ln, li) { ctx.fillText(ln, bx + 16, by + 47 + li * 20); });
+    });
+    var blocksBottom = rowTops[1] + rowHeights[1];
 
-    // footer
-    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(92, 1244); ctx.lineTo(W - 92, 1244); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.fillStyle = T.muted; ctx.font = '600 20px ' + FONT_SANS;
-    ctx.fillText(wrapLines(ctx, u.cardFooter, W - 200, 1)[0], 92, 1284);
-    ctx.fillStyle = T.accent; ctx.font = '700 20px ' + FONT_SANS;
-    ctx.fillText('kiyoung762-design.github.io/saju-on', 92, 1316);
+    // five life fortunes
+    var fs = lifeScores(chart), F = d.fortunes;
+    var ftTitleY = Math.max(1150, blocksBottom + 32);
+    ctx.fillStyle = T.ink; ctx.font = '800 27px ' + FONT_SERIF;
+    ctx.fillText(F.title, 92, ftTitleY);
+    var tw = ctx.measureText(F.title).width;
+    ctx.fillStyle = T.accent; ctx.font = '700 15px ' + FONT_SANS;
+    ctx.fillText(F.sub, 92 + tw + 14, ftTitleY - 1);
+
+    var fkeys = [['money', '💰'], ['business', '🏢'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']];
+    function planF(key, w) {
+      var f = F[key], score = fs[key];
+      var band = f.bands.filter(function (b) { return score >= b.min; })[0] || f.bands[f.bands.length - 1];
+      ctx.font = '600 16px ' + FONT_SANS;
+      var ins = wrapLines(ctx, band.insight, w - 32, 4);
+      ctx.font = '600 14.5px ' + FONT_SANS;
+      var adv = wrapLines(ctx, band.advice, w - 52, 2);
+      var h = 136 + (ins.length - 1) * 20 + (adv.length - 1) * 17;
+      return { key: key, score: score, band: band, ins: ins, adv: adv, h: h };
+    }
+    function drawF(plan, ico, x, y, w, h) {
+      var f = F[plan.key];
+      ctx.fillStyle = T.card; rr(ctx, x, y, w, h, 16); ctx.fill();
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4; rr(ctx, x, y, w, h, 16); ctx.stroke(); ctx.globalAlpha = 1;
+      // head
+      ctx.textAlign = 'left'; ctx.fillStyle = T.ink;
+      ctx.font = '18px ' + FONT_SANS; ctx.fillText(ico, x + 16, y + 32);
+      ctx.font = '800 20px ' + FONT_SERIF; ctx.fillText(wrapLines(ctx, f.name, w - 150, 1)[0], x + 44, y + 32);
+      ctx.textAlign = 'right'; ctx.fillStyle = T.accentInk; ctx.font = '800 25px ' + FONT_SERIF;
+      ctx.fillText(String(plan.score), x + w - 52, y + 33);
+      ctx.fillStyle = T.muted; ctx.font = '700 12px ' + FONT_SANS;
+      ctx.fillText('/100', x + w - 16, y + 33);
+      ctx.textAlign = 'left';
+      // bar
+      var bw = w - 32;
+      ctx.fillStyle = T.bg; rr(ctx, x + 16, y + 42, bw, 7, 4); ctx.fill();
+      ctx.fillStyle = T.accent; rr(ctx, x + 16, y + 42, Math.max(12, bw * plan.score / 100), 7, 4); ctx.fill();
+      // insight
+      ctx.fillStyle = T.ink; ctx.font = '600 16px ' + FONT_SANS;
+      plan.ins.forEach(function (ln, i) { ctx.fillText(ln, x + 16, y + 66 + i * 20); });
+      // advice box
+      var boxTop = y + 66 + (plan.ins.length - 1) * 20 + 12;
+      var boxH = 34 + (plan.adv.length - 1) * 17 + 14;
+      ctx.fillStyle = T.bg; ctx.globalAlpha = 0.92; rr(ctx, x + 16, boxTop, bw, boxH, 10); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.3; ctx.lineWidth = 1; rr(ctx, x + 16, boxTop, bw, boxH, 10); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = T.accentInk; ctx.font = '800 12px ' + FONT_SANS;
+      ctx.fillText(F.adviceLabel, x + 26, boxTop + 17);
+      ctx.fillStyle = T.ink2; ctx.font = '600 14.5px ' + FONT_SANS;
+      plan.adv.forEach(function (ln, i) { ctx.fillText(ln, x + 26, boxTop + 35 + i * 17); });
+    }
+    var fy = ftTitleY + 16, fgap = 12, fcolW = (W - 180 - fgap) / 2;
+    var p1 = planF('money', fcolW), p2 = planF('business', fcolW);
+    var rowH = Math.max(p1.h, p2.h);
+    drawF(p1, '💰', 90, fy, fcolW, rowH); drawF(p2, '🏢', 90 + fcolW + fgap, fy, fcolW, rowH);
+    fy += rowH + fgap;
+    var p3 = planF('health', fcolW), p4 = planF('travel', fcolW);
+    rowH = Math.max(p3.h, p4.h);
+    drawF(p3, '🩺', 90, fy, fcolW, rowH); drawF(p4, '✈️', 90 + fcolW + fgap, fy, fcolW, rowH);
+    fy += rowH + fgap;
+    var p5 = planF('study', W - 180);
+    drawF(p5, '📚', 90, fy, W - 180, p5.h);
+
+    posterFooter(ctx, W, T, u, Math.min(1820, Math.max(1800, fy + p5.h + 30)));
     return cv;
+  }
+
+  /* ---------- PAGE 2: 대운 흐름 · 2027 정미년 상세 · 오늘의 운세 ---------- */
+  function planMonthChips(ctx, list, x, maxW, u) {
+    var rows = [], curRow = [], curX = 0;
+    ctx.font = '700 16px ' + FONT_SANS;
+    list.forEach(function (w) {
+      var n = ((w.i + 1) % 12) + 1;
+      var line1 = fmt(u.monthLabelFmt, { n: n }) + '  ' + w.ganZhi + (w.clash ? ' ⚡' : '');
+      var line2 = u.monthApprox[w.i] || '';
+      ctx.font = '700 16px ' + FONT_SANS; var w1 = ctx.measureText(line1).width;
+      ctx.font = '600 12.5px ' + FONT_SANS; var w2 = ctx.measureText(line2).width;
+      var cw = Math.min(maxW, Math.max(w1, w2) + 28);
+      if (curRow.length && curX + cw > maxW) { rows.push(curRow); curRow = []; curX = 0; }
+      curRow.push({ x: curX, w: cw, line1: line1, line2: line2, clash: !!w.clash });
+      curX += cw + 10;
+    });
+    if (curRow.length) rows.push(curRow);
+    return rows;
+  }
+  function drawChipRows(ctx, rows, x, y, T, isWarn) {
+    var cy = y;
+    rows.forEach(function (row) {
+      row.forEach(function (c) {
+        var cx = x + c.x;
+        ctx.fillStyle = T.bg; rr(ctx, cx, cy, c.w, 50, 12); ctx.fill();
+        ctx.strokeStyle = isWarn ? T.seal : T.accent; ctx.globalAlpha = isWarn ? 0.6 : 0.5; ctx.lineWidth = 1.4;
+        rr(ctx, cx, cy, c.w, 50, 12); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = isWarn ? T.seal : T.accentInk; ctx.font = '700 16px ' + FONT_SANS;
+        ctx.fillText(wrapLines(ctx, c.line1, c.w - 16, 1)[0], cx + 14, cy + 22);
+        ctx.fillStyle = T.muted; ctx.font = '600 12.5px ' + FONT_SANS;
+        ctx.fillText(wrapLines(ctx, c.line2, c.w - 16, 1)[0], cx + 14, cy + 41);
+      });
+      cy += 58;
+    });
+    return rows.length * 58 - 8;
+  }
+
+  function drawPosterPage2(chart) {
+    var T = THEMES[state.lang] || THEMES.ko;
+    var u = ui(), d = D();
+    var W = 1080, H = 1920;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    paintPosterBackground(ctx, W, H, T, state.lang);
+    posterHeader(ctx, W, T, u, chart, 2);
+
+    var X = 90, CW = W - 180, pad = 30, ix = X + pad, ir = X + CW - pad, iw = CW - pad * 2;
+
+    /* ----- DaYun card ----- */
+    var dy = chart.daYun;
+    var dyY = 272, dyH = 270;
+    ctx.fillStyle = T.card; rr(ctx, X, dyY, CW, dyH, 22); ctx.fill();
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 2; rr(ctx, X, dyY, CW, dyH, 22); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.22; ctx.lineWidth = 1; rr(ctx, X + 8, dyY + 8, CW - 16, dyH - 16, 16); ctx.stroke(); ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.ink; ctx.font = '800 27px ' + FONT_SERIF;
+    ctx.fillText(u.daYunTitle, ix, dyY + 46);
+    var tW = ctx.measureText(u.daYunTitle).width;
+    ctx.fillStyle = T.accent; ctx.font = '700 15px ' + FONT_SANS;
+    ctx.fillText(u.daYunSub, ix + tW + 12, dyY + 45);
+    ctx.textAlign = 'right'; ctx.fillStyle = T.muted; ctx.font = '700 17px ' + FONT_SANS;
+    ctx.fillText(fmt(u.daYunNowAge, { age: dy.nowAge }), ir, dyY + 44);
+    ctx.textAlign = 'left';
+
+    var startYearNum = parseInt(String(dy.startSolar).slice(0, 4), 10);
+    var ageAtStart = Math.max(0, startYearNum - chart.solarYear);
+    var infoTxt = (dy.forward ? '↻ ' + u.daYunForward : '↺ ' + u.daYunBackward) + '  ·  ' + u.daYunStart + ' ' + fmt(u.daYunStartFmt, { age: ageAtStart, year: startYearNum });
+    ctx.fillStyle = T.ink2; ctx.font = '700 17px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, infoTxt, iw, 1)[0], ix, dyY + 72);
+    ctx.fillStyle = T.muted; ctx.font = '600 14.5px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, u.daYunRule, iw, 1)[0], ix, dyY + 94);
+
+    // choose current & neighboring cycles
+    var list = dy.list || [];
+    var pos = -1;
+    for (var i = 0; i < list.length; i++) { if (dy.currentYear >= list[i].startYear && dy.currentYear <= list[i].endYear) { pos = i; break; } }
+    if (pos < 0) pos = 0;
+    var startIdx = Math.max(0, Math.min(pos - 1, Math.max(0, list.length - 4)));
+    var shown = list.slice(startIdx, startIdx + 4);
+    var sn = shown.length || 1;
+    var gap = 12, itemW = (iw - gap * (sn - 1)) / sn, itemTop = dyY + 116, itemH = 122;
+    shown.forEach(function (it, idx) {
+      var ix0 = ix + idx * (itemW + gap);
+      var isNow = it.index === dy.currentIndex || (dy.currentIndex < 0 && idx === 0);
+      ctx.fillStyle = isNow ? T.elemBg['토'] : T.bg;
+      rr(ctx, ix0, itemTop, itemW, itemH, 14); ctx.fill();
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = isNow ? 0.95 : 0.3; ctx.lineWidth = isNow ? 2.6 : 1.2;
+      rr(ctx, ix0, itemTop, itemW, itemH, 14); ctx.stroke(); ctx.globalAlpha = 1;
+      var cx0 = ix0 + itemW / 2;
+      ctx.textAlign = 'center';
+      if (isNow) {
+        ctx.fillStyle = T.accentInk; ctx.font = '800 12px ' + FONT_SANS;
+        ctx.fillText('◆ ' + u.daYunNow, cx0, itemTop + 18);
+      }
+      ctx.fillStyle = isNow ? T.accentInk : T.ink; ctx.font = '800 36px ' + FONT_SERIF;
+      ctx.fillText(it.ganZhi, cx0, itemTop + 58);
+      ctx.fillStyle = T.muted; ctx.font = '700 13px ' + FONT_SANS;
+      ctx.fillText((state.lang === 'ko' ? it.ganKo + '·' + it.zhiKo : ganRead(it.gan) + ' · ' + zhiRead(it.zhi)), cx0, itemTop + 78);
+      ctx.fillStyle = T.ink2; ctx.font = '800 14px ' + FONT_SANS;
+      ctx.fillText(tenGodName(it.ganSS), cx0, itemTop + 97);
+      ctx.fillStyle = T.muted; ctx.font = '700 12.5px ' + FONT_SANS;
+      ctx.fillText(fmt(u.ageAt, { age: (it.startAge - 1) + '–' + (it.endAge - 1) }) + ' · ' + it.startYear + '–' + it.endYear, cx0, itemTop + 114);
+    });
+    ctx.textAlign = 'left';
+
+    /* ----- 2027 card (measure first, then draw) ----- */
+    var f = S.yearFortune(chart, 2027);
+    var g27 = d.groups[f.group], ss27 = d.ss[f.ganSS];
+    var Y0 = dyY + dyH + 16;
+    var cur = Y0 + 112; // overall label baseline
+
+    ctx.font = '600 20px ' + FONT_SANS;
+    var overallLines = wrapLines(ctx, ss27.year, iw, 4);
+    ctx.font = '600 18px ' + FONT_SANS;
+    var colW2 = (iw - 28) / 2;
+    var workLines = wrapLines(ctx, g27.work, colW2 - 28, 4);
+    var moneyLines = wrapLines(ctx, g27.money, colW2 - 28, 4);
+    var loveLines = wrapLines(ctx, g27.love, iw - 28, 3);
+    ctx.font = '600 18px ' + FONT_SANS;
+    var adviceLines = wrapLines(ctx, g27.advice, iw - 40, 3);
+    var warnRows = planMonthChips(ctx, f.warnMonths || [], ix, iw, u);
+    var goodRows = planMonthChips(ctx, f.goodMonths || [], ix, iw, u);
+    var warnH = warnRows.length ? warnRows.length * 58 - 8 : 0;
+    var goodH = goodRows.length ? goodRows.length * 58 - 8 : 0;
+
+    // compute heights
+    var overallStep = 32 + (overallLines.length - 1) * 28 + 30;
+    var row1H = 30 + (Math.max(workLines.length, moneyLines.length) - 1) * 25 + 30;
+    var loveH = 30 + (loveLines.length - 1) * 25 + 30;
+    var watchH = warnRows.length ? 28 + warnH + 20 : 0;
+    var goodH2 = goodRows.length ? 28 + goodH + 20 : 0;
+    var advBoxH = 42 + (adviceLines.length - 1) * 26 + 40;
+    var cardBottom = cur + overallStep + row1H + loveH + watchH + goodH2 + advBoxH + 22;
+    var cardH = cardBottom - Y0;
+
+    ctx.fillStyle = T.card; rr(ctx, X, Y0, CW, cardH, 22); ctx.fill();
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 2; rr(ctx, X, Y0, CW, cardH, 22); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.22; ctx.lineWidth = 1; rr(ctx, X + 8, Y0 + 8, CW - 16, cardH - 16, 16); ctx.stroke(); ctx.globalAlpha = 1;
+
+    // header
+    ctx.textAlign = 'left';
+    ctx.font = '800 26px ' + FONT_SERIF;
+    var chipTxt = f.ganZhi, chipW = ctx.measureText(chipTxt).width + 28;
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.6;
+    rr(ctx, ix, Y0 + 20, chipW, 44, 10); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = T.accentInk; ctx.fillText(chipTxt, ix + 14, Y0 + 52);
+    var titleX = ix + chipW + 14;
+    var scoreTxt = String(f.score), unitTxt = u.scoreUnit || '';
+    ctx.font = '800 60px ' + FONT_SERIF;
+    var scoreW = ctx.measureText(scoreTxt).width;
+    ctx.font = '700 20px ' + FONT_SANS;
+    var unitW = ctx.measureText(unitTxt).width;
+    var scoreStart = ir - scoreW - 8 - unitW;
+    ctx.font = '800 60px ' + FONT_SERIF; ctx.fillStyle = T.accentInk;
+    ctx.fillText(scoreTxt, scoreStart, Y0 + 64);
+    ctx.font = '700 20px ' + FONT_SANS; ctx.fillStyle = T.muted;
+    ctx.fillText(unitTxt, scoreStart + scoreW + 8, Y0 + 64);
+    ctx.font = '800 28px ' + FONT_SERIF; ctx.fillStyle = T.ink;
+    ctx.fillText(wrapLines(ctx, u.year2027Title, scoreStart - titleX - 20, 1)[0], titleX, Y0 + 54);
+    ctx.fillStyle = T.muted; ctx.font = '600 15px ' + FONT_SANS; ctx.textAlign = 'right';
+    ctx.fillText(wrapLines(ctx, u.yearScoreLabel, 240, 1)[0], ir, Y0 + 88);
+    ctx.textAlign = 'left';
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.25; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(ix, Y0 + 98); ctx.lineTo(ir, Y0 + 98); ctx.stroke(); ctx.globalAlpha = 1;
+
+    // overall
+    cur = Y0 + 130;
+    ctx.fillStyle = T.accent; ctx.font = '800 19px ' + FONT_SANS;
+    ctx.fillText('◆ ' + u.overall, ix, cur);
+    ctx.fillStyle = T.ink; ctx.font = '600 20px ' + FONT_SANS;
+    overallLines.forEach(function (ln, i) { ctx.fillText(ln, ix, cur + 32 + i * 28); });
+    cur += overallStep;
+
+    // two columns: work | wealth
+    function twoCol(lx, label, lines, yBase) {
+      ctx.fillStyle = T.accent; ctx.font = '800 19px ' + FONT_SANS;
+      ctx.fillText(label, lx, yBase);
+      ctx.fillStyle = T.ink2; ctx.font = '600 18px ' + FONT_SANS;
+      lines.forEach(function (ln, i) { ctx.fillText(ln, lx, yBase + 30 + i * 25); });
+    }
+    twoCol(ix, '◆ ' + u.work, workLines, cur);
+    twoCol(ix + colW2 + 28, '◆ ' + u.wealth, moneyLines, cur);
+    cur += row1H;
+    // relationship full width
+    ctx.fillStyle = T.accent; ctx.font = '800 19px ' + FONT_SANS;
+    ctx.fillText('◆ ' + u.relationship, ix, cur);
+    ctx.fillStyle = T.ink2; ctx.font = '600 18px ' + FONT_SANS;
+    loveLines.forEach(function (ln, i) { ctx.fillText(ln, ix, cur + 30 + i * 25); });
+    cur += loveH;
+
+    // watch months
+    if (warnRows.length) {
+      ctx.fillStyle = T.seal; ctx.font = '800 19px ' + FONT_SANS;
+      ctx.fillText('◆ ' + u.watchMonths, ix, cur);
+      drawChipRows(ctx, warnRows, ix, cur + 12, T, true);
+      cur += 28 + warnH + 20;
+    }
+    // good months
+    if (goodRows.length) {
+      ctx.fillStyle = T.accentInk; ctx.font = '800 19px ' + FONT_SANS;
+      ctx.fillText('◆ ' + u.goodMonths, ix, cur);
+      drawChipRows(ctx, goodRows, ix, cur + 12, T, false);
+      cur += 28 + goodH + 20;
+    }
+    // advice (avoid) box
+    ctx.fillStyle = T.elemBg['화']; ctx.globalAlpha = 0.95;
+    rr(ctx, ix - 4, cur, iw + 8, advBoxH, 14); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = T.seal; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.4;
+    rr(ctx, ix - 4, cur, iw + 8, advBoxH, 14); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = T.seal; ctx.font = '800 19px ' + FONT_SANS;
+    ctx.fillText('◆ ' + u.yearAvoidLabel, ix + 12, cur + 28);
+    ctx.fillStyle = T.ink; ctx.font = '600 18px ' + FONT_SANS;
+    adviceLines.forEach(function (ln, i) { ctx.fillText(ln, ix + 12, cur + 58 + i * 26); });
+    cur += advBoxH + 22;
+
+    /* ----- Today card ----- */
+    var tf = S.todayFortune(chart, new Date());
+    var tg = d.groups[tf.group];
+    var todayY = Y0 + cardH + 16;
+    ctx.font = '600 18px ' + FONT_SANS;
+    var todayLines = wrapLines(ctx, d.ss[tf.ganSS].today, iw - 170, 2);
+    var todayH = 104 + (todayLines.length - 1) * 25 + 30;
+    ctx.fillStyle = T.card; rr(ctx, X, todayY, CW, todayH, 22); ctx.fill();
+    ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; rr(ctx, X, todayY, CW, todayH, 22); ctx.stroke(); ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = T.ink; ctx.font = '800 25px ' + FONT_SERIF;
+    ctx.fillText(u.todayTitle, ix, todayY + 42);
+    var tW2 = ctx.measureText(u.todayTitle).width;
+    ctx.fillStyle = T.accent; ctx.font = '700 15px ' + FONT_SANS;
+    ctx.fillText(u.todaySub || '', ix + tW2 + 12, todayY + 41);
+    ctx.textAlign = 'right'; ctx.fillStyle = T.accentInk; ctx.font = '800 40px ' + FONT_SERIF;
+    ctx.fillText(String(tf.score) + ' ' + (u.scoreUnit || ''), ir, todayY + 46);
+    ctx.textAlign = 'left';
+    var tj = tf.y + '.' + pad2(tf.m) + '.' + pad2(tf.d) + '  ·  ' + u.todayIljin + ' ' + tf.ganZhi + ' (' + ganRead(tf.gan) + (state.lang === 'ko' ? '·' : ' · ') + zhiRead(tf.zhi) + ')  ·  ' + tenGodName(tf.ganSS);
+    ctx.fillStyle = T.ink2; ctx.font = '700 17px ' + FONT_SANS;
+    ctx.fillText(wrapLines(ctx, tj, iw, 1)[0], ix, todayY + 74);
+    ctx.fillStyle = T.ink; ctx.font = '600 18px ' + FONT_SANS;
+    todayLines.forEach(function (ln, i) { ctx.fillText(ln, ix, todayY + 104 + i * 25); });
+    var todayBottom = todayY + todayH;
+
+    /* ----- disclaimer & footer ----- */
+    var footY = Math.max(1766, todayBottom + 66);
+    if (footY > 1812) footY = 1812;
+    ctx.fillStyle = T.muted; ctx.font = '600 15.5px ' + FONT_SANS;
+    var discLines = wrapLines(ctx, u.disclaimer, iw, 2);
+    var discStart = footY - 20 - (discLines.length - 1) * 22 - 18;
+    discLines.forEach(function (ln, i) { ctx.fillText(ln, ix, discStart + i * 22); });
+    posterFooter(ctx, W, T, u, footY);
+    return cv;
+  }
+
+  function drawShareCard(chart) { return drawPosterPage1(chart); }
+  function drawPosterPage(chart, page) { return page === 2 ? drawPosterPage2(chart) : drawPosterPage1(chart); }
+
+  /* ------------------------------------------------------------
+     새로고침·재실행 시 첫 입력 화면으로 깔끔하게 초기화
+     (저장한 사주 목록 localStorage unmyeong_saved_v1 과 언어 설정만 유지)
+     ------------------------------------------------------------ */
+  function resetMainForm() {
+    var n = $('#nameInput'); if (n) n.value = '';
+    $$('input[name="gender"]').forEach(function (r) { r.checked = r.value === 'M'; });
+    $$('input[name="cal"]').forEach(function (r) { r.checked = r.value === 'solar'; });
+    var lp = $('#leapChk'); if (lp) lp.checked = false;
+    var lf = $('#leapField'); if (lf) lf.hidden = true;
+    var un = $('#unknownChk'); if (un) un.checked = false;
+    buildMainSelects(false);
+    onUnknownChange();
+    var err = $('#formError'); if (err) { err.hidden = true; err.textContent = ''; }
+  }
+  function resetSessionState() {
+    state.chart = null; state.compat = null; state.tab = 'chart'; state.view = 'input';
+    $$('#tabs .tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === 'chart';
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ['chart', 'yun', 'compat', 'share'].forEach(function (k) {
+      var pnl = $('#tab-' + k);
+      if (pnl) { pnl.hidden = k !== 'chart'; pnl.innerHTML = ''; }
+    });
+    $('#viewResult').hidden = true;
+    $('#viewInput').hidden = false;
+    resetMainForm();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try {
+      ['unmyeong_chart_v1', 'unmyeong_result_v1', 'unmyeong_state_v1', 'unmyeong_last_v1', 'unmyeong_compat_v1'].forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
   }
 
   /* ======================= INIT ======================= */
@@ -965,6 +1603,16 @@
     });
     $('#editBtn').addEventListener('click', showInput);
 
+    // sound toggle (Web Audio ambient)
+    var soundBtn = $('#soundToggle');
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function () {
+        if (window.UnmyeongSound) window.UnmyeongSound.toggle();
+        syncSoundUi();
+      });
+    }
+    syncSoundUi();
+
     // form listeners
     $$('input[name="cal"]').forEach(function (r) { r.addEventListener('change', onMainCalChange); });
     $('#yearSel').addEventListener('change', onMainDateChange);
@@ -977,19 +1625,39 @@
       var chart;
       try { chart = S.compute(inp); }
       catch (err) { errEl.textContent = errText(err); errEl.hidden = false; return; }
+      if (window.UnmyeongSound) window.UnmyeongSound.ensure();
       showLoading(function () {
         state.chart = chart; state.compat = null; state.tab = 'chart';
         showResult();
       });
     });
 
+    preloadHeroes();
+    if ('scrollRestoration' in history) { try { history.scrollRestoration = 'manual'; } catch (e) {} }
     applyLang(savedLang, { silent: true });
+    resetSessionState();
     showInput();
 
-    // PWA: 서비스 워커 등록(오프라인 캐시). 실패해도 앱 동작에는 영향 없음.
+    // 뒤로가기 캐시(bfcache)로 돌아와도 첫 입력 화면으로 초기화
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { resetSessionState(); showInput(); }
+    });
+
+    // PWA: 서비스 워커 등록(오프라인 캐시). 새 버전은 즉시 활성화.
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+          if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (nw) nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            });
+          });
+        }).catch(function () {});
       });
     }
   }
@@ -1001,6 +1669,8 @@
     getState: function () { return state; },
     applyLang: applyLang,
     drawShareCard: drawShareCard,
+    drawPosterPage1: drawPosterPage1,
+    drawPosterPage2: drawPosterPage2,
     buildShareText: buildShareText,
     showInput: showInput,
     showResult: showResult

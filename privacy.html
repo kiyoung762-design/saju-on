@@ -65,7 +65,7 @@
     <a class="back" href="./" id="backLink">← 앱으로</a>
   </div>
 
-  <div class="langs" role="group" aria-label="언어 선택">
+  <div class="langs" id="langs" role="group" aria-label="언어 선택">
     <button type="button" data-doc="ko" aria-pressed="true">한국어</button>
     <button type="button" data-doc="en" aria-pressed="false">English</button>
     <button type="button" data-doc="ja" aria-pressed="false">日本語</button>
@@ -184,8 +184,8 @@
     <h2>8. Contact</h2>
     <div class="biz">
       <dl>
-        <dt>Company</dt><dd>Daonsoft (다온소프트)</dd>
-        <dt>Owner</dt><dd>Kim Gi-yeong (김기영)</dd>
+        <dt>Company</dt><dd>Daonsoft</dd>
+        <dt>Owner</dt><dd>Kim Gi-yeong</dd>
         <dt>Business Reg. No.</dt><dd>428-17-02859</dd>
         <dt>Email</dt><dd><a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a></dd>
         <dt>Service</dt><dd><a href="https://kiyoung762-design.github.io/saju-on/">kiyoung762-design.github.io/saju-on/</a></dd>
@@ -246,8 +246,8 @@
     <h2>8. お問い合わせ</h2>
     <div class="biz">
       <dl>
-        <dt>事業者</dt><dd>多温ソフト / 다온소프트 (Daonsoft)</dd>
-        <dt>代表</dt><dd>キム・ギヨン（김기영）</dd>
+        <dt>事業者</dt><dd>多温ソフト (Daonsoft)</dd>
+        <dt>代表</dt><dd>キム・ギヨン</dd>
         <dt>事業者登録番号</dt><dd>428-17-02859</dd>
         <dt>メール</dt><dd><a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a></dd>
         <dt>サービス</dt><dd><a href="https://kiyoung762-design.github.io/saju-on/">kiyoung762-design.github.io/saju-on/</a></dd>
@@ -308,8 +308,8 @@
     <h2>8. संपर्क</h2>
     <div class="biz">
       <dl>
-        <dt>कंपनी</dt><dd>दाओनसॉफ़्ट / 다온소프트 (Daonsoft)</dd>
-        <dt>प्रतिनिधि</dt><dd>किम गि-योंग (김기영)</dd>
+        <dt>कंपनी</dt><dd>दाओनसॉफ़्ट (Daonsoft)</dd>
+        <dt>प्रतिनिधि</dt><dd>किम गि-योंग</dd>
         <dt>व्यवसाय पंजीकरण</dt><dd>428-17-02859</dd>
         <dt>ईमेल</dt><dd><a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a></dd>
         <dt>सेवा</dt><dd><a href="https://kiyoung762-design.github.io/saju-on/">kiyoung762-design.github.io/saju-on/</a></dd>
@@ -321,23 +321,38 @@
   </article>
 
   <footer>
-    <span>© 2026 다온소프트 · Daonsoft · 428-17-02859</span>
-    <a href="./">운명(運命)</a>
+    <span id="copyLine">© 2026 다온소프트 · Daonsoft · 428-17-02859</span>
+    <a href="./" id="footApp">운명(運命)</a>
   </footer>
 </div>
 
 <script>
   (function(){
-    var docs = { ko: ['ko', '개인정보처리방침 — 운명(運命)', '← 앱으로'], en: ['en', 'Privacy Policy — Unmyeong', '← Back to app'], ja: ['ja', 'プライバシーポリシー — 運命', '← アプリへ'], hi: ['hi', 'गोपनीयता नीति — नियति', '← ऐप पर वापस'] };
+    var docs = {
+      ko: ['ko', '개인정보처리방침 — 운명(運命)', '← 앱으로'],
+      en: ['en', 'Privacy Policy — Unmyeong', '← Back to app'],
+      ja: ['ja', 'プライバシーポリシー — 運命', '← アプリへ'],
+      hi: ['hi', 'गोपनीयता नीति — नियति', '← ऐप पर वापस']
+    };
+    var chrome = {
+      ko: { brand: '운명<em>運命</em>', aria: '언어 선택', copy: '© 2026 다온소프트 · Daonsoft · 428-17-02859', foot: '운명(運命)', btns: ['한국어', 'English', '日本語', 'हिन्दी'] },
+      en: { brand: 'Unmyeong<em>運命</em>', aria: 'Choose language', copy: '© 2026 Daonsoft · 428-17-02859', foot: 'Unmyeong (運命)', btns: ['Korean', 'English', '日本語', 'हिन्दी'] },
+      ja: { brand: '運命', aria: '言語選択', copy: '© 2026 多温ソフト (Daonsoft) · 428-17-02859', foot: '運命', btns: ['韓国語', 'English', '日本語', 'हिन्दी'] },
+      hi: { brand: 'नियति <em>運命</em>', aria: 'भाषा चुनें', copy: '© 2026 दाओनसॉफ़्ट (Daonsoft) · 428-17-02859', foot: 'नियति (運命)', btns: ['कोरियाई', 'English', '日本語', 'हिन्दी'] }
+    };
     function show(lang){
       if (!docs[lang]) lang = 'ko';
       document.documentElement.lang = docs[lang][0];
       document.title = docs[lang][1];
       document.getElementById('backLink').textContent = docs[lang][2];
+      document.getElementById('brandName').innerHTML = chrome[lang].brand;
+      document.getElementById('langs').setAttribute('aria-label', chrome[lang].aria);
+      document.getElementById('copyLine').textContent = chrome[lang].copy;
+      document.getElementById('footApp').textContent = chrome[lang].foot;
+      Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function(b, i){ b.textContent = chrome[lang].btns[i]; b.setAttribute('aria-pressed', b.getAttribute('data-doc') === lang ? 'true' : 'false'); });
       Array.prototype.forEach.call(document.querySelectorAll('.doc'), function(d){ d.classList.toggle('on', d.getAttribute('data-doc') === lang); });
-      Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-doc') === lang ? 'true' : 'false'); });
     }
-    document.querySelector('.langs').addEventListener('click', function(e){
+    document.getElementById('langs').addEventListener('click', function(e){
       var b = e.target.closest('button[data-doc]'); if (!b) return;
       show(b.getAttribute('data-doc'));
     });

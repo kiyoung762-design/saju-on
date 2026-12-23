@@ -391,7 +391,29 @@
     if (over) { score -= over * 4; items.push({ type: 'warn', code: 'overlap', text: String(over) }); }
 
     score = Math.max(12, Math.min(97, Math.round(score)));
-    return { score: score, items: items, fillA: fillA, fillB: fillB, heCount: heCount, clashCount: clashCount };
+
+    // 5각형 케미 축 (감정·소통·신뢰·현실·지속력) — 같은 신호를 축별로 재해석
+    var ax = { emotion: 55, communication: 55, trust: 55, reality: 55, endurance: 55 };
+    if (sa) { ax.emotion += 16; ax.communication += 10; ax.endurance += 8; }
+    else if (pairIn(STEM_CLASH, a.dayGan, b.dayGan)) { ax.communication -= 14; ax.emotion -= 7; }
+    else if (a.dayGan === b.dayGan) { ax.emotion += 6; ax.communication += 4; }
+    if (GEN[ea] === eb || GEN[eb] === ea) { ax.emotion += 9; ax.trust += 6; ax.endurance += 4; }
+    else if (CTRL[ea] === eb || CTRL[eb] === ea) { ax.communication -= 8; ax.reality -= 5; }
+    else if (ea === eb) { ax.emotion += 3; ax.reality += 3; }
+    if (ha) { ax.trust += 15; ax.endurance += 12; ax.emotion += 5; }
+    else if (pairIn(BRANCH_CLASH, a.dayZhi, b.dayZhi)) { ax.endurance -= 15; ax.trust -= 7; ax.emotion -= 6; }
+    else if (pairIn(BRANCH_HARM, a.dayZhi, b.dayZhi)) { ax.trust -= 8; ax.communication -= 6; }
+    else if (a.dayZhi === b.dayZhi) { ax.reality += 5; ax.endurance += 3; }
+    else if (tripleOf(a.dayZhi, b.dayZhi)) { ax.trust += 8; ax.endurance += 5; }
+    ax.trust += Math.min(12, heCount * 3);
+    ax.endurance -= Math.min(14, clashCount * 4);
+    ax.reality += Math.min(10, (fillA + fillB) * 5);
+    ax.reality -= Math.min(10, over * 5);
+    ax.endurance -= Math.min(8, over * 3);
+    var delta = (score - 55) * 0.28;
+    Object.keys(ax).forEach(function (k) { ax[k] = Math.max(22, Math.min(98, Math.round(ax[k] + delta))); });
+
+    return { score: score, items: items, fillA: fillA, fillB: fillB, heCount: heCount, clashCount: clashCount, axes: ax };
   }
 
   var Saju = {

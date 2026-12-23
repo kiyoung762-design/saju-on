@@ -22,7 +22,7 @@ window.UNMYEONG_DATA.en = {
     privacy: 'Privacy Policy',
     disclaimer: 'This reading is traditional Korean Four-Pillars (Myeongni-hak) content for reference only and cannot be grounds for medical, legal, or investment decisions.',
     footerNote: 'Every calculation and record stays on this device · zero server uploads',
-    tab1: 'My Chart', tab2: 'Cycles · 2027', tab3: 'Chemistry', tab4: 'Save · Share',
+    tab1: 'My Chart', tab2: 'Cycles · 2027', tab3: 'Bond · Chemistry', tab4: 'Save · Share',
     editInput: 'Edit input',
     chartTitle: 'The Four Pillars', chartSub: '四柱原局',
     hourPillar: 'Hour', dayPillar: 'Day', monthPillar: 'Month', yearPillar: 'Year',
@@ -52,10 +52,20 @@ window.UNMYEONG_DATA.en = {
     monthApprox: ['~Feb 4 – Mar 5', '~Mar 6 – Apr 4', '~Apr 5 – May 5', '~May 6 – Jun 5', '~Jun 6 – Jul 6', '~Jul 7 – Aug 7', '~Aug 8 – Sep 7', '~Sep 8 – Oct 7', '~Oct 8 – Nov 6', '~Nov 7 – Dec 6', '~Dec 7 – Jan 4', '~Jan 5 – Feb 3'],
     monthName: 'Month', lunarMonth: 'lunar', monthLabelFmt: 'Month {n}',
     yearAvoidLabel: 'How to Evade It',
-    todayTitle: "Today's Fortune", todaySub: '今日 일진 · Daily Current', todayIljin: "Today's Pillar",
+    todayTitle: "Today's Fortune", todaySub: '今日 · Daily Current', todayIljin: "Today's Pillar",
     todayScore: "Today's Current", todayAdvice: 'One-line Advice', todayDo: 'Recommended', todayAvoid: 'Avoid',
     scoreUnit: 'pts',
-    compatTitle: 'Chemistry Reading', compatSub: 'Two Souls · 二人의 氣',
+    compatTitle: 'Bond · Chemistry', compatSub: 'Two Souls · 二人之氣',
+    compatModeLabel: 'Relationship mode',
+    compatChartTitle: 'Five-axis chemistry',
+    compatSweetTitle: 'Why You’re Drawn In',
+    compatMineTitle: 'Landmine & Forbidden Words',
+    compatMineBtn: 'Landmine', compatTaboo: 'Forbidden words',
+    compatRulesTitle: 'Three Rules to Last',
+    compatFlowTitle: '2027 · Your Two Currents',
+    compatThreadLabel: 'Two souls linked by a red thread',
+    axisEmotion: 'Emotion', axisCommunication: 'Talk', axisTrust: 'Trust', axisReality: 'Reality', axisEndurance: 'Endurance',
+    groupPeer: 'Peers', groupOutput: 'Output', groupWealth: 'Wealth', groupOfficer: 'Officer', groupResource: 'Resource', fortuneYima: 'Travel star',
     compatMe: 'Me', compatPartner: 'Partner', compatNamePh: "Partner's name (optional)",
     compatSubmit: 'Read Chemistry', compatScore: 'Chemistry Score',
     compatGood: 'What Works', compatWarn: 'What to Watch', compatAdvice: 'One-line Advice', compatThorn: 'Each Other’s Forbidden Nerve',
@@ -65,8 +75,11 @@ window.UNMYEONG_DATA.en = {
     saveTitle: 'Save My Chart', savedTitle: 'Saved Charts', saveBtn: 'Save this chart',
     load: 'Load', del: 'Delete', savedEmpty: 'No saved charts yet. Add a name and save one.',
     savedToast: 'Saved.', loadedToast: 'Loaded.', deletedToast: 'Deleted.',
-    shareTitle: 'Share Card', shareSub: 'Image · Text',
-    savePng: 'Save Image (PNG)', copyText: 'Copy Text', copiedToast: 'Copied.',
+    shareTitle: 'Share Poster', shareSub: '2-page poster · Text',
+    savePng: 'Save Image (PNG)', savePng1: 'Save page 1', savePng2: 'Save page 2', savePngBoth: 'Save both pages', copyText: 'Copy Text', copiedToast: 'Copied.',
+    posterBtn: 'Save 2027 detail poster (page 2)', posterToast: 'Saved the 2027 detail poster (page 2).', bothToast: 'Saved both poster pages.',
+    soundOn: 'Ambient sound on — tap to mute', soundOff: 'Ambient sound off — tap to unmute',
+    posterYearSub: '2027 Fire Goat Fortune',
     sharePreviewAlt: 'Shareable Four Pillars summary card',
     cardFooter: 'Unmyeong · Traditional Myeongni-hak reference content',
     errInvalidDate: 'That date does not exist. Please check your birth date.',
@@ -319,6 +332,48 @@ window.UNMYEONG_DATA.en = {
       fill: 'Element fill {text} — your partner supplies what is empty in you.',
       overlap: 'Overlapping excess {text} — the same stubbornness collides and neither bends.'
     },
+    modes: {
+      lover: {
+        label: 'Lovers', tag: 'Bright flame, quick-burning ash',
+        attraction: 'A pull that fills each other’s blanks with eerie precision. You memorize their tone, timing, even the temperature of their replies — this is closer to addiction than calculation.',
+        mine: 'Reply speed, comparisons to exes, and the line “you always do this.”',
+        taboo: '“Other people don’t act like this,” “I gave you everything you wanted.”',
+        rules: ['When you fight, delay the verdict — cool down 12 hours before speaking.', 'Admit you text at different tempos and turn it into an agreed rule.', 'Confirm love through actions — time, money, showing up — not mood.'],
+        flow: '2027 is the year to sync daily rhythms. Don’t decide trips, moving in, or marriage in May or November; don’t rush to label the bond.'
+      },
+      crush: {
+        label: 'Crush', tag: 'A tug-of-war measured by one step',
+        attraction: 'The thrill of reading how far their interest has come. You enjoy the ambiguity while calculating — convinced that confessing first means losing.',
+        mine: 'Left on read, the word “busy,” and casually dropping another person’s name as a test.',
+        taboo: '“What are we?” “So we’re just friends, right?”',
+        rules: ['Stop measuring the size of your feelings — reach first at least twice.', 'Drag an undefined bond past three months and only your pride gets worn out.', 'Look at how often you actually meet, not how fast they text.'],
+        flow: '2027 breaks the ambiguity. April and September favor asking what you are; playing hard to get in May and November turns toxic.'
+      },
+      married: {
+        label: 'Married', tag: 'Deep affection, cold words',
+        attraction: 'The comfort of managing each other’s lives. You are stuck together now by trust and habit rather than butterflies — and that is the most dangerous kind of stability.',
+        mine: 'In-law stories, using kids or money as a weapon, and “you were different before the wedding.”',
+        taboo: '“Your whole family is like that,” “Do you want a divorce?”',
+        rules: ['Split money, childcare, and chores by numbers and dates, not by role.', 'Ban kids, in-laws, and money as weapons in fights; finish in the same bed.', 'Put one date night for just the two of you on the calendar first, monthly.'],
+        flow: '2027 shakes the couple’s finances and home. Avoid big spending, moving, or loans in May and November — read documents instead of arguing that month.'
+      },
+      friend: {
+        label: 'Friends', tag: 'You know every strength and flaw',
+        attraction: 'So in sync that words are unnecessary. Yet closeness also feeds the same weaknesses together, and advice can turn into nagging in a second.',
+        mine: 'Asking to borrow money, silent rivalry, bad-mouthing each other’s partners or family.',
+        taboo: '“What’s money between us?” “Is that too much to ask?”',
+        rules: ['Never lend money — give it as a gift, or don’t.', 'If you talk about someone, say only what you would say to their face.', 'Compete over your own work results, not each other’s love life.'],
+        flow: '2027 is good for planting a shared dream. If you start making money together, lock the split in writing in May and November.'
+      },
+      partner: {
+        label: 'Business', tag: 'Earn together, split the shares coldly',
+        attraction: 'A dream duo that covers each other’s gaps. It works when one opens the road while the other guards money and rules.',
+        mine: 'Handshake equity, arguing over who had the idea first, dragging old mistakes out when rushed.',
+        taboo: '“I made all of it,” “What does it matter whose money it is?”',
+        rules: ['Put the contract, shares, and profit split in writing before starting.', 'Divide decision rights and veto rights item by item.', 'Handle money only as numbers in meetings — never as emotions.'],
+        flow: '2027 opens revenue, but contracts, taxes, and settlement fights arrive with it. In May and November, check the ledger before you check your partner.'
+      }
+    },
     bands: [
       { min: 80, text: 'A destined pair. But do not take each other’s effort for granted because it is easy.' },
       { min: 65, text: 'A good match. Yield one thing each and it lasts.' },
@@ -326,6 +381,34 @@ window.UNMYEONG_DATA.en = {
       { min: 35, text: 'Different grains. Do not try to change each other — set rules and you hold.' },
       { min: 0, text: 'Heavy friction. Keep distance and separate space, always.' }
     ]
+  },
+  fortunes: {
+    title: 'Five Life Fortunes', sub: '人生五運', adviceLabel: 'How to Play It',
+    money: { name: 'Money', bands: [
+      { min: 72, insight: 'Money knows how to move through your hands. Wealth stars are alive and your elements lean toward gain — you know how to earn, but the leaks grow with it.', advice: 'Seal 20% of income by automatic transfer first, and sleep one night before big payments.' },
+      { min: 48, insight: 'Money comes in but does not stay. With skewed elements and a thin wealth balance, small leaks open first through emotion, people, and impulse.', advice: 'Move fixed costs to one account and set a budget before spending on people.' },
+      { min: 0, insight: 'Your chart leaks money easily. Wealth stars are weak or pressed by excess elements, so the more you earn, the bigger the spending, impulse, and guarantees grow.', advice: 'Close card limits, guarantees, and partner spending for now; spend only from cash.' }
+    ] },
+    business: { name: 'Business', bands: [
+      { min: 72, insight: 'You have the frame to open a game. Officer, output, and peer stars sit in balance — you can run a startup, sales, and a team at once.', advice: 'Nail down equity and fees in numbers in the first contract, not in talk.' },
+      { min: 48, insight: 'Sales instinct is there, but organizational fit is half-half. Officer and output pull apart — going alone drains you fast, teaming up blurs roles.', advice: 'Define duties, authority, and settlement rules before deciding titles.' },
+      { min: 0, insight: 'A specialist or a small shop fits you better than a big organization or startup. Weak officer shakes under pressure; excess peers double people trouble.', advice: 'Take on one thing at a time, and never sign joint contracts or guarantees without paperwork.' }
+    ] },
+    health: { name: 'Health', bands: [
+      { min: 72, insight: 'Your elements are not badly out of balance. Still, strong wealth stars strain sleep and worry, and any excess element sends its first signal through its own weak spot.', advice: 'Fix sleep hours and cut the excess element’s fuel — caffeine, late meals, and anger.' },
+      { min: 48, insight: 'You have stamina, but when elements skew, one spot stiffens first — head, neck, shoulders, gut, or sleep. This is not a diagnosis; watch your rhythms.', advice: 'Log water, sleep, and walking for two weeks and the weak link will show.' },
+      { min: 0, insight: 'Your energy scatters and burns out fast when overloaded. Missing and excess elements collide, leaving immunity, sleep, and digestion soft — a lifestyle issue, not a verdict.', advice: 'Cut extra appointments, alcohol, and all-nighters first; add a daily 30-minute walk.' }
+    ] },
+    travel: { name: 'Travel', bands: [
+      { min: 72, insight: 'The farther you go, the more your luck opens. Water, wood, and travel stars are alive — unfamiliar roads, movement, and trips abroad bring chances.', advice: 'Finish documents, bookings, and exchange early, and leave only 20% of the plan spontaneous.' },
+      { min: 48, insight: 'Average travel luck, but direction matters. Cities, valleys, or seas with water and trees unwind your energy better than short hops.', advice: 'Choose 2–3 day trips more often than one long tour — aim north or east.' },
+      { min: 0, insight: 'Long journeys drain you. Weak travel stars and thin water/wood make far trips costly in fatigue and money.', advice: 'Keep the schedule loose and rest nearby — a quiet place out of town, not a packed tour.' }
+    ] },
+    study: { name: 'Study', bands: [
+      { min: 72, insight: 'Your head opens roads. Resource and output stars mesh, so exams, certifications, and study groups become your territory.', advice: 'Explain what you learned to someone within 24 hours and keep a one-page summary.' },
+      { min: 48, insight: 'You can focus, but resource and output pull differently — strong starts, weak finishes. Repetition beats last-minute cramming.', advice: 'Study 25 minutes and rest 5, and sit at the same time every day.' },
+      { min: 0, insight: 'Learning takes you time. Weak resource or excess elements shake focus, so you need structure rather than long solo hours.', advice: 'Use lectures or study groups to force a schedule, and only review handwritten notes.' }
+    ] }
   },
   share: {
     tagline: 'Destiny in Four Pillars',

@@ -1,6 +1,8 @@
 /* 운명(運命) 서비스 워커 — 앱 껍데기와 이미지·만세력 엔진을 캐시해 오프라인에서도 열린다.
-   생년월일시와 저장한 사주는 이 기기의 브라우저(localStorage)에만 있고 서버로 보내지 않는다. */
-const CACHE = 'unmyeong-shell-v1';
+   생년월일시와 저장한 사주는 이 기기의 브라우저(localStorage)에만 있고 서버로 보내지 않는다.
+   새 버전은 즉시 활성화(skipWaiting + clients.claim)하고 구버전 캐시를 지운다.
+   코드(HTML/CSS/JS)는 네트워크 우선, 이미지·아이콘은 캐시 우선. */
+const CACHE = 'unmyeong-shell-v3';
 const FILES = [
   './',
   './index.html',
@@ -13,6 +15,7 @@ const FILES = [
   './js/content.en.js',
   './js/content.ja.js',
   './js/content.hi.js',
+  './js/sound.js',
   './js/app.js',
   './assets/hero-ko.jpg',
   './assets/hero-en.jpg',
@@ -27,9 +30,18 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()).catch(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      await Promise.all(FILES.map(async (f) => {
+        try {
+          const r = await fetch(f, { cache: 'reload' });
+          if (r && r.ok) await c.put(f, r.clone());
+        } catch (err) { /* 파일 하나 실패해도 설치 자체는 진행 */ }
+      }));
+    } catch (err) {}
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -40,27 +52,43 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (d === 'SKIP_WAITING' || (d && d.type === 'SKIP_WAITING')) self.skipWaiting();
+});
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 페이지 이동: 네트워크 우선(새 버전 반영) → 실패 시 캐시
-  if (req.mode === 'navigate') {
+  const path = url.pathname;
+  const isCode = req.mode === 'navigate' || req.destination === 'document' || req.destination === 'script' ||
+    req.destination === 'style' || req.destination === 'worker' ||
+    /\.(html|css|js|json)$/.test(path) || path.endsWith('/');
+
+  if (isCode) {
+    // 코드·문서·HTML: 네트워크 우선(새 버전 즉시 반영) → 실패 시 캐시
     e.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
-        if (fresh && fresh.ok) (await caches.open(CACHE)).put(req, fresh.clone());
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) { const c = await caches.open(CACHE); c.put(req, fresh.clone()).catch(() => {}); }
         return fresh;
       } catch (err) {
-        return (await caches.match(req)) || (await caches.match('./index.html')) || Response.error();
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          const idx = await caches.match('./index.html');
+          if (idx) return idx;
+        }
+        return Response.error();
       }
     })());
     return;
   }
 
-  // 정적 자산: 캐시 우선 + 뒤에서 조용히 갱신
+  // 이미지·아이콘 등 정적 자산: 캐시 우선 + 뒤에서 조용히 갱신
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req);
