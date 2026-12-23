@@ -9,6 +9,8 @@ window.UNMYEONG_DATA.ko = {
     appName: '운명', appHanja: '運命',
     introBtn: '운명 확인하기 →',
     introHint: '화면을 눌러도 시작합니다',
+    introTitle: '운 명',
+    introTagline: '남 좋은 일만 하다 내 몫 다 놓친다.',
     heroTitle: '네 기둥에 새겨진 운명',
     heroDesc: '생년월일시로 사주팔자 원국·오행·대운을 풀고, 2027 정미년과 오늘의 기운까지 읽어 드립니다.',
     formBadge: '四柱命理 · 전통 만세력 계산',

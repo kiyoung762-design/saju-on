@@ -30,21 +30,30 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="preload" as="image" href="./assets/splash-bg.jpg" media="(orientation: portrait)">
+<link rel="preload" as="image" href="./assets/splash-wide.jpg" media="(orientation: landscape)">
 </head>
 <body>
 <div class="aura-fx" aria-hidden="true"></div>
 
 <!-- ================= FULLSCREEN INTRO COVER ================= -->
 <div id="introCover" class="intro-cover" role="dialog" aria-modal="true" aria-label="운명 표지">
-  <div class="intro-cover-bg" aria-hidden="true"></div>
+  <div class="intro-cover-bg" aria-hidden="true">
+    <picture>
+      <source media="(orientation: landscape)" srcset="./assets/splash-wide.jpg">
+      <img src="./assets/splash-bg.jpg" width="756" height="1344" alt="" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
   <div class="intro-cover-veil" aria-hidden="true"></div>
   <div class="intro-cover-inner">
-    <figure class="intro-poster">
-      <img src="./assets/og-cover.jpg" width="1200" height="675" alt="운명(運命) 영화 포스터 표지 — 남 좋은 일만 하다 내 몫 다 놓친다. 사주팔자 · 2027 · 궁합" fetchpriority="high" decoding="async">
-    </figure>
-    <button type="button" class="intro-start" id="introStart"><span data-i18n="introBtn">운명 확인하기 →</span></button>
-    <p class="intro-hint" data-i18n="introHint">화면을 눌러도 시작합니다</p>
+    <p class="intro-hanja" aria-hidden="true"><i></i><span>運命</span><i></i></p>
+    <div class="intro-bottom">
+      <p class="intro-title" data-i18n="introTitle">운 명</p>
+      <p class="intro-tagline" data-i18n="introTagline">남 좋은 일만 하다 내 몫 다 놓친다.</p>
+      <button type="button" class="intro-start" id="introStart"><span data-i18n="introBtn">운명 확인하기 →</span></button>
+      <p class="intro-hint" data-i18n="introHint">화면을 눌러도 시작합니다</p>
+    </div>
   </div>
 </div>
 

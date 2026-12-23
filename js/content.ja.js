@@ -9,6 +9,8 @@ window.UNMYEONG_DATA.ja = {
     appName: '運命', appHanja: '運命',
     introBtn: '運命を見る →',
     introHint: '画面をタップしても始まります',
+    introTitle: '運 命',
+    introTagline: '人に尽くすばかりで、自分の分を取りこぼす。',
     heroTitle: '四つの柱に刻まれた運命',
     heroDesc: '生年月日と時刻から、四柱原局・五行・大運を読み、2027丁未年と今日の運気までお届けします。',
     formBadge: '四柱推命 · 本格旧暦計算',
