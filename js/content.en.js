@@ -264,6 +264,44 @@ window.UNMYEONG_DATA.en = {
       health: 'Kidneys, reproductive system, swelling, low mood. Stagnant thoughts make the body swell. Get sunlight by day; at night, move your body instead of thinking.'
     }
   },
+  y2027: {
+    badge: '2027 Ding-Wei · Your Year in One Scene',
+    replay: 'Replay',
+    save: 'Save this scene',
+    savedToast: 'Your 2027 scene was saved as an image',
+    savedFail: 'Could not save the scene',
+    ariaStage: 'Animated scene for your 2027',
+    moodLabel: '2027 Energy',
+    moods: {
+      rise: { label: 'Rising', tag: 'A year of pouring golden sunlight' },
+      balance: { label: 'Balanced', tag: 'A year of soft aurora shimmer' },
+      breakthrough: { label: 'Caution · Breakthrough', tag: 'A golden ray bursting through dark clouds' }
+    },
+    sceneTitles: {
+      목: 'The Great Tree Rising to Heaven',
+      화: 'The Crimson Phoenix Unfurls',
+      토: 'Golden Sanctuary Above the Clouds',
+      금: 'The Heaven-Splitting Sword',
+      수: 'The Sea Drowned in the Milky Way'
+    },
+    elemLines: {
+      목: 'Where the roots took hold, a new branch reaches the sky first. Nothing needs forcing this year — your momentum grows on its own.',
+      화: 'A crimson wing opens wide from the ashes. What you hide will smolder; what you show becomes fire — and value.',
+      토: 'Earth and mist pile high until they become a sanctuary. A steady center beats a hurried hand.',
+      금: 'One blade of light cuts the overcast sky. Cut the one thing that must be cut, and the rest begins to shine.',
+      수: 'A night when the Milky Way pours into the sea. Your thoughts overflow — choose one and take a step.'
+    },
+    moodLines: {
+      rise: 'Your energy climbs. Open your hand wide — in a rising year, choose well what to ride.',
+      balance: 'A quiet year that neither surges nor sinks. Hold one standard when things sway, and you will not lose much.',
+      breakthrough: 'When blocked, do not ram the front gate — find the side door. One bold decision flips the board. Watch contracts and one careless sentence.'
+    },
+    keywords: { 목: ['Sprout', 'Expansion'], 화: ['Flame', 'Expression'], 토: ['Center', 'Accumulation'], 금: ['Decision', 'Order'], 수: ['Wisdom', 'Fluidity'] },
+    moodKeyword: { rise: 'Peak Breakthrough', balance: 'Golden Mean', breakthrough: 'The Turning Move' },
+    ages: ['20s–30s — the year to root', '40s — the year to widen the stage', '50s — the year to harvest and share', '60s+ — the year to shine with wisdom'],
+    saveName: 'Unmyeong-2027-Scene'
+  },
+
   ss: {
     비견: { year: 'A year to raise your own flag. Rivals multiply and your will hardens — so count your partner’s share and your spending.', today: 'Push your own agenda — it works. Comparing yourself to others is meaningless today.' },
     겁재: { year: 'The urge to bet everything in one shot is strong. Lend and it is gone; partner and the share breaks. Tighten your wallet and your signature.', today: 'Close your wallet. Lending or investing together loses today.' },

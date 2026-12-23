@@ -908,3 +908,86 @@ html[data-lang="hi"] .intro-title{font-size:clamp(44px,14vw,80px);letter-spacing
   .geo-pill{font-size:10.5px;height:26px;padding:0 9px}
   .geo-pill-splash{top:calc(env(safe-area-inset-top) + 10px);right:10px;height:28px;padding:0 11px;font-size:11px}
 }
+
+/* ============================================================
+   2027 정미년 — 나의 한 장면 (개인 맞춤 일러스트 + 실시간 파티클)
+   ============================================================ */
+#year2027Visual{padding:0;overflow:hidden;background:#0b0910;border-color:rgba(216,179,106,.45);--y27-glow:rgba(255,200,100,.45);animation:y27CardGlow 4.2s ease-in-out infinite alternate}
+#year2027Visual[data-mood="rise"]{--y27-glow:rgba(255,196,92,.55)}
+#year2027Visual[data-mood="balance"]{--y27-glow:rgba(160,230,205,.45)}
+#year2027Visual[data-mood="breakthrough"]{--y27-glow:rgba(255,110,74,.50)}
+@keyframes y27CardGlow{from{box-shadow:0 18px 40px -24px var(--y27-glow),0 0 0 0 transparent}to{box-shadow:0 20px 48px -18px var(--y27-glow),0 0 34px -6px var(--y27-glow)}}
+#year2027Visual .y27-stage{position:relative;width:100%;aspect-ratio:4/5;max-height:560px;overflow:hidden;isolation:isolate;border-radius:inherit;background:#0b0910}
+.y27-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.y27-bg img{width:100%;height:100%;object-fit:cover;object-position:center 42%;transform-origin:50% 44%;will-change:transform;filter:saturate(1.07) contrast(1.02)}
+.y27-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,6,12,.55) 0%,rgba(8,6,12,.08) 20%,rgba(8,6,12,.16) 36%,rgba(8,6,12,.64) 54%,rgba(8,6,12,.90) 76%,rgba(6,5,10,.97) 100%)}
+.y27-fx{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.y27-aura{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0}
+#year2027Visual[data-mood="rise"] .y27-aura{opacity:1;background:radial-gradient(ellipse 74% 46% at 50% 0%,rgba(255,206,112,.34),transparent 72%),radial-gradient(ellipse 90% 42% at 50% 100%,rgba(255,170,70,.16),transparent 72%);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.35),inset 0 0 54px rgba(255,196,100,.22);animation:y27Sun 4.6s ease-in-out infinite alternate}
+@keyframes y27Sun{from{opacity:.72;filter:brightness(.95)}to{opacity:1;filter:brightness(1.12)}}
+#year2027Visual[data-mood="balance"] .y27-aura{opacity:1;background:radial-gradient(ellipse 58% 38% at 18% 16%,rgba(150,230,200,.28),transparent 70%),radial-gradient(ellipse 54% 36% at 84% 22%,rgba(200,180,255,.26),transparent 70%),radial-gradient(ellipse 72% 42% at 54% 94%,rgba(255,214,140,.22),transparent 72%);box-shadow:inset 0 0 0 2px rgba(214,238,224,.42),inset 0 0 50px rgba(160,235,205,.30);animation:y27Aurora 6.5s ease-in-out infinite alternate}
+@keyframes y27Aurora{0%{filter:hue-rotate(0deg);opacity:.68}50%{opacity:1}100%{filter:hue-rotate(75deg);opacity:.82}}
+#year2027Visual[data-mood="breakthrough"] .y27-aura{opacity:1;background:radial-gradient(ellipse 92% 72% at 50% 100%,rgba(8,5,8,.55),transparent 72%),radial-gradient(ellipse 80% 50% at 50% 0%,rgba(60,10,10,.30),transparent 72%);box-shadow:inset 0 0 0 1.5px rgba(255,124,84,.38),inset 0 0 66px rgba(190,46,32,.32);animation:y27Ominous 3.2s ease-in-out infinite}
+@keyframes y27Ominous{0%,72%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,124,84,.32),inset 0 0 52px rgba(190,46,32,.24);opacity:.86}78%{box-shadow:inset 0 0 0 2.5px rgba(255,170,120,.85),inset 0 0 80px rgba(255,90,60,.5);opacity:1}86%{box-shadow:inset 0 0 0 1.5px rgba(255,124,84,.36),inset 0 0 56px rgba(190,46,32,.26);opacity:.9}}
+.y27-content{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 56px;color:#fff6e6;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.y27-top{display:flex;flex-wrap:wrap;gap:6px;padding-right:54px}
+.y27-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1;white-space:nowrap;background:rgba(10,8,14,.56);border:1px solid rgba(255,226,160,.42);color:#fbeccd;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:none}
+.y27-chip-elem{background:linear-gradient(135deg,#ffe1a0,#d8b36a);border-color:transparent;color:#241708}
+.y27-chip b{font-family:var(--font-serif);font-size:14px;line-height:1}
+.y27-bottom{display:flex;flex-direction:column;gap:4px}
+.y27-kicker{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#f4d79c;text-transform:uppercase}
+.y27-title{font-family:var(--font-serif);font-weight:800;font-size:clamp(21px,6.4vw,30px);line-height:1.22;letter-spacing:-.01em;color:#fffaf0;margin:0}
+.y27-age{font-size:11.5px;font-weight:700;color:rgba(255,232,190,.9);margin:0}
+.y27-moodtag{font-size:11.5px;font-weight:800;color:#ffe2a6;margin:2px 0 0}
+.y27-prophecy{font-size:12.8px;line-height:1.58;color:rgba(255,247,234,.96);margin:4px 0 0;word-break:keep-all}
+html[lang="ja"] .y27-prophecy,html[lang="hi"] .y27-prophecy{word-break:normal}
+.y27-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.y27-key{display:inline-flex;align-items:center;height:25px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1;color:#ffe9bd;background:rgba(255,214,120,.14);border:1px solid rgba(255,226,160,.62);text-shadow:none}
+.y27-seal{position:absolute;top:13px;right:13px;z-index:5;width:42px;height:42px;display:grid;place-items:center;border-radius:8px;background:rgba(170,44,36,.92);border:2px solid rgba(255,236,214,.85);color:#fff4e2;font-family:var(--font-serif);font-weight:800;font-size:15px;line-height:1;transform:rotate(-7deg);box-shadow:0 6px 18px -6px rgba(0,0,0,.7);text-shadow:none}
+.y27-seal span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0}
+.y27-actions{position:absolute;left:12px;right:12px;bottom:11px;z-index:6;display:flex;justify-content:flex-end;gap:7px;pointer-events:none}
+.y27-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,226,160,.5);background:rgba(10,8,14,.62);color:#ffeccb;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .15s,border-color .15s}
+.y27-btn:hover{background:rgba(34,24,14,.82);border-color:#ffe1a0}
+.y27-btn:focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
+/* 등장 연출 (is-playing 이 붙을 때만) */
+.is-playing .y27-bg img{animation:y27Ken 14s ease-in-out infinite alternate}
+@keyframes y27Ken{from{transform:scale(1.05) translate3d(0,0,0)}to{transform:scale(1.16) translate3d(-1.6%,-2.4%,0)}}
+.is-playing .y27-chip{animation:y27Chip .7s cubic-bezier(.2,.9,.25,1) both}
+.is-playing .y27-chip:nth-child(1){animation-delay:.12s}
+.is-playing .y27-chip:nth-child(2){animation-delay:.26s}
+.is-playing .y27-chip:nth-child(3){animation-delay:.4s}
+.is-playing .y27-kicker{animation:y27Rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:.5s}
+.is-playing .y27-title{animation:y27Rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.62s}
+.is-playing .y27-age{animation:y27Rise .8s both;animation-delay:.82s}
+.is-playing .y27-moodtag{animation:y27Rise .8s both;animation-delay:.95s}
+.is-playing .y27-prophecy{animation:y27Rise .9s both;animation-delay:1.05s}
+.is-playing .y27-key{animation:y27Chip .6s cubic-bezier(.2,.9,.25,1) both}
+.is-playing .y27-key:nth-child(1){animation-delay:1.28s}
+.is-playing .y27-key:nth-child(2){animation-delay:1.42s}
+.is-playing .y27-key:nth-child(3){animation-delay:1.56s}
+.is-playing .y27-seal{animation:y27Seal .62s cubic-bezier(.2,1.4,.4,1) both;animation-delay:1.32s}
+@keyframes y27Rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes y27Chip{from{opacity:0;transform:scale(.82) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes y27Seal{0%{opacity:0;transform:rotate(-18deg) scale(2.1)}55%{opacity:1;transform:rotate(-6deg) scale(.9)}78%{transform:rotate(-8deg) scale(1.06)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@media (min-width:700px){
+  .y27-content{padding:18px 20px 58px}
+  .y27-prophecy{font-size:14px;max-width:640px}
+  .y27-title{font-size:34px}
+}
+@media (min-width:960px){
+  .year-grid{grid-template-areas:"visual visual" "dayun year" "today year"}
+  #year2027Visual{grid-area:visual}
+  #year2027Visual .y27-stage{aspect-ratio:auto;height:460px;max-height:none}
+  .y27-content{padding:24px 28px 62px}
+  .y27-title{font-size:46px}
+  .y27-kicker{font-size:12px}
+  .y27-age{font-size:13px}
+  .y27-moodtag{font-size:13px}
+  .y27-prophecy{font-size:16px;max-width:860px}
+  .y27-key,.y27-chip,.y27-btn{font-size:12.5px}
+  .y27-seal{width:52px;height:52px;font-size:18px;top:18px;right:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  #year2027Visual,#year2027Visual .y27-aura,.is-playing .y27-bg img,.is-playing .y27-seal{animation:none !important}
+  .is-playing .y27-chip,.is-playing .y27-kicker,.is-playing .y27-title,.is-playing .y27-age,.is-playing .y27-moodtag,.is-playing .y27-prophecy,.is-playing .y27-key{animation:none !important;opacity:1 !important;transform:none !important}
+}
