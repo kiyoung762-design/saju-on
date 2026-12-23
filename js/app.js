@@ -8,8 +8,12 @@
   var LANGS = ['ko', 'en', 'ja', 'hi'];
   var LS_LANG = 'unmyeong_lang_v1';
   var LS_SAVED = 'unmyeong_saved_v1';
+  var LS_LANGMODE = 'unmyeong_langmode_v1';
+  var LS_GEO = 'unmyeong_geo_v1';
+  var LS_GEO_SRC = 'unmyeong_geo_src_v1';
 
   var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input' };
+  var geo = { region: 'global', src: 'lang', mode: 'auto', locating: false, lastErr: null, savedRegion: null, savedSrc: null };
 
   function D() { return DATA[state.lang]; }
   function ui() { return D().ui; }
@@ -74,6 +78,215 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 2000);
   }
 
+  /* ======================= GPS 국가 자동 전환 =======================
+     · 외부 API 요청 0: 좌표 → 국가 판별은 기기 안의 오프라인 경계 박스로만 한다.
+     · 1단계(즉시): 타임존(서울·도쿄·콜카타) → 언어, 그 외 navigator.languages → en
+     · 2단계(GPS): 현재 좌표 → 국가(한국·일본·인도·미국·글로벌) → 언어·테마 자동 전환
+     · 사용자가 언어 버튼을 직접 누르면 수동(langMode=manual)으로 기억해 GPS가 덮어쓰지 않는다.
+     · 📍 배지를 누르면 수동을 풀고 다시 GPS 자동 모드로 맞춘다. */
+  var GEO_REGIONS = ['ko', 'ja', 'hi', 'us', 'global'];
+  var GEO_LANG = { ko: 'ko', ja: 'ja', hi: 'hi', us: 'en', global: 'en' };
+  var GEO_TXT = {
+    ko: {
+      countries: { ko: '한국', ja: '일본', hi: '인도', us: '미국', global: '글로벌' },
+      prefix: '📍 현위치 ', locating: '📍 위치 확인 중…',
+      tipAuto: 'GPS 현위치 기준 · {c} — 누르면 다시 감지',
+      tipTz: '시간대 기준 · {c} — 누르면 GPS로 정밀 감지',
+      tipLang: '언어 설정 기준 · {c} — 누르면 GPS로 정밀 감지',
+      tipManual: '수동 선택: {m} · 감지된 현위치: {c} — 누르면 현위치 기준 자동으로',
+      tipLocating: '현위치를 확인하는 중…',
+      tipNoPerm: '위치 권한 없음 · 시간대 기준 {c} — 눌러 다시 시도',
+      tipFail: '위치 확인 실패 · 시간대 기준 {c} — 눌러 다시 시도',
+      tipUnsupported: '이 기기는 위치 감지를 지원하지 않음 · 시간대 기준 {c}'
+    },
+    en: {
+      countries: { ko: 'Korea', ja: 'Japan', hi: 'India', us: 'US', global: 'Global' },
+      prefix: '📍 Location ', locating: '📍 Locating…',
+      tipAuto: 'GPS location · {c} — tap to detect again',
+      tipTz: 'Time zone · {c} — tap to refine with GPS',
+      tipLang: 'Language setting · {c} — tap to refine with GPS',
+      tipManual: 'Manual: {m} · Detected location: {c} — tap to follow location again',
+      tipLocating: 'Checking your location…',
+      tipNoPerm: 'Location permission off · time zone · {c} — tap to retry',
+      tipFail: 'Location check failed · time zone · {c} — tap to retry',
+      tipUnsupported: 'Location is not supported on this device · time zone · {c}'
+    },
+    ja: {
+      countries: { ko: '韓国', ja: '日本', hi: 'インド', us: 'アメリカ', global: 'グローバル' },
+      prefix: '📍 現在地 ', locating: '📍 位置を確認中…',
+      tipAuto: 'GPS 現在地 · {c} — タップで再検出',
+      tipTz: 'タイムゾーン基準 · {c} — タップで GPS 検出',
+      tipLang: '言語設定基準 · {c} — タップで GPS 検出',
+      tipManual: '手動選択: {m} · 検出した現在地: {c} — タップで位置基準の自動に戻す',
+      tipLocating: '現在地を確認中…',
+      tipNoPerm: '位置情報の権限なし · タイムゾーン基準 · {c} — タップで再試行',
+      tipFail: '位置確認に失敗 · タイムゾーン基準 · {c} — タップで再試行',
+      tipUnsupported: 'この端末は位置情報に対応していません · タイムゾーン基準 · {c}'
+    },
+    hi: {
+      countries: { ko: 'कोरिया', ja: 'जापान', hi: 'भारत', us: 'अमेरिका', global: 'वैश्विक' },
+      prefix: '📍 स्थान ', locating: '📍 स्थान पता कर रहे हैं…',
+      tipAuto: 'GPS स्थान · {c} — दोबारा पहचानने के लिए टैप करें',
+      tipTz: 'समय क्षेत्र आधारित · {c} — GPS से सटीक करने के लिए टैप करें',
+      tipLang: 'भाषा सेटिंग आधारित · {c} — GPS से सटीक करने के लिए टैप करें',
+      tipManual: 'मैनुअल: {m} · पहचाना गया स्थान: {c} — स्थान के अनुसार ऑटो के लिए टैप करें',
+      tipLocating: 'स्थान जाँच रहे हैं…',
+      tipNoPerm: 'स्थान अनुमति नहीं · समय क्षेत्र · {c} — दोबारा कोशिश के लिए टैप करें',
+      tipFail: 'स्थान जाँच विफल · समय क्षेत्र · {c} — दोबारा कोशिश के लिए टैप करें',
+      tipUnsupported: 'यह डिवाइस स्थान का समर्थन नहीं करता · समय क्षेत्र · {c}'
+    }
+  };
+  function geoText() { return GEO_TXT[state.lang] || GEO_TXT.en; }
+  function geoFill(s, c, m) { return String(s).replace(/\{c\}/g, c).replace(/\{m\}/g, m); }
+
+  /* 오프라인 국가 경계 판별 — 좌표만으로, 서버 요청 없음 */
+  function geoRegionFromCoords(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon)) return null;
+    /* 한국 박스 안에 들어오는 대마도·이키섬(일본 서남단)은 일본으로 우선 처리 */
+    if (lat >= 33.0 && lat <= 34.8 && lon >= 128.6 && lon <= 130.0) return 'ja';
+    if (lat >= 33.0 && lat <= 38.9 && lon >= 124.5 && lon <= 132.0) return 'ko';
+    if (lat >= 24.0 && lat <= 45.7 && lon >= 122.9 && lon <= 146.0) return 'ja';
+    if (lat >= 6.5 && lat <= 37.2 && lon >= 68.0 && lon <= 97.5) return 'hi';
+    if (lat >= 24.0 && lat <= 50.0 && lon >= -125.0 && lon <= -66.0) return 'us';
+    return 'global';
+  }
+  function geoLangOf(region) { return GEO_LANG[region] || 'en'; }
+
+  /* 1단계: 타임존으로 즉시 추정 (첫 렌더 전에 적용해 깜빡임 없음) */
+  function geoFromTimezone() {
+    var tz = '';
+    try { tz = String(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) {}
+    if (tz === 'Asia/Seoul') return { lang: 'ko', region: 'ko', src: 'tz' };
+    if (tz === 'Asia/Tokyo') return { lang: 'ja', region: 'ja', src: 'tz' };
+    if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') return { lang: 'hi', region: 'hi', src: 'tz' };
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    var lang = 'en';
+    for (var i = 0; i < list.length; i++) {
+      var l = String(list[i] || '').toLowerCase();
+      if (l.indexOf('ko') === 0) { lang = 'ko'; break; }
+      if (l.indexOf('ja') === 0) { lang = 'ja'; break; }
+      if (l.indexOf('hi') === 0) { lang = 'hi'; break; }
+      if (l.indexOf('en') === 0) { lang = 'en'; break; }
+    }
+    return { lang: lang, region: 'global', src: 'lang' };
+  }
+
+  function geoLoad() {
+    try {
+      geo.mode = localStorage.getItem(LS_LANGMODE) === 'manual' ? 'manual' : 'auto';
+      var r = localStorage.getItem(LS_GEO);
+      var s = localStorage.getItem(LS_GEO_SRC);
+      geo.savedRegion = GEO_REGIONS.indexOf(r) >= 0 ? r : null;
+      geo.savedSrc = (s === 'gps' || s === 'tz' || s === 'lang') ? s : null;
+    } catch (e) {}
+  }
+  function geoSave() {
+    try {
+      if (geo.mode === 'manual') localStorage.setItem(LS_LANGMODE, 'manual');
+      else localStorage.removeItem(LS_LANGMODE);
+      if (GEO_REGIONS.indexOf(geo.region) >= 0) localStorage.setItem(LS_GEO, geo.region);
+      localStorage.setItem(LS_GEO_SRC, geo.src);
+    } catch (e) {}
+  }
+
+  function renderGeoUi() {
+    var t = geoText();
+    var cname = t.countries[geo.region] || t.countries.global;
+    var label = geo.locating ? t.locating : (t.prefix + cname);
+    var key = geo.mode === 'manual' ? 'tipManual'
+      : geo.locating ? 'tipLocating'
+      : geo.lastErr === 'denied' ? 'tipNoPerm'
+      : geo.lastErr === 'unsupported' ? 'tipUnsupported'
+      : geo.lastErr === 'fail' ? 'tipFail'
+      : geo.src === 'gps' ? 'tipAuto' : geo.src === 'tz' ? 'tipTz' : 'tipLang';
+    var tip = geoFill(t[key], cname, String(state.lang).toUpperCase());
+    $$('.geo-pill').forEach(function (b) {
+      b.textContent = label;
+      b.title = tip;
+      b.setAttribute('aria-label', tip);
+      b.setAttribute('data-geo-region', geo.region);
+      b.setAttribute('data-geo-mode', geo.mode);
+      b.setAttribute('data-geo-src', geo.src);
+      b.classList.toggle('is-manual', geo.mode === 'manual');
+      b.classList.toggle('is-locating', !!geo.locating);
+    });
+  }
+
+  function geoApplyLang(lang) {
+    if (geo.mode === 'manual') return;
+    if (LANGS.indexOf(lang) < 0) lang = 'ko';
+    if (state.lang !== lang) applyLang(lang, { silent: true });
+  }
+
+  /* 2단계: GPS 현재 좌표 → 국가 확정. 거부·실패·타임아웃이면 1단계 결과를 조용히 유지 */
+  function geoLocate() {
+    if (!navigator.geolocation) { geo.locating = false; geo.lastErr = 'unsupported'; renderGeoUi(); return; }
+    geo.locating = true; geo.lastErr = null; renderGeoUi();
+    var done = false;
+    function finish(region, errKind) {
+      if (done) return; done = true;
+      geo.locating = false;
+      if (region) {
+        geo.lastErr = null;
+        geo.region = region; geo.src = 'gps';
+        geoSave();
+        geoApplyLang(geoLangOf(region));
+      } else {
+        geo.lastErr = errKind || 'fail';
+        if (geo.mode !== 'manual') {
+          var s1 = geoFromTimezone();
+          geo.region = s1.region; geo.src = s1.src;
+          geoSave();
+          geoApplyLang(s1.lang);
+        }
+      }
+      renderGeoUi();
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var c = pos && pos.coords;
+        var reg = c ? geoRegionFromCoords(c.latitude, c.longitude) : null;
+        if (reg) finish(reg); else finish(null, 'fail');
+      }, function (err) {
+        finish(null, (err && err.code === 1) ? 'denied' : 'fail');
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+    } catch (e) { finish(null, 'fail'); }
+  }
+
+  function geoAskAndLocate() {
+    if (geo.mode === 'manual') return;
+    if (!navigator.geolocation) { geo.lastErr = 'unsupported'; renderGeoUi(); return; }
+    function once() {
+      var asked = false;
+      try { asked = sessionStorage.getItem(LS_GEO + '_asked') === '1'; } catch (e) {}
+      if (asked) { renderGeoUi(); return; } // prompt 상태에서는 첫 진입 1회만
+      try { sessionStorage.setItem(LS_GEO + '_asked', '1'); } catch (e) {}
+      geoLocate();
+    }
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        if (geo.mode === 'manual') return;
+        if (p.state === 'granted') geoLocate();
+        else if (p.state === 'denied') { geo.lastErr = 'denied'; renderGeoUi(); }
+        else once();
+      }).catch(function () { once(); });
+    } else { once(); }
+  }
+
+  /* 📍 배지 탭: 수동 선택을 풀고 다시 자동 모드로 — 즉시 1단계, 이어서 GPS 정밀 판별 */
+  function geoOnTap(e) {
+    if (e) { e.stopPropagation(); if (e.preventDefault) e.preventDefault(); }
+    if (geo.locating) return;
+    geo.mode = 'auto'; geo.lastErr = null; geo.locating = false;
+    var s1 = geoFromTimezone();
+    geo.region = s1.region; geo.src = s1.src;
+    geoSave();
+    if (state.lang !== s1.lang) applyLang(s1.lang, { silent: true });
+    renderGeoUi();
+    if (!navigator.geolocation) { geo.lastErr = 'unsupported'; geoSave(); renderGeoUi(); return; }
+    geoLocate();
+  }
+
   /* ======================= THEME / LANGUAGE ======================= */
   var THEME_META = {
     ko: { themeColor: '#faf6ef' }, en: { themeColor: '#100f17' }, ja: { themeColor: '#f5f3ee' }, hi: { themeColor: '#150b11' }
@@ -99,6 +312,7 @@
       renderResult();
       if (state.view === 'result') stampSeal(true);
     }
+    renderGeoUi();
     if (!opts || !opts.silent) { /* no-op */ }
   }
 
@@ -1607,6 +1821,7 @@
     cover.addEventListener('click', dismiss);
     document.addEventListener('keydown', function (e) {
       if (dismissed || cover.hidden) return;
+      if (e.target && e.target.closest && e.target.closest('.geo-pill')) return;
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); dismiss(); }
     });
   }
@@ -1615,13 +1830,17 @@
   function init() {
     var savedLang = null;
     try { savedLang = localStorage.getItem(LS_LANG); } catch (e) {}
-    if (LANGS.indexOf(savedLang) < 0) savedLang = 'ko';
+    if (LANGS.indexOf(savedLang) < 0) savedLang = null;
 
-    // lang switch
+    // lang switch — 직접 고른 언어는 수동(manual): GPS 자동 전환이 덮어쓰지 않는다
     $('#langSwitch').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-lang]'); if (!b) return;
+      geo.mode = 'manual'; geoSave();
       applyLang(b.getAttribute('data-lang'));
+      renderGeoUi();
     });
+    // 📍 현위치 배지 — 누르면 다시 GPS 자동 모드
+    $$('.geo-pill').forEach(function (b) { b.addEventListener('click', geoOnTap); });
     // tabs
     $('#tabs').addEventListener('click', function (e) {
       var b = e.target.closest('.tab[data-tab]'); if (!b) return;
@@ -1660,7 +1879,26 @@
 
     preloadHeroes();
     if ('scrollRestoration' in history) { try { history.scrollRestoration = 'manual'; } catch (e) {} }
-    applyLang(savedLang, { silent: true });
+    // 언어 초기값: 수동 선택이 있으면 존중, 없으면 타임존으로 즉시(깜빡임 없이) 결정
+    geoLoad();
+    var s1 = geoFromTimezone();
+    var startLang;
+    if (geo.mode === 'manual' && savedLang) {
+      startLang = savedLang;
+      geo.region = geo.savedRegion || s1.region;
+      geo.src = geo.savedSrc || (geo.savedRegion ? 'gps' : s1.src);
+    } else {
+      geo.mode = 'auto';
+      startLang = s1.lang;
+      geo.region = s1.region;
+      geo.src = s1.src;
+      geoSave();
+    }
+    applyLang(startLang, { silent: true });
+    renderGeoUi();
+    // 2단계: GPS 정밀 판별 (허용돼 있으면 팝업 없이, prompt면 첫 진입 1회만 시도)
+    if (geo.mode === 'auto') geoAskAndLocate();
+
     resetSessionState();
     showInput();
     initIntroCover();
@@ -1700,6 +1938,8 @@
     drawPosterPage2: drawPosterPage2,
     buildShareText: buildShareText,
     showInput: showInput,
-    showResult: showResult
+    showResult: showResult,
+    geo: function () { return { region: geo.region, src: geo.src, mode: geo.mode, locating: geo.locating, lastErr: geo.lastErr }; },
+    geoRegionFromCoords: geoRegionFromCoords
   };
 })();

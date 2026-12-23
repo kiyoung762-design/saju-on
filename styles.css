@@ -892,3 +892,19 @@ html[data-lang="hi"] .intro-title{font-size:clamp(44px,14vw,80px);letter-spacing
 @media (prefers-reduced-motion:reduce){
   .intro-cover-bg img,.intro-hanja,.intro-bottom{animation:none}
 }
+
+/* ---------- GPS 자동 위치 배지 (현위치 국가 표시 · 누르면 GPS 자동 모드) ---------- */
+.geo-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink-2);font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1;white-space:nowrap;cursor:pointer;transition:border-color .18s,opacity .18s,box-shadow .18s}
+.geo-pill:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.geo-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.geo-pill.is-manual{border-style:dashed;opacity:.8}
+.geo-pill.is-locating{opacity:.66}
+.geo-row{display:flex;justify-content:flex-end;margin:-8px 2px 10px}
+.geo-row .geo-pill{height:26px;font-size:11px;padding:0 10px}
+.geo-pill-splash{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 14px);right:14px;height:30px;padding:0 12px;border-color:rgba(232,196,130,.42);background:rgba(10,8,14,.52);color:#f4e3bf;box-shadow:0 6px 18px -8px rgba(0,0,0,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.geo-pill-splash:hover{border-color:rgba(248,220,160,.85)}
+.geo-pill-splash.is-manual{border-style:dashed;opacity:.85}
+@media (max-width:420px){
+  .geo-pill{font-size:10.5px;height:26px;padding:0 9px}
+  .geo-pill-splash{top:calc(env(safe-area-inset-top) + 10px);right:10px;height:28px;padding:0 11px;font-size:11px}
+}
