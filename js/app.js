@@ -1585,6 +1585,32 @@
     } catch (e) {}
   }
 
+  /* ======================= INTRO COVER (전면 표지) ======================= */
+  function initIntroCover() {
+    var cover = $('#introCover'); if (!cover) return;
+    var dismissed = false;
+    try { document.documentElement.classList.add('intro-open'); } catch (e) {}
+    function dismiss() {
+      if (dismissed || !cover || cover.hidden) return;
+      dismissed = true;
+      // 첫 사용자 제스처에서 앰비언트 사운드 시작
+      if (window.UnmyeongSound) window.UnmyeongSound.ensure();
+      cover.classList.add('is-leaving');
+      cover.setAttribute('aria-hidden', 'true');
+      try { document.documentElement.classList.remove('intro-open'); } catch (e) {}
+      window.setTimeout(function () {
+        cover.hidden = true;
+        cover.classList.remove('is-leaving');
+      }, 600);
+    }
+    // 표지 어디를 탭해도 시작(버튼 포함)
+    cover.addEventListener('click', dismiss);
+    document.addEventListener('keydown', function (e) {
+      if (dismissed || cover.hidden) return;
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); dismiss(); }
+    });
+  }
+
   /* ======================= INIT ======================= */
   function init() {
     var savedLang = null;
@@ -1637,6 +1663,7 @@
     applyLang(savedLang, { silent: true });
     resetSessionState();
     showInput();
+    initIntroCover();
 
     // 뒤로가기 캐시(bfcache)로 돌아와도 첫 입력 화면으로 초기화
     window.addEventListener('pageshow', function (e) {

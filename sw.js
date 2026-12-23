@@ -2,12 +2,12 @@
    생년월일시와 저장한 사주는 이 기기의 브라우저(localStorage)에만 있고 서버로 보내지 않는다.
    새 버전은 즉시 활성화(skipWaiting + clients.claim)하고 구버전 캐시를 지운다.
    코드(HTML/CSS/JS)는 네트워크 우선, 이미지·아이콘은 캐시 우선. */
-const CACHE = 'unmyeong-shell-v4';
+const CACHE = 'unmyeong-shell-v5';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
-  './styles.css?v=2',
+  './styles.css?v=3',
   './manifest.json',
   './vendor/lunar.js',
   './js/saju.js',

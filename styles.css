@@ -178,14 +178,6 @@ html[data-lang="hi"] .hero-badge::before{content:"🪷";margin-right:2px}
 html[data-lang="en"] .hero-title{letter-spacing:-.01em;color:var(--hero-accent)}
 html[data-lang="hi"] .hero-title{color:var(--hero-ink)}
 .hero-desc{margin-top:10px;font-size:13.5px;line-height:1.6;color:color-mix(in srgb, var(--hero-ink) 86%, transparent);max-width:520px}
-/* ko 입력 히어로 = 영화 포스터 표지 (포스터 글씨와 겹치는 배지·제목·낙관 텍스트는 숨김) */
-.hero-poster{display:none}
-html[data-lang="ko"] .hero{min-height:0;align-items:stretch;background:#0d0a08}
-html[data-lang="ko"] .hero-media,
-html[data-lang="ko"] .hero-overlay,
-html[data-lang="ko"] .hero-deco,
-html[data-lang="ko"] .hero-inner{display:none}
-html[data-lang="ko"] .hero-poster{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 
 /* seal (낙관) */
 .seal{
@@ -849,4 +841,28 @@ html[data-lang="ko"] .share-page-tag,html[data-lang="ja"] .share-page-tag{color:
 @media (min-width:760px){
   .share-previews{grid-template-columns:1fr 1fr}
   .share-page-tag{top:10px;left:10px;font-size:11px;padding:3px 10px}
+}
+
+/* ---------- FULLSCREEN INTRO COVER (og-cover.jpg) ---------- */
+html.intro-open,html.intro-open body{overflow:hidden;height:100%}
+.intro-cover{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));overflow:hidden;background:#07060b;color:#f7e8c8;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+.intro-cover.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-cover-bg{position:absolute;inset:-14%;background:url("./assets/og-cover.jpg") center/cover no-repeat;filter:blur(26px) saturate(1.3) brightness(.5);transform:scale(1.16);animation:introBg 24s ease-in-out infinite alternate}
+@keyframes introBg{from{transform:scale(1.16) translate3d(-1.5%,-1%,0)}to{transform:scale(1.24) translate3d(1.5%,1%,0)}}
+.intro-cover-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 0%, rgba(0,0,0,.18) 50%, rgba(0,0,0,.68) 100%),linear-gradient(180deg, rgba(5,5,10,.42) 0%, rgba(5,5,10,.02) 32%, rgba(5,5,10,.58) 100%)}
+.intro-cover-inner{position:relative;z-index:1;width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4.2vh,30px);text-align:center;animation:introRise .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.intro-poster{margin:0;width:min(92vw,720px,calc((100vh - 210px) * 16 / 9));width:min(92vw,720px,calc((100dvh - 210px) * 16 / 9));border-radius:16px;overflow:hidden;border:1px solid rgba(246,220,168,.42);background:#0b0a12;box-shadow:0 34px 80px -24px rgba(0,0,0,.92),0 0 0 1px rgba(0,0,0,.55),0 0 64px -18px rgba(230,190,110,.34)}
+.intro-poster img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.intro-start{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(82vw,360px);min-height:58px;padding:14px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#f8e3b4 0%,#e6c17f 45%,#c99b52 100%);color:#1a1209;font-family:var(--font-serif);font-weight:800;font-size:clamp(17px,4.6vw,20px);letter-spacing:.01em;line-height:1.2;box-shadow:0 20px 46px -16px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,238,196,.55),0 0 36px -10px rgba(230,190,110,.6);transition:transform .18s ease,filter .18s ease}
+.intro-start:active{transform:scale(.97);filter:brightness(1.06)}
+.intro-hint{margin:0;font-size:12.5px;letter-spacing:.06em;color:rgba(247,232,200,.72)}
+@media (max-height:520px){
+  .intro-cover-inner{gap:12px}
+  .intro-poster{width:min(70vw,calc((100vh - 140px) * 16 / 9));width:min(70vw,calc((100dvh - 140px) * 16 / 9))}
+  .intro-start{min-height:46px;padding:10px 20px;font-size:16px}
+  .intro-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .intro-cover-bg,.intro-cover-inner{animation:none}
 }

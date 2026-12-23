@@ -30,10 +30,24 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=2">
+<link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
 <div class="aura-fx" aria-hidden="true"></div>
+
+<!-- ================= FULLSCREEN INTRO COVER ================= -->
+<div id="introCover" class="intro-cover" role="dialog" aria-modal="true" aria-label="운명 표지">
+  <div class="intro-cover-bg" aria-hidden="true"></div>
+  <div class="intro-cover-veil" aria-hidden="true"></div>
+  <div class="intro-cover-inner">
+    <figure class="intro-poster">
+      <img src="./assets/og-cover.jpg" width="1200" height="675" alt="운명(運命) 영화 포스터 표지 — 남 좋은 일만 하다 내 몫 다 놓친다. 사주팔자 · 2027 · 궁합" fetchpriority="high" decoding="async">
+    </figure>
+    <button type="button" class="intro-start" id="introStart"><span data-i18n="introBtn">운명 확인하기 →</span></button>
+    <p class="intro-hint" data-i18n="introHint">화면을 눌러도 시작합니다</p>
+  </div>
+</div>
+
 <div class="app" id="app">
 
   <header class="topbar">
@@ -68,7 +82,6 @@
       <div class="hero-media" aria-hidden="true"></div>
       <div class="hero-overlay" aria-hidden="true"></div>
       <div class="hero-deco" aria-hidden="true"></div>
-      <img class="hero-poster" src="./assets/og-cover.jpg" width="1200" height="675" alt="운명(運命) 영화 포스터 표지 — 남 좋은 일만 하다 내 몫 다 놓친다. 사주팔자 · 2027 · 궁합" fetchpriority="high" decoding="async">
       <div class="hero-inner">
         <span class="seal seal-hero" aria-hidden="true"><span>運命</span></span>
         <p class="hero-badge"><span data-i18n="formBadge">四柱命理 · 전통 만세력 계산</span></p>

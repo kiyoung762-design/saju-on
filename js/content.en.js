@@ -7,6 +7,8 @@ window.UNMYEONG_DATA.en = {
   },
   ui: {
     appName: 'Unmyeong', appHanja: '運命',
+    introBtn: 'Reveal My Destiny →',
+    introHint: 'Tap anywhere to begin',
     heroTitle: 'Your Destiny, Carved in Four Pillars',
     heroDesc: 'Enter your birth date and hour. Read your Four Pillars chart, the Five Elements, your 10-year luck cycles, the 2027 Fire Goat year — and the current of today.',
     formBadge: 'K-Four Pillars · Authentic Lunar Calendar',
