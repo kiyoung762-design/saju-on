@@ -462,7 +462,7 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['chart', 'yun', 'compat', 'share'].forEach(function (k) {
+    ['chart', 'yun', 'compat', 'share', 'ask'].forEach(function (k) {
       var panel = $('#tab-' + k);
       if (!panel) return;
       panel.hidden = k !== tab;
@@ -487,6 +487,9 @@
     $('#tab-yun').innerHTML = yunTabHtml(c);
     $('#tab-compat').innerHTML = compatTabHtml(c);
     $('#tab-share').innerHTML = shareTabHtml(c);
+    if (window.UnmyeongAsk) {
+      $('#tab-ask').innerHTML = window.UnmyeongAsk.tabHtml(c, state.lang, lifeScores(c));
+    }
     bindCompatForm();
     bindShareTab();
     bindPosterBtn();
@@ -1021,6 +1024,7 @@
           '<div class="card-head"><h2 class="card-title">' + esc(u.chartTitle) + '<span class="hanja">' + esc(u.chartSub) + '</span></h2>' +
           '<span class="card-sub">' + esc(u.dayMaster) + ' ' + c.dayGan + ' ' + esc(ganRead(c.dayGan)) + ' · ' + esc(elemName(c.dayElem)) + '</span></div>' +
           pillars + note +
+          (window.UnmyeongAsk ? window.UnmyeongAsk.jumpHtml(state.lang) : '') +
         '</section>' +
         traitsHtml(c) +
         g60Html(c) +
@@ -2690,10 +2694,11 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['chart', 'yun', 'compat', 'share'].forEach(function (k) {
+    ['chart', 'yun', 'compat', 'share', 'ask'].forEach(function (k) {
       var pnl = $('#tab-' + k);
       if (pnl) { pnl.hidden = k !== 'chart'; pnl.innerHTML = ''; }
     });
+    if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     resetMainForm();
@@ -2750,6 +2755,22 @@
       var b = e.target.closest('.tab[data-tab]'); if (!b) return;
       switchTab(b.getAttribute('data-tab'));
     });
+    // 내 사주 탭의 「사주에 바로 물어보기」 배너 → 질문 탭으로 점프
+    $('#tab-chart').addEventListener('click', function (e) {
+      var j = e.target && e.target.closest ? e.target.closest('#askJump') : null;
+      if (!j) return;
+      switchTab('ask');
+      var tb = $('#tabs'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: 'start' });
+    });
+    // 신당 한 줄 문답(질문 탭) 이벤트 위임 + 다시 그리기
+    if (window.UnmyeongAsk) {
+      window.UnmyeongAsk.bind({
+        rerender: function () {
+          if (!state.chart) return;
+          $('#tab-ask').innerHTML = window.UnmyeongAsk.tabHtml(state.chart, state.lang, lifeScores(state.chart));
+        }
+      });
+    }
     $('#editBtn').addEventListener('click', showInput);
 
     // sound toggle (Web Audio ambient)
@@ -2776,6 +2797,7 @@
       catch (err) { errEl.textContent = errText(err); errEl.hidden = false; return; }
       if (window.UnmyeongSound) window.UnmyeongSound.ensure();
       showLoading(function () {
+        if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
         state.chart = chart; state.compat = null; state.tab = 'chart';
         showResult();
       });
@@ -2836,6 +2858,8 @@
 
   window.UnmyeongApp = {
     getState: function () { return state; },
+    lifeScores: lifeScores,
+    switchTab: switchTab,
     applyLang: applyLang,
     drawShareCard: drawShareCard,
     drawPosterPage1: drawPosterPage1,

@@ -26,7 +26,7 @@ window.UNMYEONG_DATA.ja = {
     privacy: 'プライバシーポリシー',
     disclaimer: 'この鑑定は伝統的な四柱推命（明理学）に基づく参考コンテンツであり、医療・法律・投資などの根拠にはなりません。',
     footerNote: '計算と記録はすべてこの端末内のみ · サーバー送信ゼロ',
-    tab1: '私の四柱', tab2: '大運・2027', tab3: '縁・相性', tab4: '保存・共有',
+    tab1: '私の四柱', tab2: '大運2027', tab3: '縁・相性', tab4: '保存・共有', tab5: '質問',
     editInput: '入力し直す',
     chartTitle: '四柱原局', chartSub: '四柱原局',
     hourPillar: '時柱', dayPillar: '日柱', monthPillar: '月柱', yearPillar: '年柱',

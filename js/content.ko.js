@@ -26,7 +26,7 @@ window.UNMYEONG_DATA.ko = {
     privacy: '개인정보처리방침',
     disclaimer: '사주풀이는 전통 명리학 기반 참고용 콘텐츠이며 의료·법률·투자 등의 근거가 될 수 없습니다.',
     footerNote: '모든 계산과 기록은 이 기기 안에서만 이뤄집니다 · 서버 전송 0',
-    tab1: '내 사주', tab2: '대운·2027', tab3: '인연♡ 궁합', tab4: '저장·공유',
+    tab1: '내 사주', tab2: '대운·2027', tab3: '인연♡ 궁합', tab4: '저장·공유', tab5: '질문',
     editInput: '다시 입력',
     chartTitle: '사주 원국', chartSub: '四柱原局',
     hourPillar: '시주', dayPillar: '일주', monthPillar: '월주', yearPillar: '년주',

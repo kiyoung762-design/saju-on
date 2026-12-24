@@ -26,7 +26,7 @@ window.UNMYEONG_DATA.en = {
     privacy: 'Privacy Policy',
     disclaimer: 'This reading is traditional Korean Four-Pillars (Myeongni-hak) content for reference only and cannot be grounds for medical, legal, or investment decisions.',
     footerNote: 'Every calculation and record stays on this device · zero server uploads',
-    tab1: 'My Chart', tab2: 'Cycles · 2027', tab3: 'Bond · Chemistry', tab4: 'Save · Share',
+    tab1: 'My Chart', tab2: 'Cycles · 2027', tab3: 'Bond', tab4: 'Save · Share', tab5: 'Ask',
     editInput: 'Edit input',
     chartTitle: 'The Four Pillars', chartSub: '四柱原局',
     hourPillar: 'Hour', dayPillar: 'Day', monthPillar: 'Month', yearPillar: 'Year',
