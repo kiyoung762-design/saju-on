@@ -557,6 +557,17 @@
   var YEOKMA_BRANCH = { '수': '寅', '화': '申', '금': '亥', '목': '巳' };
   var HWAGAE_BRANCH = { '수': '辰', '화': '戌', '금': '丑', '목': '未' };
   var PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
+  // v14 정통 신살 2종 — 홍염살(일간 기준) · 귀문관살(일지 기준 짝지지)
+  var HONGYEOM_BRANCH = { '甲': '午', '乙': '申', '丙': '寅', '丁': '未', '戊': '辰', '己': '辰', '庚': '戌', '辛': '酉', '壬': '子', '癸': '申' };
+  var GWIMUN_PAIR = { '子': '酉', '丑': '午', '寅': '未', '卯': '申', '辰': '亥', '巳': '戌', '午': '丑', '未': '寅', '申': '卯', '酉': '子', '戌': '巳', '亥': '辰' };
+  // v14 합충형파해 표
+  var STEM_HE_ELEM = { '甲己': '토', '乙庚': '금', '丙辛': '수', '丁壬': '목', '戊癸': '화' };
+  var BRANCH_HE6_ELEM = { '子丑': '토', '寅亥': '목', '卯戌': '화', '辰酉': '금', '巳申': '수', '午未': '토' };
+  var BRANCH_SAMHAP_ELEM = { '申子辰': '수', '寅午戌': '화', '巳酉丑': '금', '亥卯未': '목' };
+  var BRANCH_BREAK = ['子酉', '卯午', '辰丑', '未戌', '寅亥', '巳申'];
+  var BRANCH_HYEONG_TRI = [['寅', '巳', '申'], ['丑', '戌', '未']];
+  var BRANCH_HYEONG_PAIR = ['寅巳', '巳申', '申寅', '丑戌', '戌未', '未丑', '子卯'];
+  var BRANCH_JAHYEONG = ['辰', '午', '酉', '亥'];
 
   function pillarsWithZhi(chart, target) {
     return PILLAR_KEYS.filter(function (k) { return chart.pillars[k] && chart.pillars[k].zhi === target; });
@@ -591,8 +602,199 @@
     push('문창귀인', '文昌貴人', wc ? pillarsWithZhi(chart, wc) : []);
     var yr = YANGREN_BRANCH[chart.dayGan];
     push('양인살', '羊刃殺', yr ? pillarsWithZhi(chart, yr) : []);
+    // v14 — 홍염살(紅艶殺): 일간 기준 짝지지 지지
+    var hy = HONGYEOM_BRANCH[chart.dayGan];
+    push('홍염살', '紅艶殺', hy ? pillarsWithZhi(chart, hy) : []);
+    // v14 — 귀문관살(鬼門關殺): 일지의 귀문 짝이 다른 주(년·월·시)에 있을 때
+    var gw = GWIMUN_PAIR[chart.pillars.day.zhi];
+    push('귀문관살', '鬼門關殺', gw ? PILLAR_KEYS.filter(function (k) { return k !== 'day' && chart.pillars[k] && chart.pillars[k].zhi === gw; }) : []);
     return { list: out, none: out.length === 0 };
   }
+
+  /* ============================================================
+     v14 정통 명리 핵심 지표 (결정론 · 같은 사주 = 항상 같은 결과)
+     ① 신강·신약: 득령(得令)·득지(得地)·득세(得勢) + 억부 가중 점수 → 극신강/신강/중화/신약/극신약
+     ② 격국(格局): 월지 지장간 투간(透干)·본기 기준 십신 격국 + 성립/파격 힌트
+     ③ 용신·희신·기신: 억부용신(기존 analysis와 100% 동일) + 조후(調候) 보조
+     ④ 천간합·천간충·지지 삼합·반합·육합·육충·형(삼형·자형)·파·해
+     ※ 시주 미입력이면 3주(6자) 기준으로만 계산하고 basis='3pillar'로 정직 표기.
+     ============================================================ */
+  function hapchungOf(chart) {
+    var keys = PILLAR_KEYS.filter(function (k) { return !!chart.pillars[k]; });
+    var items = [], seen = {};
+    function add(type, code, pillars, elem, extra) {
+      var id = type + '|' + code;
+      if (seen[id]) return;
+      seen[id] = 1;
+      var it = { type: type, code: code, pillars: pillars.slice() };
+      if (elem) it.elem = elem;
+      if (extra) { Object.keys(extra).forEach(function (k) { it[k] = extra[k]; }); }
+      items.push(it);
+    }
+    var i, j, k;
+    // 천간 (일간 포함)
+    for (i = 0; i < keys.length; i++) for (j = i + 1; j < keys.length; j++) {
+      var ka = keys[i], kb = keys[j];
+      var ga = chart.pillars[ka].gan, gb = chart.pillars[kb].gan;
+      var he = pairIn(STEM_HE, ga, gb);
+      if (he) add('천간합', he, [ka, kb], STEM_HE_ELEM[he]);
+      else { var sc = pairIn(STEM_CLASH, ga, gb); if (sc) add('천간충', sc, [ka, kb]); }
+    }
+    // 삼형(寅巳申 · 丑戌未) 먼저 판정
+    var triDone = {};
+    BRANCH_HYEONG_TRI.forEach(function (t) {
+      var hit = keys.filter(function (x) { return t.indexOf(chart.pillars[x].zhi) >= 0; });
+      var zs = {}; hit.forEach(function (x) { zs[chart.pillars[x].zhi] = 1; });
+      if (Object.keys(zs).length === 3) {
+        add('삼형', t.join(''), hit);
+        triDone[t.join('|')] = 1;
+      }
+    });
+    function inTri(a, b) {
+      return BRANCH_HYEONG_TRI.some(function (t) { return t.indexOf(a) >= 0 && t.indexOf(b) >= 0 && triDone[t.join('|')]; });
+    }
+    // 지지 쌍
+    for (i = 0; i < keys.length; i++) for (j = i + 1; j < keys.length; j++) {
+      var k1 = keys[i], k2 = keys[j];
+      var z1 = chart.pillars[k1].zhi, z2 = chart.pillars[k2].zhi;
+      if (z1 === z2) continue;
+      var h6 = pairIn(BRANCH_HE6, z1, z2);
+      if (h6) { add('육합', h6, [k1, k2], BRANCH_HE6_ELEM[h6]); continue; }
+      var cl = pairIn(BRANCH_CLASH, z1, z2);
+      if (cl) { add('육충', cl, [k1, k2]); continue; }
+      var hy = pairIn(BRANCH_HYEONG_PAIR, z1, z2);
+      if (hy) { if (!inTri(z1, z2)) add('형', hy, [k1, k2]); continue; }
+      var pb = pairIn(BRANCH_BREAK, z1, z2);
+      if (pb) { add('파', pb, [k1, k2]); continue; }
+      var hm = pairIn(BRANCH_HARM, z1, z2);
+      if (hm) { add('해', hm, [k1, k2]); }
+    }
+    // 삼합 · 반합
+    BRANCH_TRIPLE.forEach(function (t) {
+      var hit = keys.filter(function (x) { return t.indexOf(chart.pillars[x].zhi) >= 0; });
+      var zs = [];
+      hit.forEach(function (x) { if (zs.indexOf(chart.pillars[x].zhi) < 0) zs.push(chart.pillars[x].zhi); });
+      if (zs.length === 3) add('삼합', t.join(''), hit, BRANCH_SAMHAP_ELEM[t.join('')]);
+      else if (zs.length === 2) {
+        var code = t.filter(function (x) { return zs.indexOf(x) >= 0; }).join('');
+        add('반합', code, hit, BRANCH_SAMHAP_ELEM[t.join('')]);
+      }
+    });
+    // 자형(自刑): 辰辰 · 午午 · 酉酉 · 亥亥
+    BRANCH_JAHYEONG.forEach(function (z) {
+      var hit = keys.filter(function (x) { return chart.pillars[x].zhi === z; });
+      if (hit.length >= 2) add('자형', z + z, hit);
+    });
+    var counts = { he: 0, clash: 0, hyeong: 0, pa: 0, hae: 0 };
+    items.forEach(function (it) {
+      if (it.type === '천간합' || it.type === '삼합' || it.type === '반합' || it.type === '육합') counts.he++;
+      else if (it.type === '천간충' || it.type === '육충') counts.clash++;
+      else if (it.type === '형' || it.type === '삼형' || it.type === '자형') counts.hyeong++;
+      else if (it.type === '파') counts.pa++;
+      else if (it.type === '해') counts.hae++;
+    });
+    return { items: items, counts: counts, basis: keys.length === 4 ? '4pillar' : '3pillar' };
+  }
+
+  function myeongri(chart) {
+    var a = chart.analysis;
+    var dayElem = chart.dayElem;
+    var peer = dayElem, parent = GEN_BY[dayElem], child = GEN[dayElem], wealth = CTRL[dayElem], officer = CTRL_BY[dayElem];
+    var keys = PILLAR_KEYS.filter(function (k) { return !!chart.pillars[k]; });
+    var st = tenGodStats(chart), gc = st.groups, gods = st.gods;
+
+    /* ① 신강·신약 — 득령·득지·득세 + 가중 억부 점수 */
+    var monthHidden = hiddenOf(chart.pillars.month.zhi);
+    var monthMainGan = monthHidden[0] || chart.pillars.month.gan;
+    var monthMainElem = GAN_ELEM[ganIdx(monthMainGan)];
+    var dayHidden = hiddenOf(chart.pillars.day.zhi);
+    var dayMainGan = dayHidden[0] || chart.pillars.day.gan;
+    var dayMainElem = GAN_ELEM[ganIdx(dayMainGan)];
+    function isSupport(e) { return e === peer || e === parent; }
+    var deukryeong = isSupport(monthMainElem);
+    var deukji = isSupport(dayMainElem);
+    var supCount = chart.counts[peer] + chart.counts[parent];
+    var deukse = supCount / chart.totalChars >= 0.5;
+    var wSup = 0, wOpp = 0;
+    keys.forEach(function (k) {
+      var p = chart.pillars[k];
+      if (k !== 'day') { if (isSupport(p.ganElem)) wSup += 1; else wOpp += 1; } // 일간은 '나' 자신이라 제외
+      var w = k === 'month' ? 3 : (k === 'day' ? 1.5 : 1);
+      if (isSupport(p.zhiElem)) wSup += w; else wOpp += w;
+    });
+    if (deukryeong) wSup += 1; // 득령(월지) 가산 — 월령을 얻은 뿌리는 한 자리 값어치를 더한다
+    var wRatio = (wSup + wOpp) ? (wSup / (wSup + wOpp)) * 100 : 50;
+    var cRatio = chart.totalChars ? (supCount / chart.totalChars) * 100 : 50;
+    var sScore = Math.round(0.5 * cRatio + 0.5 * wRatio);
+    var level;
+    if (a.strength === 'strong') level = sScore >= 72 ? '극신강' : (sScore >= 57 ? '신강' : '중화');
+    else level = sScore <= 28 ? '극신약' : (sScore <= 43 ? '신약' : '중화');
+    var strength = {
+      score: sScore, level: level, deukryeong: deukryeong, deukji: deukji, deukse: deukse,
+      support: Math.round(supCount * 10) / 10, oppose: Math.round((chart.totalChars - supCount) * 10) / 10,
+      weightedSupport: Math.round(wSup * 10) / 10, weightedOppose: Math.round(wOpp * 10) / 10
+    };
+
+    /* ② 격국 — 월지 지장간 투간 → 본기 */
+    var stemsOther = ['year', 'month', 'hour'].filter(function (k) { return !!chart.pillars[k]; })
+      .map(function (k) { return { k: k, gan: chart.pillars[k].gan }; });
+    var geukShi = null, geukBasis = 'main', geukGan = null, geukPillar = null, geukHiddenIdx = 0;
+    var orderH = [monthHidden[0], monthHidden[1], monthHidden[2]];
+    for (var hi = 0; hi < 3 && !geukShi; hi++) {
+      var hg = orderH[hi]; if (!hg) continue;
+      for (var si = 0; si < stemsOther.length; si++) {
+        if (stemsOther[si].gan === hg) {
+          geukShi = tenGod(chart.dayGan, hg); geukBasis = 'tougan'; geukGan = hg; geukPillar = stemsOther[si].k; geukHiddenIdx = hi; break;
+        }
+      }
+    }
+    if (!geukShi) { geukGan = monthMainGan; geukHiddenIdx = 0; geukShi = tenGod(chart.dayGan, monthMainGan); }
+    var GEUK_MAP = { '정관': '정관격', '편관': '편관격', '정재': '정재격', '편재': '편재격', '식신': '식신격', '상관': '상관격', '정인': '정인격', '편인': '편인격', '비견': '건록격', '겁재': '양인격' };
+    var geukKey = GEUK_MAP[geukShi] || '건록격';
+    var geukStatus = 'ok', geukWarn = null;
+    if (geukKey === '정관격') {
+      if (gods['상관'] > 0) { geukStatus = 'warn'; geukWarn = '관격-상관'; }
+      else if (gc['재성'] === 0) { geukStatus = 'warn'; geukWarn = '관격-무재'; }
+    } else if (geukKey === '편관격') {
+      if (gods['식신'] > 0) geukWarn = '관격-식신제살';
+      else if (gc['재성'] === 0) { geukStatus = 'warn'; geukWarn = '관격-무재'; }
+    } else if (geukKey === '정재격' || geukKey === '편재격') {
+      if (gc['비겁'] >= 2 || gods['겁재'] > 0) { geukStatus = 'warn'; geukWarn = '재격-비겁'; }
+    } else if (geukKey === '정인격' || geukKey === '편인격') {
+      if (gc['재성'] >= 2) { geukStatus = 'warn'; geukWarn = '인격-재성'; }
+    } else if (geukKey === '식신격' || geukKey === '상관격') {
+      if (gods['편인'] > 0) { geukStatus = 'warn'; geukWarn = '식상-편인'; }
+    } else if (geukKey === '건록격' || geukKey === '양인격') {
+      if (gc['관성'] >= 1) geukWarn = '양인-가관';
+      else { geukStatus = 'warn'; geukWarn = '양인-무관'; }
+    }
+    var geuk = {
+      key: geukKey, shiShen: geukShi, basis: geukBasis, zhi: chart.pillars.month.zhi,
+      gan: geukGan, pillar: geukPillar, hiddenIdx: geukHiddenIdx, hiddenCount: monthHidden.length,
+      status: geukStatus, warnCode: geukWarn, hanja: (GEUK_HANJA[geukKey] || '')
+    };
+
+    /* ③ 용신·희신·기신 — 억부용신(기존 analysis와 동일) + 조후 보조 */
+    var seasonOf = { '亥': 'winter', '子': 'winter', '丑': 'winter', '巳': 'summer', '午': 'summer', '未': 'summer' };
+    var season = seasonOf[chart.pillars.month.zhi] || null;
+    var johu = season === 'winter' ? '화' : (season === 'summer' ? '수' : null);
+    var yong = {
+      yongsin: a.yongsin, huisin: a.huisin, gisin: a.gisin, reasonCode: a.reason,
+      season: season, johu: johu, johuMatches: !!johu && johu === a.yongsin,
+      peer: peer, parent: parent, child: child, wealth: wealth, officer: officer
+    };
+
+    /* ④ 합충형파해 */
+    var hc = hapchungOf(chart);
+
+    return {
+      basis: keys.length === 4 ? '4pillar' : '3pillar', hasHour: keys.length === 4,
+      strength: strength, geuk: geuk, yong: yong, hapchung: hc,
+      groups: gc, gods: gods, topGroups: st.topGroups, topGods: st.topGods,
+      yongsin: a.yongsin, huisin: a.huisin, gisin: a.gisin
+    };
+  }
+  var GEUK_HANJA = { '정관격': '正官格', '편관격': '偏官格', '정재격': '正財格', '편재격': '偏財格', '식신격': '食神格', '상관격': '傷官格', '정인격': '正印格', '편인격': '偏印格', '건록격': '建祿格', '양인격': '羊刃格' };
 
   function months2027(chart) {
     return monthList2027(2027).map(function (mo) { return monthScore2027(chart, mo); });
@@ -693,6 +895,7 @@
     TEN_GODS: TEN_GODS, TEN_GOD_HANJA: TEN_GOD_HANJA, TEN_GOD_GROUP: TEN_GOD_GROUP,
     DISHI_ORDER: DISHI_ORDER, SCORE_BY_SS: SCORE_BY_SS, GROUP_ORDER: GROUP_ORDER,
     STEM_HE: STEM_HE, STEM_CLASH: STEM_CLASH, BRANCH_HE6: BRANCH_HE6, BRANCH_CLASH: BRANCH_CLASH, BRANCH_HARM: BRANCH_HARM,
+    myeongri: myeongri, hapchungOf: hapchungOf, GEUK_HANJA: GEUK_HANJA,
     compute: compute, tenGod: tenGod, yearFortune: yearFortune, todayFortune: todayFortune,
     compat: compat, yearGanZhi: yearGanZhi, monthList2027: monthList2027, pairIn: pairIn,
     hiddenOf: hiddenOf, diShi: diShi,

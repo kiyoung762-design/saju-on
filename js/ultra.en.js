@@ -88,6 +88,20 @@ window.UNMYEONG_ULTRA.en = {
    "tag": "A blade-like decisiveness — boldness is both your weapon and your wound",
    "why": "Yang-in means drive pushed to the extreme, fighting spirit and fierce pride. You refuse to retreat in crisis, protect your people to the end, and once resolved can redraw the whole board. The danger is that anger and pride leave deep scars in relationships, and drawing the blade over money — betting, guarantees, fights — can cost you hugely at once. This blade is strongest when swung for others.",
    "flip": "Never draw the blade at money or family. Sharpen it only in fields decided by skill — technique, medicine, law, competition, sports — and when anger rises, speak 24 hours later. Refuse guarantees and bets made in your name, whatever the reason."
+  },
+  "홍염살": {
+   "name": "Hongyeom Star (Red Allure)",
+   "hanja": "紅艶殺",
+   "tag": "Natural allure and magnetism — people are drawn to you; managing feelings is the test",
+   "why": "Hongyeom means crimson fascination: an aura in the face, eyes and voice that pulls people in for no clear reason. You win goodwill at first sight from anyone, and you are strong on stages, sales floors and anywhere that deals with people. But when attraction comes too often the line of feeling blurs — if you cannot separate what you like from what merely tempts you, gossip and tangled ties follow.",
+   "flip": "Do not hide the charm — turn it into a brand. Put that pull into sales, content and service, and build one extra layer of boundary around private feelings. Then Hongyeom becomes a blessing."
+  },
+  "귀문관살": {
+   "name": "Gwimun Star (Ghost Gate)",
+   "hanja": "鬼門關殺",
+   "tag": "Intuition that sees what others miss — one hair between sensitivity and genius",
+   "why": "Gwimun is the gate ghosts pass through: an extreme sensitivity that reads a glance, a face, a mood everyone else walks past. Intuition, absorption and inspiration are strong, so you excel at creative work, research, divination or psychology — reading other people's minds. On the other hand, once thoughts chase their own tails you blow up a private scenario and sink into anxiety and suspicion. That gate opens at night; practise closing it by day.",
+   "flip": "Trust the intuition, but finish every judgment with verification. Stop night thoughts on paper and reread them in the morning. People with this star make money reading other people's hearts."
   }
  },
  "sinsalNone": {

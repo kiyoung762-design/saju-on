@@ -12,7 +12,7 @@
   var LS_GEO = 'unmyeong_geo_v1';
   var LS_GEO_SRC = 'unmyeong_geo_src_v1';
 
-  var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input' };
+  var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input', roastMode: 'roast' };
   var geo = { region: 'global', src: 'lang', mode: 'auto', locating: false, lastErr: null, savedRegion: null, savedSrc: null };
 
   function D() { return DATA[state.lang]; }
@@ -1013,6 +1013,145 @@
     '</div>';
   }
 
+  /* ======================= v14 정통 명리 지표 · 매운맛 팩트폭격 ======================= */
+  function roastPack() { var R = window.UNMYEONG_ROAST || {}; return R[state.lang] || R.en || R.ko || {}; }
+  function roastUiTxt(k) { return ((roastPack().ui) || {})[k] || ''; }
+
+  function myeongriCardHtml(c) {
+    var R = window.UnmyeongRoast; if (!R) return '';
+    var B = R.build(c, state.lang), ui = B.ui, mr = B.mr, lv = mr.strength, g = mr.geuk, y = mr.yong;
+    var E = function (e) { return D().elems[e].name; };
+    var SL = B.pack.strengthLevels || {};
+    var lvName = (SL[lv.level] || {}).name || lv.level;
+    var lvTag = (SL[lv.level] || {}).tag || '';
+    var geukName = ((B.pack.geuk || {})[g.key] || {}).name || g.key;
+    function badge(on, label) {
+      return '<span class="mr-badge ' + (on ? 'is-on' : 'is-off') + '" data-on="' + (on ? '1' : '0') + '"><span class="mr-badge-k">' + esc(label) + '</span><b>' + esc(on ? ui.gotLabel : ui.notLabel) + '</b></span>';
+    }
+    var TYPE_KEY = { '천간합': 'typeStemHe', '천간충': 'typeStemClash', '삼합': 'typeSamhap', '반합': 'typeBanhap', '육합': 'typeHe6', '육충': 'typeClash', '형': 'typeHyeong', '삼형': 'typeSamhyeong', '자형': 'typeJahyeong', '파': 'typePa', '해': 'typeHae' };
+    var TYPE_CLS = { '천간합': 'he', '삼합': 'he', '반합': 'he', '육합': 'he', '천간충': 'clash', '육충': 'clash', '형': 'hyeong', '삼형': 'hyeong', '자형': 'hyeong', '파': 'pa', '해': 'hae' };
+    var hcChips = mr.hapchung.items.map(function (it) {
+      var tname = ui[TYPE_KEY[it.type]] || it.type;
+      var elemTxt = it.elem ? ' (' + E(it.elem) + ')' : '';
+      return '<span class="hc-chip hc-' + (TYPE_CLS[it.type] || 'he') + '" data-type="' + esc(it.type) + '">' + esc(tname) + ' <b>' + esc(it.code) + '</b>' + esc(elemTxt) + '</span>';
+    }).join('');
+    var hcHtml = hcChips || '<p class="mr-empty">' + esc(ui.hapchungNone || '') + '</p>';
+    var mode = state.roastMode === 'classic' ? 'classic' : 'roast';
+    var hcBasis = mr.basis === '4pillar' ? ui.hapchungBasis4 : ui.hapchungBasis3;
+    return '' +
+      '<section class="card myeongri-card" id="myeongriCard" data-geuk="' + esc(g.key) + '" data-level="' + esc(lv.level) + '" data-strength-score="' + lv.score + '" data-deuk="' + (lv.deukryeong ? 1 : 0) + '-' + (lv.deukji ? 1 : 0) + '-' + (lv.deukse ? 1 : 0) + '" data-hc="' + esc(mr.hapchung.items.map(function (x) { return x.type + ':' + x.code; }).join('|')) + '">' +
+        '<div class="mr-head">' +
+          '<div class="card-head"><h2 class="card-title">' + esc(ui.myeongriTitle || '') + '<span class="hanja">' + esc(ui.myeongriSub || '') + '</span></h2></div>' +
+          '<div class="roast-mode" role="group" aria-label="' + esc(ui.modeGroup || '') + '">' +
+            '<button type="button" class="rm-btn' + (mode === 'classic' ? ' is-on' : '') + '" data-roast-mode="classic" aria-pressed="' + (mode === 'classic' ? 'true' : 'false') + '">' + esc(ui.modeClassic || '') + '</button>' +
+            '<button type="button" class="rm-btn rm-btn-hot' + (mode === 'roast' ? ' is-on' : '') + '" data-roast-mode="roast" aria-pressed="' + (mode === 'roast' ? 'true' : 'false') + '">' + esc(ui.modeRoast || '') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mr-grid">' +
+          '<div class="mr-block mr-strength">' +
+            '<div class="mr-k">' + esc(ui.strengthTitle || '') + '</div>' +
+            '<div class="mr-lv-row"><b class="mr-level">' + esc(lvName) + '</b><span class="mr-score"><b>' + lv.score + '</b><small>' + esc(ui.strengthUnit || '') + '</small></span></div>' +
+            '<div class="mr-bar"><i style="width:' + Math.max(4, Math.min(100, lv.score)) + '%"></i></div>' +
+            '<p class="mr-tag">' + esc(lvTag) + '</p>' +
+            '<div class="mr-badges">' + badge(lv.deukryeong, ui.deukryeong) + badge(lv.deukji, ui.deukji) + badge(lv.deukse, ui.deukse) + '</div>' +
+            '<p class="mr-note">' + esc(fmt(ui.supportLine || '', { s: lv.support, o: lv.oppose })) + '</p>' +
+          '</div>' +
+          '<div class="mr-block mr-geuk">' +
+            '<div class="mr-k">' + esc(ui.geukTitle || '') + '</div>' +
+            '<div class="mr-geuk-row"><b class="mr-geuk-name">' + esc(geukName) + '</b><span class="mr-geuk-hanja">' + esc(g.hanja || '') + '</span></div>' +
+            '<p class="mr-geuk-basis">' + esc(B.texts.geukBasis) + '</p>' +
+            '<p class="mr-geuk-status ' + (g.status === 'warn' ? 'is-warn' : 'is-ok') + '">' + esc(B.texts.geukStatus) + '</p>' +
+          '</div>' +
+          '<div class="mr-block mr-yong">' +
+            '<div class="mr-k">' + esc(ui.yongTitle || '') + '</div>' +
+            '<div class="mr-tri">' +
+              '<span class="mr-elem is-yong e-' + y.yongsin + '"><i>' + esc(ui.yongLabel || '') + '</i><b>' + esc(E(y.yongsin)) + '</b></span>' +
+              '<span class="mr-elem e-' + y.huisin + '"><i>' + esc(ui.huiLabel || '') + '</i><b>' + esc(E(y.huisin)) + '</b></span>' +
+              '<span class="mr-elem e-' + y.gisin + '"><i>' + esc(ui.giLabel || '') + '</i><b>' + esc(E(y.gisin)) + '</b></span>' +
+            '</div>' +
+            '<p class="mr-yong-reason">' + esc(B.texts.yongReason) + '</p>' +
+            '<p class="mr-johu"><b>' + esc(ui.johuTitle || '') + '</b> ' + esc(B.texts.johu) + '</p>' +
+          '</div>' +
+          '<div class="mr-block mr-hapchung">' +
+            '<div class="mr-k">' + esc(ui.hapchungTitle || '') + '</div>' +
+            '<div class="mr-hc-chips">' + hcHtml + '</div>' +
+            '<p class="mr-note">' + esc(hcBasis || '') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<p class="mr-limit">' + esc(B.texts.limit) + '</p>' +
+      '</section>';
+  }
+
+  function roastRowsHtml(obj, ui) {
+    return '<div class="ri-row ri-geo"><b>' + esc(ui.geoLabel || '') + '</b><p>' + esc(obj.geo) + '</p></div>' +
+      '<div class="ri-row ri-act"><b>' + esc(ui.actLabel || '') + '</b><p>' + esc(obj.act) + '</p></div>' +
+      '<div class="ri-row ri-boom"><b>' + esc(ui.roastLabel || '') + '</b><p>' + esc(obj.roast) + '</p></div>';
+  }
+
+  function roastBlockHtml(c) {
+    var R = window.UnmyeongRoast; if (!R) return '';
+    var B = R.build(c, state.lang), ui = B.ui;
+    var personaHtml = B.persona.map(function (p, i) {
+      return '<article class="roast-item" data-key="' + p.key + '">' +
+        '<div class="ri-head"><span class="ri-num" aria-hidden="true">' + pad2(i + 1) + '</span><h4 class="ri-title">' + esc(p.title) + '</h4></div>' +
+        roastRowsHtml(p, ui) + '</article>';
+    }).join('');
+    var top5Html = B.top5.map(function (t) {
+      return '<li class="rt5-item" data-code="' + esc(t.code) + '"><span class="rt5-rank" aria-hidden="true">' + t.rank + '</span>' +
+        '<div class="rt5-body"><div class="rt5-tag">' + esc(t.tag) + '</div><p class="rt5-text">' + esc(t.text) + '</p></div></li>';
+    }).join('');
+    var trio = B.trio;
+    var trioHtml = ['stubborn', 'tired', 'hiddenFlaw'].map(function (k) {
+      var t = trio[k];
+      return '<article class="roast-item trio-item" data-key="' + k + '"><div class="ri-head"><span class="ri-num" aria-hidden="true">' + (k === 'stubborn' ? '✊' : k === 'tired' ? '😮‍💨' : '🫥') + '</span><h4 class="ri-title">' + esc(t.title) + '</h4></div>' + roastRowsHtml(t, ui) + '</article>';
+    }).join('');
+    var L = B.love, F = B.final;
+    return '' +
+      '<div class="roast-block" id="roastBlock">' +
+        '<section class="roast-hero" id="roastHero">' +
+          '<div class="rh-flame" aria-hidden="true">🔥</div>' +
+          '<div class="rh-body"><p class="rh-eyebrow">' + esc(ui.roastEyebrow || '') + '</p>' +
+            '<h2 class="roast-heading">' + esc(ui.roastTitle || '') + '</h2>' +
+            '<p class="rh-warn"><b>' + esc(ui.roastWarnTitle || '') + '</b> ' + esc(ui.roastWarnBody || '') + '</p>' +
+            '<span class="roast-badge">' + esc(ui.roastBadge || '') + '</span>' +
+          '</div>' +
+        '</section>' +
+        '<section class="card roast-card" id="roastPersona">' +
+          '<div class="card-head"><h2 class="card-title">' + esc(ui.personaTitle || '') + '<span class="hanja">' + esc(ui.personaSub || '') + '</span></h2></div>' +
+          '<div class="roast-list">' + personaHtml + '</div>' +
+        '</section>' +
+        '<section class="card roast-card" id="roastTop5">' +
+          '<div class="card-head"><h2 class="card-title">' + esc(ui.top5Title || '') + '<span class="hanja">' + esc(ui.top5Sub || '') + '</span></h2></div>' +
+          '<ol class="rt5-list">' + top5Html + '</ol>' +
+        '</section>' +
+        '<section class="card roast-card" id="roastTrio">' +
+          '<div class="card-head"><h2 class="card-title">' + esc(ui.trioTitle || '') + '</h2></div>' +
+          '<div class="roast-list">' + trioHtml + '</div>' +
+        '</section>' +
+        '<section class="card roast-card roast-love" id="roastLove">' +
+          '<div class="card-head"><h2 class="card-title">💔 ' + esc(ui.loveTitle || '') + '<span class="hanja">' + esc(ui.loveSub || '') + '</span></h2></div>' +
+          '<div class="rl-pair">' +
+            '<div class="rl-box rl-attract"><b>💘 ' + esc(ui.loveAttract || '') + '</b><p>' + esc(L.attract) + '</p></div>' +
+            '<div class="rl-box rl-match"><b>💍 ' + esc(ui.loveMatch || '') + '</b><p>' + esc(L.match) + '</p></div>' +
+          '</div>' +
+          '<p class="rl-spouse">' + esc(L.spouseLine) + '</p>' +
+          '<article class="roast-item" data-key="pattern"><div class="ri-head"><span class="ri-num" aria-hidden="true">💞</span><h4 class="ri-title">' + esc(ui.lovePatternTitle || '') + ' — <em class="rl-pat">' + esc(L.pattern.name) + '</em></h4></div>' + roastRowsHtml(L.pattern, ui) + '</article>' +
+          '<article class="roast-item" data-key="repeat"><div class="ri-head"><span class="ri-num" aria-hidden="true">🔁</span><h4 class="ri-title">' + esc(ui.loveRepeatTitle || '') + '</h4></div>' + roastRowsHtml(L.repeat, ui) + '</article>' +
+          '<article class="roast-item" data-key="social"><div class="ri-head"><span class="ri-num" aria-hidden="true">🗯</span><h4 class="ri-title">' + esc(ui.loveSocialTitle || '') + '</h4></div>' + roastRowsHtml(L.social, ui) + '</article>' +
+          '<div class="rl-habit"><b>🛠 ' + esc(ui.loveHabitTitle || '') + '</b><p>' + esc(L.habit) + '</p></div>' +
+        '</section>' +
+        '<section class="card roast-card roast-final" id="roastFinal">' +
+          '<div class="card-head"><h2 class="card-title">📌 ' + esc(ui.finalTitle || '') + '<span class="hanja">' + esc(ui.finalSub || '') + '</span></h2></div>' +
+          '<p class="rf-summary">' + esc(F.summary) + '</p>' +
+          '<div class="rf-block rf-pros"><h4 class="rf-h">✦ ' + esc(ui.prosTitle || '') + '</h4><ol class="rf-list">' + F.pros.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+          '<div class="rf-block rf-cons"><h4 class="rf-h">☠ ' + esc(ui.consTitle || '') + '</h4><ol class="rf-list">' + F.cons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+          '<div class="rf-block rf-fixes"><h4 class="rf-h">🧰 ' + esc(ui.fixesTitle || '') + '</h4><ol class="rf-list rf-fixlist">' + F.fixes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+          '<div class="rf-sentence"><span class="rf-sent-k">🔥 ' + esc(ui.sentenceTitle || '') + '</span><p class="rf-sent">' + esc(F.sentence) + '</p></div>' +
+          '<button type="button" class="rf-save" id="roastSaveBtn">' + esc(ui.saveBtn || '') + '</button>' +
+        '</section>' +
+      '</div>';
+  }
+
   function chartTabHtml(c) {
     var u = ui();
     var order = c.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
@@ -1026,6 +1165,8 @@
           pillars + note +
           (window.UnmyeongAsk ? window.UnmyeongAsk.jumpHtml(state.lang) : '') +
         '</section>' +
+        myeongriCardHtml(c) +
+        (state.roastMode === 'classic' ? '' : roastBlockHtml(c)) +
         traitsHtml(c) +
         g60Html(c) +
         sinsalHtml(c) +
@@ -2329,6 +2470,7 @@
           '<div class="share-page"><span class="share-page-tag">2 / 2</span><img id="shareImg2" alt="' + esc(u.sharePreviewAlt) + '"></div>' +
         '</div>' +
         '<div class="share-actions"><button type="button" class="btn-sm primary" id="pngBtn">⬇ ' + esc(u.savePng1) + '</button><button type="button" class="btn-sm primary" id="pngBtn2">⬇ ' + esc(u.savePng2) + '</button><button type="button" class="btn-sm" id="pngBothBtn">📦 ' + esc(u.savePngBoth) + '</button><button type="button" class="btn-sm" id="copyBtn">📋 ' + esc(u.copyText) + '</button></div>' +
+        '<div class="share-actions share-roast-action"><button type="button" class="btn-sm primary" id="roastPngBtn">' + esc(roastUiTxt('saveBtn')) + '</button></div>' +
       '</section>';
   }
 
@@ -2417,6 +2559,8 @@
       var text = buildShareText(state.chart);
       copyToClipboard(text).then(function () { showToast(ui().copiedToast); }).catch(function () { showToast(ui().copiedToast); });
     });
+    var roastBtn = $('#roastPngBtn');
+    if (roastBtn) roastBtn.addEventListener('click', function () { try { downloadRoastPoster(); } catch (e) { showToast(ui().errGeneric); } });
     drawSharePreview();
   }
   function posterFilename(page) {
@@ -2442,6 +2586,205 @@
   function bindPosterBtn() {
     var btn = $('#posterBtn'); if (!btn) return;
     btn.addEventListener('click', function () { try { downloadPoster(2); } catch (e) { showToast(ui().errGeneric); } });
+  }
+
+  /* ======================= v14 매운맛 한 장 진단서 (1080×1350 Canvas PNG) ======================= */
+  var ROAST_T = { bg: '#090407', bg2: '#1B050C', crimson: '#D91F3A', crimsonHot: '#FF5063', gold: '#F6C84C', gold2: '#FFE08A', ink: '#FBF3E6', ink2: '#E6CEC8', muted: '#C7A3A6' };
+
+  function rpSeal(ctx, cx, cy, size, T, stamp) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(-6 * Math.PI / 180);
+    ctx.fillStyle = 'rgba(217,31,58,.20)';
+    rr(ctx, -size / 2, -size / 2, size, size, size * 0.16); ctx.fill();
+    ctx.lineWidth = Math.max(3, size * 0.07); ctx.strokeStyle = T.crimsonHot;
+    rr(ctx, -size / 2, -size / 2, size, size, size * 0.16); ctx.stroke();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = T.gold; ctx.globalAlpha = 0.75;
+    rr(ctx, -size / 2 + size * 0.13, -size / 2 + size * 0.13, size * 0.74, size * 0.74, size * 0.08); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = T.gold2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var s = String(stamp || '診斷');
+    var fsz = Math.round(size * (s.length > 2 ? 0.26 : 0.38));
+    ctx.font = '900 ' + fsz + 'px ' + FONT_SERIF;
+    if (s.length > 2) {
+      ctx.fillText(s.slice(0, 2), 0, -size * 0.17);
+      ctx.fillText(s.slice(2), 0, size * 0.20);
+    } else {
+      ctx.fillText(s, 0, 0);
+    }
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
+  function rpLayout(ctx, B, ui, CW, availH) {
+    var scales = [1, 0.94, 0.88, 0.82, 0.76, 0.70, 0.64];
+    var res = null;
+    for (var si = 0; si < scales.length; si++) {
+      var sc = scales[si];
+      var f = {
+        sec: Math.round(26 * sc), item: Math.round(22.5 * sc), itemSm: Math.round(21.5 * sc), fix: Math.round(20.5 * sc),
+        sentK: Math.round(19 * sc), sent: Math.round(44 * sc), itemGap: Math.round(11 * sc), headGap: Math.round(26 * sc)
+      };
+      f.ln = Math.round(f.item * 1.34); f.lnSm = Math.round(f.itemSm * 1.34); f.lnFix = Math.round(f.fix * 1.34); f.lnSent = Math.round(f.sent * 1.40);
+      ctx.font = '700 ' + f.item + 'px ' + FONT_SANS;
+      var prosL = B.final.pros.map(function (t) { return wrapLines(ctx, t, CW - 44, 2); });
+      ctx.font = '600 ' + f.itemSm + 'px ' + FONT_SANS;
+      var consL = B.final.cons.map(function (t) { return wrapLines(ctx, t, CW - 44, 2); });
+      ctx.font = '600 ' + f.fix + 'px ' + FONT_SANS;
+      var fixesL = B.final.fixes.map(function (t) { return wrapLines(ctx, t, CW - 50, 2); });
+      ctx.font = '800 ' + f.sent + 'px ' + FONT_SERIF;
+      var sentL = wrapLines(ctx, B.final.sentence, CW - 48, 3);
+      function bh(lines, lh, gap) { return lines.reduce(function (a, l) { return a + Math.max(1, l.length) * lh + gap; }, 0); }
+      var hPros = f.sec + 14 + bh(prosL, f.ln, f.itemGap);
+      var hCons = f.sec + 14 + bh(consL, f.lnSm, f.itemGap);
+      var hFix = f.sec + 14 + bh(fixesL, f.lnFix, f.itemGap);
+      var hSent = f.sentK + 16 + Math.max(1, sentL.length) * f.lnSent + 40;
+      var total = hPros + f.headGap + hCons + f.headGap + hFix + f.headGap + hSent;
+      res = { f: f, prosL: prosL, consL: consL, fixesL: fixesL, sentL: sentL, total: total, h: { pros: hPros, cons: hCons, fix: hFix, sent: hSent } };
+      if (total <= availH) break;
+    }
+    return res;
+  }
+
+  function drawRoastPoster(chart) {
+    var R = window.UnmyeongRoast; if (!R || !chart) return null;
+    var B = R.build(chart, state.lang), ui = B.ui;
+    var T = ROAST_T, W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+
+    // 배경 — 칠흑 + 진홍 크림슨 글로우 + 아래 황금 여운
+    ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+    var g1 = ctx.createRadialGradient(W * 0.5, -70, 0, W * 0.5, -70, H * 0.78);
+    g1.addColorStop(0, 'rgba(217,31,58,.50)'); g1.addColorStop(0.42, 'rgba(128,14,32,.24)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    var g2 = ctx.createRadialGradient(W * 0.5, H + 90, 0, W * 0.5, H + 90, H * 0.55);
+    g2.addColorStop(0, 'rgba(246,200,76,.16)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    // 미세한 사선 해저드 텍스처 (상단)
+    ctx.save(); ctx.globalAlpha = 0.05; ctx.strokeStyle = T.crimsonHot; ctx.lineWidth = 2;
+    for (var hx = -H; hx < W; hx += 26) { ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx + 160, 160); ctx.stroke(); }
+    ctx.restore();
+    // 이중 프레임 — 진홍 + 금실
+    ctx.strokeStyle = T.crimson; ctx.globalAlpha = 0.95; ctx.lineWidth = 3; rr(ctx, 26, 26, W - 52, H - 52, 22); ctx.stroke();
+    ctx.strokeStyle = T.gold; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4; rr(ctx, 40, 40, W - 80, H - 80, 14); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    var PAD = 72, CW = W - PAD * 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+    // 헤더
+    ctx.fillStyle = T.gold; ctx.font = '800 24px ' + FONT_SANS;
+    ctx.fillText(ui.posterHead || 'HARD ROAST', PAD, 96);
+    ctx.fillStyle = T.ink; ctx.font = '800 46px ' + FONT_SERIF;
+    ctx.fillText(wrapLines(ctx, ui.posterTitle || '', CW - 140, 1)[0] || '', PAD, 152);
+    rpSeal(ctx, W - PAD - 44, 118, 86, T, ui.posterStamp || '診斷');
+    // 요약 칩 — 일주 · 격국 · 신강약 · 용신
+    var chips = [ui.chipG60 + ' ' + B.chips.g60, ui.chipGeuk + ' ' + B.chips.geuk, ui.chipStrength + ' ' + B.chips.strength, ui.chipYongsin + ' ' + B.chips.yongsin];
+    var cxp = PAD, cyp = 176;
+    ctx.font = '800 21px ' + FONT_SANS;
+    chips.forEach(function (c) {
+      var tw = ctx.measureText(c).width + 30;
+      if (cxp + tw > W - PAD) { cxp = PAD; cyp += 42; }
+      ctx.fillStyle = 'rgba(217,31,58,.26)'; rr(ctx, cxp, cyp, tw, 34, 17); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,80,99,.62)'; ctx.lineWidth = 1.5; rr(ctx, cxp, cyp, tw, 34, 17); ctx.stroke();
+      ctx.fillStyle = T.gold2; ctx.fillText(c, cxp + 15, cyp + 24);
+      cxp += tw + 10;
+    });
+    var bodyTop = cyp + 34 + 22;
+    var bottomY = H - 82;
+    var availH = bottomY - bodyTop - 8;
+    var L = rpLayout(ctx, B, ui, CW, availH);
+    var f = L.f, y = bodyTop;
+
+    function sectionTitle(txt) {
+      ctx.fillStyle = T.gold; ctx.font = '800 ' + f.sec + 'px ' + FONT_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(txt, PAD, y + f.sec);
+      var tw = ctx.measureText(txt).width;
+      ctx.strokeStyle = 'rgba(246,200,76,.42)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(PAD + tw + 16, y + f.sec * 0.62); ctx.lineTo(W - PAD, y + f.sec * 0.62); ctx.stroke();
+      y += f.sec + 14;
+    }
+
+    // ① 핵심 장점 3
+    sectionTitle('✦ ' + (ui.prosTitle || ''));
+    B.final.pros.forEach(function (t, i) {
+      ctx.font = '800 ' + f.item + 'px ' + FONT_SANS; ctx.fillStyle = T.gold2;
+      ctx.fillText('✦', PAD, y + f.item);
+      ctx.font = '700 ' + f.item + 'px ' + FONT_SANS; ctx.fillStyle = T.ink;
+      L.prosL[i].forEach(function (ln, li) { ctx.fillText(ln, PAD + 42, y + f.item + li * f.ln); });
+      y += Math.max(1, L.prosL[i].length) * f.ln + f.itemGap;
+    });
+    y += f.headGap - 4;
+
+    // ② 뼈아픈 약점 5
+    sectionTitle('☠ ' + (ui.consTitle || ''));
+    B.final.cons.forEach(function (t, i) {
+      ctx.font = '800 ' + f.itemSm + 'px ' + FONT_SANS; ctx.fillStyle = T.crimsonHot;
+      ctx.fillText(String(i + 1), PAD, y + f.itemSm);
+      ctx.font = '600 ' + f.itemSm + 'px ' + FONT_SANS; ctx.fillStyle = T.ink2;
+      L.consL[i].forEach(function (ln, li) { ctx.fillText(ln, PAD + 40, y + f.itemSm + li * f.lnSm); });
+      y += Math.max(1, L.consL[i].length) * f.lnSm + f.itemGap;
+    });
+    y += f.headGap - 4;
+
+    // ③ 현실 행동 처방 5
+    sectionTitle('🧰 ' + (ui.fixesTitle || ''));
+    B.final.fixes.forEach(function (t, i) {
+      var nb = Math.round(f.fix * 1.35);
+      ctx.fillStyle = 'rgba(246,200,76,.16)'; rr(ctx, PAD, y + 1, nb, nb, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(246,200,76,.6)'; ctx.lineWidth = 1.2; rr(ctx, PAD, y + 1, nb, nb, 6); ctx.stroke();
+      ctx.font = '800 ' + Math.round(f.fix * 0.95) + 'px ' + FONT_SANS; ctx.fillStyle = T.gold2; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), PAD + nb / 2, y + 1 + nb * 0.72); ctx.textAlign = 'left';
+      ctx.font = '600 ' + f.fix + 'px ' + FONT_SANS; ctx.fillStyle = T.ink;
+      L.fixesL[i].forEach(function (ln, li) { ctx.fillText(ln, PAD + nb + 12, y + f.fix + li * f.lnFix); });
+      y += Math.max(1, L.fixesL[i].length) * f.lnFix + f.itemGap;
+    });
+    y += f.headGap - 2;
+
+    // ④ 가장 뼈아픈 한 문장 — 진홍-블랙 패널 + 명조 큰 글씨
+    var sentH = L.h.sent;
+    var px0 = PAD - 14, pw = CW + 28, py0 = y, ph = Math.max(sentH, bottomY - y);
+    var sg = ctx.createLinearGradient(0, py0, 0, py0 + ph);
+    sg.addColorStop(0, 'rgba(120,12,28,.62)'); sg.addColorStop(1, 'rgba(26,5,12,.88)');
+    ctx.fillStyle = sg; rr(ctx, px0, py0, pw, ph, 18); ctx.fill();
+    ctx.strokeStyle = T.crimsonHot; ctx.globalAlpha = 0.8; ctx.lineWidth = 2; rr(ctx, px0, py0, pw, ph, 18); ctx.stroke();
+    ctx.strokeStyle = T.gold; ctx.globalAlpha = 0.45; ctx.lineWidth = 1; rr(ctx, px0 + 7, py0 + 7, pw - 14, ph - 14, 12); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = T.gold; ctx.font = '800 ' + f.sentK + 'px ' + FONT_SANS;
+    ctx.fillText('🔥 ' + (ui.sentenceTitle || ''), px0 + 24, py0 + 18 + f.sentK);
+    ctx.fillStyle = T.gold2; ctx.font = '800 ' + f.sent + 'px ' + FONT_SERIF;
+    var sy = py0 + 18 + f.sentK + 16 + f.sent;
+    var sentLines = L.sentL;
+    var sentBlockH = sentLines.length * f.lnSent;
+    var sentTop = py0 + 18 + f.sentK + 16 + Math.max(0, (ph - (18 + f.sentK + 16) - sentBlockH - 16) / 2);
+    sentLines.forEach(function (ln, li) {
+      ctx.fillStyle = li === sentLines.length - 1 ? T.gold2 : T.ink;
+      ctx.fillText(ln, px0 + 24, sentTop + f.sent + li * f.lnSent);
+    });
+    y = py0 + ph;
+
+    // ⑤ 하단 워터마크
+    ctx.strokeStyle = 'rgba(246,200,76,.34)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(PAD, bottomY); ctx.lineTo(W - PAD, bottomY); ctx.stroke();
+    ctx.fillStyle = T.muted; ctx.font = '600 19px ' + FONT_SANS; ctx.textAlign = 'center';
+    ctx.fillText(wrapLines(ctx, ui.posterWatermark || '', CW, 1)[0] || '', W / 2, bottomY + 36);
+    ctx.textAlign = 'left';
+    return cv;
+  }
+
+  function roastPosterFilename() {
+    var base = state.lang === 'ko' ? '운명-매운맛-진단서' : state.lang === 'ja' ? '運命-激辛診断書' : 'Unmyeong-Hard-Roast-Report';
+    return base + '.png';
+  }
+  function downloadRoastPoster(silent) {
+    var cv = drawRoastPoster(state.chart);
+    if (!cv) return null;
+    var url = cv.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url; a.download = roastPosterFilename();
+    document.body.appendChild(a); a.click(); a.remove();
+    if (!silent) showToast(roastUiTxt('saveToast') || ui().posterToast);
+    return cv;
   }
 
   function copyToClipboard(text) {
@@ -3147,12 +3490,27 @@
       var b = e.target.closest('.tab[data-tab]'); if (!b) return;
       switchTab(b.getAttribute('data-tab'));
     });
-    // 내 사주 탭의 「사주에 바로 물어보기」 배너 → 질문 탭으로 점프
+    // 내 사주 탭 — 「사주에 바로 물어보기」 배너 → 질문 탭 / v14 풀이 모드 전환 · 매운맛 진단서 저장
     $('#tab-chart').addEventListener('click', function (e) {
-      var j = e.target && e.target.closest ? e.target.closest('#askJump') : null;
-      if (!j) return;
-      switchTab('ask');
-      var tb = $('#tabs'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: 'start' });
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var j = t.closest('#askJump');
+      if (j) {
+        switchTab('ask');
+        var tb = $('#tabs'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: 'start' });
+        return;
+      }
+      var m = t.closest('[data-roast-mode]');
+      if (m) {
+        var mode = m.getAttribute('data-roast-mode') === 'classic' ? 'classic' : 'roast';
+        if (state.roastMode !== mode) {
+          state.roastMode = mode;
+          if (state.chart) { $('#tab-chart').innerHTML = chartTabHtml(state.chart); bindFortunes(); }
+        }
+        return;
+      }
+      var sv = t.closest('#roastSaveBtn');
+      if (sv) { try { downloadRoastPoster(); } catch (err) { showToast(ui().errGeneric); } }
     });
     // 신당 한 줄 문답(질문 탭) 이벤트 위임 + 다시 그리기
     if (window.UnmyeongAsk) {
@@ -3256,6 +3614,7 @@
     drawShareCard: drawShareCard,
     drawPosterPage1: drawPosterPage1,
     drawPosterPage2: drawPosterPage2,
+    drawRoastPoster: drawRoastPoster,
     buildShareText: buildShareText,
     showInput: showInput,
     showResult: showResult,
