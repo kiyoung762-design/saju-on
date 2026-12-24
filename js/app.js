@@ -290,7 +290,7 @@
 
   /* ======================= THEME / LANGUAGE ======================= */
   var THEME_META = {
-    ko: { themeColor: '#faf6ef' }, en: { themeColor: '#100f17' }, ja: { themeColor: '#f5f3ee' }, hi: { themeColor: '#150b11' }
+    ko: { themeColor: '#06040A' }, en: { themeColor: '#05050B' }, ja: { themeColor: '#070305' }, hi: { themeColor: '#05060F' }
   };
 
   function applyLang(lang, opts) {
@@ -1947,14 +1947,14 @@
 
   /* ======================= SHARE CARD (Canvas PNG) ======================= */
   var THEMES = {
-    ko: { bg: '#faf6ef', glow: 'rgba(184,139,61,.22)', card: '#fffdf8', ink: '#1a1714', ink2: '#4a4136', muted: '#8a7d69', accent: '#b88b3d', accent2: '#d8b36a', accentInk: '#7d5a20', seal: '#b2332a', sealInk: '#fff7ec', dark: false, deco: 'gold',
-      elem: { 목: '#3d7a5c', 화: '#c14e37', 토: '#a87626', 금: '#6f7c88', 수: '#2e4a6d' }, elemBg: { 목: '#e3efe7', 화: '#fbe8e3', 토: '#f6ecd6', 금: '#edf0f3', 수: '#e4ebf3' } },
-    en: { bg: '#121118', glow: 'rgba(226,190,120,.20)', card: '#1d192a', ink: '#f4ecdc', ink2: '#cfc2a6', muted: '#9b8f7b', accent: '#e2be78', accent2: '#f7e0ab', accentInk: '#f0d18f', seal: '#8e2f3c', sealInk: '#f8e9d2', dark: true, deco: 'stars',
-      elem: { 목: '#7fd0a3', 화: '#ff8f76', 토: '#e6b866', 금: '#c9d2dc', 수: '#8fb6e8' }, elemBg: { 목: 'rgba(127,208,163,.16)', 화: 'rgba(255,143,118,.17)', 토: 'rgba(230,184,102,.17)', 금: 'rgba(201,210,220,.15)', 수: 'rgba(143,182,232,.17)' } },
-    ja: { bg: '#f5f3ee', glow: 'rgba(30,52,84,.10)', card: '#fffefb', ink: '#1c2230', ink2: '#3f4757', muted: '#7c828e', accent: '#1e3454', accent2: '#35578a', accentInk: '#1e3454', seal: '#c44536', sealInk: '#fffaf3', dark: false, deco: 'wave',
-      elem: { 목: '#3a7a63', 화: '#c14e46', 토: '#a37b2f', 금: '#6e7b8a', 수: '#2c4c7a' }, elemBg: { 목: '#e4efe9', 화: '#f9e8e5', 토: '#f5ecd8', 금: '#ecf0f4', 수: '#e4ebf4' } },
-    hi: { bg: '#160c12', glow: 'rgba(224,159,45,.22)', card: '#23121a', ink: '#fdf1dd', ink2: '#e2cbaa', muted: '#ac8f76', accent: '#e09f2d', accent2: '#f8cb72', accentInk: '#f4bc50', seal: '#c0392b', sealInk: '#fff3dd', dark: true, deco: 'lotus',
-      elem: { 목: '#8fd6a0', 화: '#ff9270', 토: '#e9bd63', 금: '#d9d2cc', 수: '#8ab8ea' }, elemBg: { 목: 'rgba(143,214,160,.15)', 화: 'rgba(255,146,112,.17)', 토: 'rgba(233,189,99,.17)', 금: 'rgba(217,210,204,.14)', 수: 'rgba(138,184,234,.17)' } }
+    ko: { bg: '#0B0812', glow: 'rgba(245,190,66,.22)', card: '#1A0D1A', ink: '#F5EDE0', ink2: '#D9C9B4', muted: '#A8967F', accent: '#F6C84C', accent2: '#FFE08A', accentInk: '#F8D466', seal: '#EF3340', sealInk: '#FFF3EC', dark: true, deco: 'gold',
+      elem: { 목: '#5EE6A8', 화: '#FF6B5E', 토: '#F0B44A', 금: '#D5DCEA', 수: '#6FB6FF' }, elemBg: { 목: 'rgba(94,230,168,.18)', 화: 'rgba(255,107,94,.18)', 토: 'rgba(240,180,74,.18)', 금: 'rgba(213,220,234,.16)', 수: 'rgba(111,182,255,.18)' } },
+    en: { bg: '#05050B', glow: 'rgba(168,85,247,.24)', card: '#12102A', ink: '#F5EDE0', ink2: '#CDD1E4', muted: '#989CBC', accent: '#C9A6FF', accent2: '#E2E8F0', accentInk: '#DCC4FF', seal: '#A855F7', sealInk: '#140A24', dark: true, deco: 'stars',
+      elem: { 목: '#6FE6B0', 화: '#FF7F9E', 토: '#F0C060', 금: '#DDE3F0', 수: '#7FB8FF' }, elemBg: { 목: 'rgba(111,230,176,.18)', 화: 'rgba(255,127,158,.18)', 토: 'rgba(240,192,96,.18)', 금: 'rgba(221,227,240,.16)', 수: 'rgba(127,184,255,.18)' } },
+    ja: { bg: '#070305', glow: 'rgba(255,59,48,.22)', card: '#1C0A0E', ink: '#F5EDE0', ink2: '#E2D0BC', muted: '#A59284', accent: '#FF4A3D', accent2: '#F2E4C6', accentInk: '#FF8A7E', seal: '#FF3B30', sealInk: '#1C0503', dark: true, deco: 'wave',
+      elem: { 목: '#5EE6A8', 화: '#FF6B5E', 토: '#F0B44A', 금: '#E2E4F0', 수: '#6FB6FF' }, elemBg: { 목: 'rgba(94,230,168,.18)', 화: 'rgba(255,107,94,.18)', 토: 'rgba(240,180,74,.18)', 금: 'rgba(226,228,240,.16)', 수: 'rgba(111,182,255,.18)' } },
+    hi: { bg: '#060814', glow: 'rgba(255,176,32,.22)', card: '#141B3E', ink: '#F5EDE0', ink2: '#E3CCA8', muted: '#AE9A7E', accent: '#FFB020', accent2: '#FFD77A', accentInk: '#FFC552', seal: '#E11D74', sealInk: '#FFF3DD', dark: true, deco: 'lotus',
+      elem: { 목: '#6FE6B0', 화: '#FF7F70', 토: '#FFC24A', 금: '#E2E0EA', 수: '#7FB8FF' }, elemBg: { 목: 'rgba(111,230,176,.18)', 화: 'rgba(255,127,112,.18)', 토: 'rgba(255,194,74,.18)', 금: 'rgba(226,224,234,.16)', 수: 'rgba(127,184,255,.18)' } }
   };
 
   var HERO_SRC = { ko: './assets/hero-ko.jpg', en: './assets/hero-en.jpg', ja: './assets/hero-ja.jpg', hi: './assets/hero-hi.jpg' };
@@ -1971,14 +1971,14 @@
     var s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
     var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
     var dx = (W - dw) / 2, dy = (H - dh) * 0.26;
-    if (T.dark) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.20; }
+    if (T.dark) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.12; }
     else { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.115; }
     try { ctx.drawImage(im, dx, dy, dw, dh); } catch (e) {}
     // fade the watermark out toward the bottom so text stays crisp
     ctx.globalCompositeOperation = 'source-over';
     var grad = ctx.createLinearGradient(0, H * 0.30, 0, H);
     grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(0.55, hexToRgba(T.bg, T.dark ? 0.18 : 0.10));
+    grad.addColorStop(0.55, hexToRgba(T.bg, T.dark ? 0.30 : 0.10));
     grad.addColorStop(1, hexToRgba(T.bg, 0.92));
     ctx.globalAlpha = 1;
     ctx.fillStyle = grad;
