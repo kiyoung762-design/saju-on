@@ -425,7 +425,7 @@ window.UNMYEONG_DATA.en = {
     ]
   },
   fortunes: {
-    title: 'Five Life Fortunes', sub: '人生五運', adviceLabel: 'How to Play It',
+    title: 'Eleven Life Fortunes', sub: '人生十一運', adviceLabel: 'How to Play It',
     money: { name: 'Money', bands: [
       { min: 72, insight: 'Money knows how to move through your hands. Wealth stars are alive and your elements lean toward gain — you know how to earn, but the leaks grow with it.', advice: 'Seal 20% of income by automatic transfer first, and sleep one night before big payments.' },
       { min: 48, insight: 'Money comes in but does not stay. With skewed elements and a thin wealth balance, small leaks open first through emotion, people, and impulse.', advice: 'Move fixed costs to one account and set a budget before spending on people.' },
@@ -450,6 +450,36 @@ window.UNMYEONG_DATA.en = {
       { min: 72, insight: 'Your head opens roads. Resource and output stars mesh, so exams, certifications, and study groups become your territory.', advice: 'Explain what you learned to someone within 24 hours and keep a one-page summary.' },
       { min: 48, insight: 'You can focus, but resource and output pull differently — strong starts, weak finishes. Repetition beats last-minute cramming.', advice: 'Study 25 minutes and rest 5, and sit at the same time every day.' },
       { min: 0, insight: 'Learning takes you time. Weak resource or excess elements shake focus, so you need structure rather than long solo hours.', advice: 'Use lectures or study groups to force a schedule, and only review handwritten notes.' }
+    ] },
+    docs: { name: "Documents & Contracts", bands: [
+      { min: 72, insight: "Fortune is alive in paperwork, contracts, and property. Resource and officer stars support your month pillar, giving you a steady hand for documents, licenses, and deals done without error.", advice: "Have a professional review the contract, registration, and taxes once, and sleep on any signature for a day." },
+      { min: 48, insight: "Document luck is average, but the habit of checking decides the result. Miss one line in a contract, permit, or family matter and both time and money leak away.", advice: "Read every document twice, and turn every verbal promise into a text or a written record." },
+      { min: 0, insight: "Mistakes in documents and contracts repeat easily. Stamp in a hurry or trust only what an acquaintance says, and responsibility follows later.", advice: "Do not rush a big contract, guarantee, or purchase, and never sign without professional review." }
+    ] },
+    love: { name: "Love & Relationships", bands: [
+      { min: 72, insight: "Your chart carries a thick blessing for a spouse and lasting bonds. Expression is alive and a harmony enters your day branch, so when you give your heart the other tends to stay.", advice: "When you like someone, do not calculate — express it first, but respect the other's pace." },
+      { min: 48, insight: "Romance is average, but you need an eye for the temperature of an approaching bond. Push too fast and even a good person feels burdened and steps away.", advice: "Do not decide before the third meeting, and keep contact rhythm and promises like rules." },
+      { min: 0, insight: "Bonds pass through misunderstanding and missed timing easily. Press your feelings down or let emotion run ahead, and the other struggles to see your sincerity.", advice: "Lower expectations out loud, and when anger rises, cool for 12 hours before speaking again." }
+    ] },
+    benefactor: { name: "Benefactors & Allies", bands: [
+      { min: 72, insight: "Your chart has a large blessing of mentors and allies who pull you up. When things are hard someone reaches out, and a single word from a superior becomes the decisive chance.", advice: "Act on a mentor's advice the day you hear it, and show your thanks through results." },
+      { min: 48, insight: "Benefactor luck is average, but the door opens when you go yourself. Rather than waiting for help, asking first for guidance, a referral, or an introduction works better.", advice: "Contact someone you respect once a month, and politely part from those who drain you." },
+      { min: 0, insight: "You tend to carry things alone rather than lean on people. Not asking for help leaves you holding the hard work by yourself and missing the advice around you.", advice: "Do not be ashamed to ask for help, and keep a distance from people who belittle you." }
+    ] },
+    move: { name: "Relocation & Career Change", bands: [
+      { min: 72, insight: "Movement and career-change luck is active. The travelling horse is alive and you meet chances in a change of environment, so a move, a new department, or a new job actually grows your luck.", advice: "Give a big move a preparation period, and confirm the new place's duties, authority, and settlement rules in writing." },
+      { min: 48, insight: "Relocation luck is average, but timing is the key. A prepared move beats an impulsive job change, and a place with water and wood energy suits your life.", advice: "Decide a job change after reading the contract, and plan a move two months ahead." },
+      { min: 0, insight: "Movement feels unusually tiring. Far or hurried relocation raises cost and fatigue, so strengthening your present place is safer.", advice: "Postpone a rushed move or job change; if you go, start with a small change of environment." }
+    ] },
+    family: { name: "Family & Children", bands: [
+      { min: 72, insight: "Your chart carries a solid bond with family and children and a warm home atmosphere. Affection flows at home, and family matters return to you as strength and blessing.", advice: "Say your thanks to family out loud, and keep one shared meal together on weekends." },
+      { min: 48, insight: "Family luck is average, and grievances pile up easily. If you care without saying it, family cannot read your heart either.", advice: "Put expectations to family into words too, and divide chores and roles by numbers and dates." },
+      { min: 0, insight: "Misunderstanding and exhaustion come easily between you and family or children. When chores overlap or money surfaces, feelings get hurt first.", advice: "Make big family decisions when calm, and when anger rises at family, leave it a day." }
+    ] },
+    dispute: { name: "Disputes & Caution", bands: [
+      { min: 72, insight: "Your chart is relatively safe from gossip and legal trouble. Watch your words and quarrels do not stick; keep documents and procedure and legal fights pass you by.", advice: "Keep contracts and records, do not join gossip. Short words, long records." },
+      { min: 48, insight: "Slips of the tongue and quarrels come easily, but prevention carries you past them. Send a text while emotional and the matter grows — be careful.", advice: "Do not text when angry; hold important conversations face to face or where they can be recorded." },
+      { min: 0, insight: "You are easily drawn into gossip and disputes. Hurting Officer, Rival, and Seven Killings stack up, so one remark becomes a fight and paperwork or money can turn legal.", advice: "Refrain from guarantees, joint contracts, and insults; when a dispute appears, settle it early with professional advice." }
     ] }
   },
   share: {

@@ -416,14 +416,143 @@
     return { score: score, items: items, fillA: fillA, fillB: fillB, heCount: heCount, clashCount: clashCount, axes: ax };
   }
 
+  /* ============================================================
+     심층 풀이용 계산 (결정론 · 같은 사주 = 항상 같은 결과)
+     - tenGodStats: 원국의 십신·오행군 분포와 두드러지는 성향
+     - elemRank: 가장 두꺼운 오행 / 가장 얇은 오행
+     - year2027Plan: 2027 정미년 월별 점수 → 분기·상하반기·4대 영역
+     - dayunPlan: 지금 지나고 있는 10년 대운과 다음 대운
+     ============================================================ */
+  var GROUP_ORDER = ['비겁', '식상', '재성', '관성', '인성'];
+
+  function tenGodStats(chart) {
+    var gods = {}; TEN_GODS.forEach(function (g) { gods[g] = 0; });
+    var groups = { 비겁: 1, 식상: 0, 재성: 0, 관성: 0, 인성: 0 }; // 일간(나) = 비견 1
+    ['hour', 'day', 'month', 'year'].forEach(function (k) {
+      var p = chart.pillars[k]; if (!p) return;
+      if (p.ganShiShen && p.ganShiShen !== '일간') { gods[p.ganShiShen]++; groups[TEN_GOD_GROUP[p.ganShiShen]]++; }
+      if (p.zhiShiShen) { gods[p.zhiShiShen]++; groups[TEN_GOD_GROUP[p.zhiShiShen]]++; }
+    });
+    var sortedGroups = GROUP_ORDER.slice().sort(function (a, b) { return groups[b] - groups[a] || GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b); });
+    var sortedGods = TEN_GODS.slice().sort(function (a, b) { return gods[b] - gods[a] || TEN_GODS.indexOf(a) - TEN_GODS.indexOf(b); });
+    return { gods: gods, groups: groups, topGroups: sortedGroups.slice(0, 2), topGods: sortedGods.slice(0, 2) };
+  }
+
+  function elemRank(chart) {
+    var cnt = chart.counts, E = ELEMS;
+    var strong = E[0], weak = E[0];
+    E.forEach(function (e) {
+      if (cnt[e] > cnt[strong]) strong = e;
+      if (cnt[e] < cnt[weak]) weak = e;
+    });
+    if (chart.analysis.excess.length && cnt[chart.analysis.excess[0]] === cnt[strong]) strong = chart.analysis.excess[0];
+    if (chart.analysis.lacking.length && cnt[chart.analysis.lacking[0]] === cnt[weak]) weak = chart.analysis.lacking[0];
+    return { strong: strong, weak: weak, strongCnt: cnt[strong], weakCnt: cnt[weak], strongPct: chart.ratios[strong], weakPct: chart.ratios[weak] };
+  }
+
+  function monthScore2027(chart, mo) {
+    var a = chart.analysis, fav = [a.yongsin, a.huisin];
+    var ss = tenGod(chart.dayGan, mo.gan);
+    var ge = GAN_ELEM[ganIdx(mo.gan)], ze = ZHI_ELEM[zhiIdx(mo.zhi)];
+    var score = SCORE_BY_SS[ss] || 65;
+    if (fav.indexOf(ge) >= 0) score += 8; else if (ge === a.gisin) score -= 6;
+    if (fav.indexOf(ze) >= 0) score += 6; else if (ze === a.gisin) score -= 4;
+    var clash = !!pairIn(BRANCH_CLASH, mo.zhi, chart.dayZhi);
+    var harm = !!pairIn(BRANCH_HARM, mo.zhi, chart.dayZhi);
+    var he = !!pairIn(BRANCH_HE6, mo.zhi, chart.dayZhi);
+    var stemClash = !!pairIn(STEM_CLASH, mo.gan, chart.dayGan);
+    var stemHe = !!pairIn(STEM_HE, mo.gan, chart.dayGan);
+    if (clash) score -= 12;
+    if (harm) score -= 5;
+    if (he) score += 7;
+    if (stemClash) score -= 5;
+    if (stemHe) score += 6;
+    if (pairIn(BRANCH_CLASH, mo.zhi, chart.pillars.month.zhi)) score -= 4;
+    if (pairIn(BRANCH_CLASH, mo.zhi, chart.pillars.year.zhi)) score -= 2;
+    score = Math.max(30, Math.min(96, Math.round(score)));
+    return {
+      i: mo.i, gan: mo.gan, zhi: mo.zhi, ganZhi: mo.ganZhi, monthNum: ((mo.i + 1) % 12) + 1,
+      ss: ss, group: TEN_GOD_GROUP[ss], ganElem: ge, zhiElem: ze,
+      clash: clash, harm: harm, he: he, stemClash: stemClash, stemHe: stemHe, score: score
+    };
+  }
+
+  function year2027Plan(chart) {
+    var months = monthList2027(2027).map(function (mo) { return monthScore2027(chart, mo); });
+    var QUARTER_IDX = [[11, 0, 1], [2, 3, 4], [5, 6, 7], [8, 9, 10]]; // 1~3월 · 4~6월 · 7~9월 · 10~12월
+    function avgOf(arr) { return Math.round(arr.reduce(function (s, x) { return s + x.score; }, 0) / arr.length); }
+    function toneOf(avg) { return avg >= 67 ? 'strong' : avg >= 55 ? 'steady' : 'caution'; }
+    var quarters = QUARTER_IDX.map(function (idxs, q) {
+      var ms = idxs.map(function (i) { return months[i]; });
+      var avg = avgOf(ms);
+      var gc = { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
+      ms.forEach(function (m) { gc[m.group]++; });
+      var bestMonth = ms.slice().sort(function (x, y) { return y.score - x.score || x.monthNum - y.monthNum; })[0];
+      var dom = bestMonth.group, best = gc[dom];
+      GROUP_ORDER.forEach(function (g) { if (gc[g] > best) { best = gc[g]; dom = g; } });
+      var good = ms.slice().sort(function (x, y) { return y.score - x.score || x.monthNum - y.monthNum; })[0];
+      var warn = ms.slice().sort(function (x, y) { return x.score - y.score || x.monthNum - y.monthNum; })[0];
+      return {
+        q: q, avg: avg, tone: toneOf(avg), group: dom, months: ms,
+        clash: ms.some(function (m) { return m.clash; }),
+        harm: ms.some(function (m) { return m.harm; }),
+        he: ms.some(function (m) { return m.he; }),
+        good: good, warn: warn
+      };
+    });
+    var h1 = Math.round((quarters[0].avg + quarters[1].avg) / 2);
+    var h2 = Math.round((quarters[2].avg + quarters[3].avg) / 2);
+    var diff = h2 - h1;
+    var halves = { h1: h1, h2: h2, tone1: toneOf(h1), tone2: toneOf(h2), diff: diff, trend: diff >= 4 ? 'rising' : diff <= -4 ? 'falling' : 'even' };
+
+    var yf = yearFortune(chart, 2027), a = chart.analysis, fav = [a.yongsin, a.huisin];
+    var gElem = yf.ganElem, zElem = yf.zhiElem;
+    function lvl(n) { return n >= 64 ? 'good' : n >= 50 ? 'neutral' : 'caution'; }
+    function favPts(e) { return fav.indexOf(e) >= 0 ? 12 : (e === a.gisin ? -12 : 0); }
+    var yearHe = !!pairIn(BRANCH_HE6, yf.zhi, chart.dayZhi);
+    var yearHarm = !!pairIn(BRANCH_HARM, yf.zhi, chart.dayZhi);
+    var wealthScore = 52 + favPts(gElem) + favPts(zElem) * 0.6 + (yf.group === '재성' ? 12 : 0) + (yf.group === '비겁' ? -8 : 0) + (yf.ganSS === '겁재' ? -8 : 0) + (yf.zhiSS && TEN_GOD_GROUP[yf.zhiSS] === '재성' ? 8 : 0) + (yf.clashDay ? -8 : 0) + (chart.counts[a.wealth] >= 3 ? 5 : 0);
+    var workScore = 54 + favPts(gElem) + (yf.group === '관성' ? 12 : 0) + (yf.group === '식상' ? 10 : 0) + (yf.group === '인성' ? 6 : 0) + (yf.group === '비겁' ? 2 : 0) + (yf.ganSS === '편관' ? -6 : 0) + (yf.clashDay ? -6 : 0) + (chart.counts[a.officer] >= 2 ? 4 : 0);
+    var loveScore = 54 + favPts(gElem) * 0.5 + (yearHe ? 12 : 0) - (yf.clashDay ? 14 : 0) - (yearHarm ? 4 : 0) + ((yf.group === '인성' || yf.group === '식상') ? 6 : 0) + favPts(zElem) * 0.5;
+    var healthScore = 56 + favPts(gElem) * 0.7 + favPts(zElem) * 0.5 - (yf.clashDay ? 14 : 0) - (yf.ganSS === '편관' ? 5 : 0) - (chart.counts[a.gisin] >= 4 ? 6 : 0) + (chart.counts[a.yongsin] >= 2 ? 5 : 0);
+    var areas = { wealth: lvl(wealthScore), work: lvl(workScore), love: lvl(loveScore), health: lvl(healthScore) };
+    return { months: months, quarters: quarters, halves: halves, areas: areas };
+  }
+
+  function dayunPlan(chart) {
+    var dy = chart.daYun, list = dy.list || [];
+    if (!list.length) return null;
+    var cur = null, i;
+    for (i = 0; i < list.length; i++) if (list[i].index === dy.currentIndex) { cur = list[i]; break; }
+    var isPre = false;
+    if (!cur) { cur = list[0]; isPre = true; }
+    var next = null;
+    for (i = 0; i < list.length; i++) if (list[i].index === cur.index + 1) { next = list[i]; break; }
+    var a = chart.analysis, fav = [a.yongsin, a.huisin];
+    var sc = 0;
+    if (fav.indexOf(cur.ganElem) >= 0) sc += 2; else if (cur.ganElem === a.gisin) sc -= 2;
+    if (fav.indexOf(cur.zhiElem) >= 0) sc += 2; else if (cur.zhiElem === a.gisin) sc -= 2;
+    var favTone = sc > 0 ? 'good' : sc < 0 ? 'bad' : 'mid';
+    return {
+      isPre: isPre, index: cur.index, ganZhi: cur.ganZhi, gan: cur.gan, zhi: cur.zhi,
+      ganSS: cur.ganSS, zhiSS: cur.zhiSS, group: TEN_GOD_GROUP[cur.ganSS], zhiGroup: TEN_GOD_GROUP[cur.zhiSS] || TEN_GOD_GROUP[cur.ganSS],
+      fav: favTone, ganElem: cur.ganElem, zhiElem: cur.zhiElem,
+      startAge: cur.startAge - 1, endAge: cur.endAge - 1, startYear: cur.startYear, endYear: cur.endYear,
+      yearsLeft: Math.max(0, cur.endYear - dy.currentYear), nowAge: dy.nowAge,
+      next: next ? { ganZhi: next.ganZhi, gan: next.gan, zhi: next.zhi, ganSS: next.ganSS, group: TEN_GOD_GROUP[next.ganSS], age: next.startAge - 1, year: next.startYear } : null
+    };
+  }
+
   var Saju = {
     GAN: GAN, ZHI: ZHI, GAN_KO: GAN_KO, ZHI_KO: ZHI_KO, GAN_ELEM: GAN_ELEM, ZHI_ELEM: ZHI_ELEM,
     ELEMS: ELEMS, ELEM_HANJA: ELEM_HANJA, GEN: GEN, GEN_BY: GEN_BY, CTRL: CTRL, CTRL_BY: CTRL_BY,
     TEN_GODS: TEN_GODS, TEN_GOD_HANJA: TEN_GOD_HANJA, TEN_GOD_GROUP: TEN_GOD_GROUP,
-    DISHI_ORDER: DISHI_ORDER, SCORE_BY_SS: SCORE_BY_SS,
+    DISHI_ORDER: DISHI_ORDER, SCORE_BY_SS: SCORE_BY_SS, GROUP_ORDER: GROUP_ORDER,
+    STEM_HE: STEM_HE, STEM_CLASH: STEM_CLASH, BRANCH_HE6: BRANCH_HE6, BRANCH_CLASH: BRANCH_CLASH, BRANCH_HARM: BRANCH_HARM,
     compute: compute, tenGod: tenGod, yearFortune: yearFortune, todayFortune: todayFortune,
     compat: compat, yearGanZhi: yearGanZhi, monthList2027: monthList2027, pairIn: pairIn,
-    hiddenOf: hiddenOf, diShi: diShi
+    hiddenOf: hiddenOf, diShi: diShi,
+    tenGodStats: tenGodStats, elemRank: elemRank, year2027Plan: year2027Plan, dayunPlan: dayunPlan
   };
 
   global.UnmyeongSaju = Saju;

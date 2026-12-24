@@ -16,6 +16,7 @@
   var geo = { region: 'global', src: 'lang', mode: 'auto', locating: false, lastErr: null, savedRegion: null, savedSrc: null };
 
   function D() { return DATA[state.lang]; }
+  function det() { return (window.UNMYEONG_DETAIL && window.UNMYEONG_DETAIL[state.lang]) || {}; }
   function ui() { return D().ui; }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] !== undefined ? o[k] : m; }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -489,6 +490,7 @@
     bindShareTab();
     bindPosterBtn();
     bindY2027();
+    bindFortunes();
     switchTab(state.tab);
   }
 
@@ -599,7 +601,7 @@
   }
   function clampScore(n) { return Math.max(24, Math.min(97, Math.round(n))); }
   function lifeScores(c) {
-    var gc = groupCounts(c), a = c.analysis, cnt = c.counts, dayElem = c.dayElem;
+    var gc = groupCounts(c), a = c.analysis, cnt = c.counts, dayElem = c.dayElem, er = S.elemRank(c);
     var wealthElem = S.CTRL[dayElem], officerElem = S.CTRL_BY[dayElem], resourceElem = S.GEN_BY[dayElem], outputElem = S.GEN[dayElem], peerElem = dayElem;
     var yima = 0;
     ['hour', 'day', 'month', 'year'].forEach(function (k) { var p = c.pillars[k]; if (p && ['寅', '申', '巳', '亥'].indexOf(p.zhi) >= 0) yima++; });
@@ -612,38 +614,145 @@
     var health = 54 + balance * 0.42 - a.excess.length * 8 - (a.hasLacking ? 6 : 0) + (cnt[a.yongsin] >= 2 ? 6 : 0) - (cnt[peerElem] >= 4 ? 4 : 0);
     var travel = 48 + cnt['수'] * 6 + cnt['목'] * 5 + fav('수') * 8 + fav('목') * 5 + yima * 6;
     var study = 45 + gc['인성'] * 10 + gc['식상'] * 5 + fav(resourceElem) * 10 + (gc['관성'] >= 2 ? 5 : 0) - (cnt[resourceElem] === 0 ? 10 : 0) - (gc['비겁'] >= 5 ? 5 : 0);
+    // 문서운 — 인성·관성·재성 + 월건의 안정 십신 + 일지와 토지(辰戌丑未)·합충
+    var dbranch = c.pillars.day.zhi;
+    var earthBranches = ['辰', '戌', '丑', '未'];
+    var monthGods = [c.pillars.month.ganShiShen, c.pillars.month.zhiShiShen];
+    var stableGods = ['정관', '정인', '정재', '식신'], unstableGods = ['편관', '겁재', '상관', '편인'];
+    var mGood = 0, mBad = 0;
+    monthGods.forEach(function (g) { if (stableGods.indexOf(g) >= 0) mGood++; if (unstableGods.indexOf(g) >= 0) mBad++; });
+    var docsHe = 0, docsClash = 0, loveHe = 0, loveClash = 0, loveHarm = 0;
+    ['year', 'month', 'hour'].forEach(function (k) {
+      var p = c.pillars[k]; if (!p) return;
+      if (S.pairIn(S.BRANCH_HE6, dbranch, p.zhi)) { docsHe++; loveHe++; }
+      if (S.pairIn(S.BRANCH_CLASH, dbranch, p.zhi)) { docsClash++; loveClash++; }
+      if (S.pairIn(S.BRANCH_HARM, dbranch, p.zhi)) loveHarm++;
+    });
+    var docs = 48 + gc['인성'] * 8 + gc['관성'] * 8 + gc['재성'] * 4 + fav(resourceElem) * 6 + fav(officerElem) * 6 + mGood * 5 - mBad * 4
+      + (earthBranches.indexOf(dbranch) >= 0 ? 4 : 0) - (cnt[resourceElem] === 0 ? 6 : 0) - (cnt[officerElem] === 0 ? 6 : 0)
+      - docsClash * 4 + docsHe * 3 - (a.excess.indexOf(resourceElem) >= 0 ? 4 : 0);
+    // 애정운 — 성별에 따른 배우자 별(남: 재성, 여: 관성) + 식상 표현력 + 일지 합충·도화
+    var isMale = c.input.gender === 'M';
+    var spouseElem = isMale ? wealthElem : officerElem;
+    var spouseGroup = isMale ? '재성' : '관성';
+    var blossoms = ['子', '午', '卯', '酉'].filter(function (z) {
+      return ['year', 'month', 'hour', 'day'].some(function (k) { return c.pillars[k] && c.pillars[k].zhi === z; });
+    }).length;
+    var love = 48 + gc[spouseGroup] * 9 + fav(spouseElem) * 10 + gc['식상'] * 5 + (cnt[spouseElem] === 0 ? -8 : 0) + (cnt[spouseElem] >= 4 ? -4 : 0)
+      + loveHe * 5 - loveClash * 7 - loveHarm * 3 + Math.min(6, blossoms * 2) - (gc['비겁'] >= 5 ? 4 : 0);
+    // 귀인운 — 인성·천을귀인(日干 기준) + 월건 안정 십신 − 과한 비겁·식상
+    var guiinMap = { '甲': ['丑', '未'], '戊': ['丑', '未'], '庚': ['丑', '未'], '乙': ['子', '申'], '己': ['子', '申'], '丙': ['亥', '酉'], '丁': ['亥', '酉'], '壬': ['卯', '巳'], '癸': ['卯', '巳'], '辛': ['寅', '午'] };
+    var guiinBranches = guiinMap[c.dayGan] || [];
+    var guiin = 0;
+    ['hour', 'day', 'month', 'year'].forEach(function (k) { var p = c.pillars[k]; if (p && guiinBranches.indexOf(p.zhi) >= 0) guiin++; });
+    var benefactor = 46 + gc['인성'] * 9 + gc['관성'] * 4 + guiin * 7 + fav(resourceElem) * 8 + (cnt[resourceElem] === 0 ? -8 : 0)
+      - (a.excess.indexOf(resourceElem) >= 0 ? 4 : 0) - Math.max(0, gc['비겁'] - 3) * 3 - Math.max(0, gc['식상'] - 3) * 2 + mGood * 3 - mBad * 3;
+    // 이동·이직운 — 역마 + 수·목 + 관성·식상 + 일지 충(변동)
+    var move = 46 + yima * 8 + cnt['수'] * 4 + cnt['목'] * 4 + fav('수') * 6 + fav('목') * 4 + gc['관성'] * 5 + gc['식상'] * 5
+      + docsClash * 4 - (a.gisin === officerElem ? 5 : 0) - (gc['비겁'] >= 5 ? 4 : 0) - (cnt['수'] === 0 ? 5 : 0);
+    // 가정·자녀운 — 인성·재성·관성·식상(자녀) + 일지 토지·합 + 월건 안정
+    var family = 50 + gc['인성'] * 6 + gc['재성'] * 5 + gc['관성'] * 4 + gc['식상'] * 5 + (earthBranches.indexOf(dbranch) >= 0 ? 4 : 0)
+      + fav(resourceElem) * 4 - (a.excess.indexOf(officerElem) >= 0 ? 5 : 0) - (gc['비겁'] >= 5 ? 4 : 0) - loveClash * 3 + loveHe * 3
+      - (cnt['토'] === 0 ? 5 : 0) - (a.gisin === resourceElem ? 4 : 0) + mGood * 2 - mBad * 2;
+    // 구설·관재운(높을수록 탈이 적음) — 상관·겁재·편관 감점, 정관·정인·정재 가점, 일지 충 감점
+    var stGods = S.tenGodStats(c).gods;
+    var dispute = 58 + fav(resourceElem) * 4 - stGods['상관'] * 7 - stGods['겁재'] * 5 - stGods['편관'] * 6 + stGods['정관'] * 5 + stGods['정인'] * 4 + stGods['정재'] * 3
+      - docsClash * 5 - (a.excess.indexOf(officerElem) >= 0 ? 4 : 0) + (stGods['상관'] === 0 ? 6 : 0);
     return {
-      money: clampScore(money), business: clampScore(business), health: clampScore(health), travel: clampScore(travel), study: clampScore(study),
-      gc: gc, wealthElem: wealthElem, officerElem: officerElem, outputElem: outputElem, resourceElem: resourceElem, yima: yima
+      money: clampScore(money), business: clampScore(business), docs: clampScore(docs), love: clampScore(love), health: clampScore(health), travel: clampScore(travel), study: clampScore(study),
+      benefactor: clampScore(benefactor), move: clampScore(move), family: clampScore(family), dispute: clampScore(dispute),
+      gc: gc, wealthElem: wealthElem, officerElem: officerElem, outputElem: outputElem, resourceElem: resourceElem, yima: yima,
+      strong: er.strong, weak: er.weak, spouseElem: spouseElem, spouseGroup: spouseGroup, docsHe: docsHe, docsClash: docsClash, loveHe: loveHe, loveClash: loveClash, blossoms: blossoms, guiin: guiin
     };
   }
-  function fortuneCardHtml(c, fs, key, ico) {
+  function fortuneCardHtml(c, fs, key, ico, open) {
     var u = ui(), F = D().fortunes, f = F[key], score = fs[key];
-    var band = f.bands.filter(function (b) { return score >= b.min; })[0] || f.bands[f.bands.length - 1];
+    var bi = f.bands.length - 1;
+    for (var fi = 0; fi < f.bands.length; fi++) { if (score >= f.bands[fi].min) { bi = fi; break; } }
+    var band = f.bands[bi] || f.bands[f.bands.length - 1];
+    var DTL = det(), L = DTL.labels || {};
+    var fd = (((DTL.fortuneDeep || {})[key] || {}).bands || [])[bi] || {};
+    var fvars = {
+      strong: elemName(fs.strong), weak: elemName(fs.weak), yong: elemName(c.analysis.yongsin),
+      wealth: elemName(fs.wealthElem), wealthCnt: c.counts[fs.wealthElem], wgc: fs.gc['재성'],
+      off: elemName(fs.officerElem), ogc: fs.gc['관성'], out: elemName(fs.outputElem), sgc: fs.gc['식상'],
+      peer: elemName(c.dayElem), bgc: fs.gc['비겁'], res: elemName(fs.resourceElem), igc: fs.gc['인성'],
+      water: c.counts['수'], wood: c.counts['목'], yima: fs.yima,
+      spouse: elemName(fs.spouseElem), spouseCnt: c.counts[fs.spouseElem], spouseGroup: groupLabel(fs.spouseGroup),
+      docsHe: fs.docsHe, docsClash: fs.docsClash, loveHe: fs.loveHe, loveClash: fs.loveClash, blossoms: fs.blossoms, guiin: fs.guiin,
+      outName: elemName(fs.outputElem), resName: elemName(fs.resourceElem), offName: elemName(fs.officerElem)
+    };
     var meta = '';
     if (key === 'money') meta = u.groupWealth + ' ' + fs.gc['재성'] + ' · ' + elemName(fs.wealthElem) + ' ' + c.counts[fs.wealthElem];
     else if (key === 'business') meta = u.groupOfficer + ' ' + fs.gc['관성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'] + ' · ' + u.groupPeer + ' ' + fs.gc['비겁'];
+    else if (key === 'docs') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupOfficer + ' ' + fs.gc['관성'] + ' · ' + u.groupWealth + ' ' + fs.gc['재성'];
+    else if (key === 'love') meta = u.groupOutput + ' ' + fs.gc['식상'] + ' · ' + elemName(fs.spouseElem) + ' ' + c.counts[fs.spouseElem] + ' · ' + u.groupWealth + ' ' + fs.gc['재성'] + ' / ' + u.groupOfficer + ' ' + fs.gc['관성'];
+    else if (key === 'benefactor') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupOfficer + ' ' + fs.gc['관성'] + ' · ' + elemName(fs.resourceElem) + ' ' + c.counts[fs.resourceElem];
+    else if (key === 'move') meta = u.fortuneYima + ' ' + fs.yima + ' · ' + elemName('수') + ' ' + c.counts['수'] + ' · ' + elemName('목') + ' ' + c.counts['목'] + ' · ' + u.groupOfficer + ' ' + fs.gc['관성'];
+    else if (key === 'family') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupWealth + ' ' + fs.gc['재성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'] + ' · ' + u.groupOfficer + ' ' + fs.gc['관성'];
+    else if (key === 'dispute') meta = u.groupOfficer + ' ' + fs.gc['관성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'] + ' · ' + u.groupPeer + ' ' + fs.gc['비겁'];
     else if (key === 'health') meta = elemName(c.analysis.yongsin) + ' ' + c.counts[c.analysis.yongsin] + ' · ' + elemName(c.dayElem) + ' ' + c.counts[c.dayElem];
     else if (key === 'travel') meta = elemName('수') + ' ' + c.counts['수'] + ' · ' + elemName('목') + ' ' + c.counts['목'] + ' · ' + u.fortuneYima + ' ' + fs.yima;
     else if (key === 'study') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'];
-    return '<article class="fortune-card fc-' + key + '" data-fortune="' + key + '" data-score="' + score + '">' +
+    return '<article class="fortune-card fc-' + key + (open ? ' is-open' : '') + '" data-fortune="' + key + '" data-score="' + score + '">' +
       '<span class="card-wm" aria-hidden="true"></span>' +
       '<div class="fc-head"><span class="fc-ico" aria-hidden="true">' + ico + '</span><h3 class="fc-name">' + esc(f.name) + '</h3><div class="fc-score"><b>' + score + '</b><small>/100</small></div></div>' +
       '<div class="fc-bar"><i style="width:' + score + '%"></i></div>' +
       '<div class="fc-meta">' + esc(meta) + '</div>' +
       '<p class="fc-insight">' + esc(band.insight) + '</p>' +
+      (fd.detail ? '<div class="fc-deep"><b>' + esc(L.fcDeepLabel || '') + '</b><p class="fc-detail">' + esc(fmt(fd.detail, fvars)) + '</p></div>' : '') +
+      (fd.do || fd.dont ? '<div class="fc-dodont">' +
+        '<div class="fc-do"><b>✓ ' + esc(L.fcDo || 'DO') + '</b><p>' + esc(fmt(fd.do || '', fvars)) + '</p></div>' +
+        '<div class="fc-dont"><b>✕ ' + esc(L.fcDont || "DON'T") + '</b><p>' + esc(fmt(fd.dont || '', fvars)) + '</p></div>' +
+      '</div>' : '') +
       '<div class="fc-advice"><b>' + esc(F.adviceLabel) + '</b><p>' + esc(band.advice) + '</p></div>' +
+      '<button type="button" class="fc-toggle" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="fc-when-closed">▾ ' + esc(L.fcMore || '') + '</span><span class="fc-when-open">▴ ' + esc(L.fcLess || '') + '</span></button>' +
     '</article>';
   }
   function fortunesHtml(c) {
-    var F = D().fortunes, fs = lifeScores(c);
-    var cards = [['money', '💰'], ['business', '🏢'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']].map(function (x) { return fortuneCardHtml(c, fs, x[0], x[1]); }).join('');
-    return '<div class="fortunes-wrap">' +
+    var F = D().fortunes, fs = lifeScores(c), L = det().labels || {};
+    var defs = [['money', '💰'], ['business', '🏢'], ['docs', '📄'], ['love', '❤️'], ['benefactor', '🤝'], ['move', '🚚'], ['family', '🏠'], ['dispute', '⚖️'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']];
+    var ranked = defs.map(function (x) { return { k: x[0], s: fs[x[0]] }; }).sort(function (a, b) { return b.s - a.s; });
+    var openKeys = {}; ranked.slice(0, 3).forEach(function (r) { openKeys[r.k] = true; });
+    var summary = defs.map(function (x) {
+      var f = F[x[0]] || {};
+      return '<button type="button" class="fsum-item fc-' + x[0] + '" data-fortune="' + x[0] + '" data-score="' + fs[x[0]] + '"><span class="fsum-ico" aria-hidden="true">' + x[1] + '</span><span class="fsum-name">' + esc(f.name || x[0]) + '</span><b class="fsum-score">' + fs[x[0]] + '</b><span class="fsum-bar"><i style="width:' + fs[x[0]] + '%"></i></span></button>';
+    }).join('');
+    var cards = defs.map(function (x) { return fortuneCardHtml(c, fs, x[0], x[1], !!openKeys[x[0]]); }).join('');
+    return '<div class="fortunes-wrap" id="fortunesWrap">' +
       '<div class="section-head"><h2 class="section-title">' + esc(F.title) + '</h2><span class="section-sub">' + esc(F.sub) + '</span></div>' +
+      '<div class="fsum-grid" id="fsumGrid" aria-label="' + esc(F.title) + '">' + summary + '</div>' +
+      '<div class="fsum-actions"><button type="button" class="btn-sm fsum-expand" id="fortuneExpandAll" data-state="closed">' + esc(L.fcExpandAll || '') + '</button><span class="fsum-hint">' + esc(L.fcExpandHint || '') + '</span></div>' +
       '<div class="fortune-grid">' + cards + '</div>' +
     '</div>';
   }
-
+  function bindFortunes() {
+    var wrap = $('#fortunesWrap'); if (!wrap) return;
+    var L = det().labels || {};
+    function setOpen(card, open) {
+      card.classList.toggle('is-open', !!open);
+      var btn = $('.fc-toggle', card); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    $$('.fc-toggle', wrap).forEach(function (btn) {
+      btn.addEventListener('click', function () { var card = btn.closest('.fortune-card'); setOpen(card, !card.classList.contains('is-open')); });
+    });
+    $$('.fsum-item', wrap).forEach(function (item) {
+      item.addEventListener('click', function () {
+        var key = item.getAttribute('data-fortune');
+        var card = wrap.querySelector('.fortune-card[data-fortune="' + key + '"]'); if (!card) return;
+        setOpen(card, true);
+        var top = card.getBoundingClientRect().top + window.scrollY - 130;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
+    });
+    var allBtn = $('#fortuneExpandAll', wrap);
+    if (allBtn) allBtn.addEventListener('click', function () {
+      var openAll = allBtn.getAttribute('data-state') !== 'open';
+      $$('.fortune-card', wrap).forEach(function (card) { setOpen(card, openAll); });
+      allBtn.setAttribute('data-state', openAll ? 'open' : 'closed');
+      allBtn.textContent = openAll ? (L.fcCollapseAll || '') : (L.fcExpandAll || '');
+    });
+  }
   function readingCardsHtml(c) {
     var u = ui(), dm = D().dayMaster[c.dayGan];
     var cards = [
@@ -665,6 +774,100 @@
     }).join('');
   }
 
+  /* ============================================================
+     심층 풀이 (운명 상세 리포트) — 일주 3층 · 오행 처방 · 십신 · 2027 · 대운 · 궁합
+     모든 문구는 계산된 원국 값(일간·일주·오행 분포·십신·월별 점수)으로 고른다.
+     같은 사주 = 항상 같은 리포트 (무작위 0)
+     ============================================================ */
+  function secHeadHtml(title, sub) {
+    return '<div class="card-head"><h2 class="card-title">' + esc(title || '') + (sub ? '<span class="hanja">' + esc(sub) + '</span>' : '') + '</h2></div>';
+  }
+  function groupLabel(g) {
+    var u = ui();
+    return { '비겁': u.groupPeer, '식상': u.groupOutput, '재성': u.groupWealth, '관성': u.groupOfficer, '인성': u.groupResource }[g] || g;
+  }
+
+  /* ---------- 일주·타고난 본성 3층 분석 ---------- */
+  function traitsHtml(c) {
+    var L = det().labels || {}, T = det().traits || {};
+    var g = (T.gan || {})[c.dayGan] || {}, z = (T.zhi || {})[c.dayZhi] || {};
+    var layers = [
+      { n: 1, ico: '🎭', k: L.traitL1, s: L.traitL1s, t: g.surface },
+      { n: 2, ico: '🌑', k: L.traitL2, s: L.traitL2s, t: g.inner },
+      { n: 3, ico: '🔥', k: L.traitL3, s: L.traitL3s, t: z.instinct }
+    ].map(function (x) {
+      return '<div class="trait-layer tl-' + x.n + '">' +
+        '<div class="tl-head"><span class="tl-num" aria-hidden="true">' + x.n + '</span><div><div class="tl-k"><span aria-hidden="true">' + x.ico + '</span> ' + esc(x.k || '') + '</div><div class="tl-s">' + esc(x.s || '') + '</div></div></div>' +
+        '<p class="tl-text">' + esc(x.t || '') + '</p>' +
+      '</div>';
+    }).join('');
+    return '<section class="card trait-card" id="traitCard" data-gan="' + c.dayGan + '" data-zhi="' + c.dayZhi + '">' + secHeadHtml(L.traitTitle, L.traitSub) +
+      '<div class="trait-pillar"><span class="tp-label">' + esc(L.traitPillarLabel || '') + '</span><b class="tp-gz">' + c.dayGan + c.dayZhi + '</b><span class="tp-name">' + esc(z.name || '') + '</span><span class="tp-elem">' + esc((D().dayMaster[c.dayGan] || {}).title || '') + '</span></div>' +
+      '<div class="trait-layers">' + layers + '</div>' +
+      '<div class="trait-pair">' +
+        '<div class="trait-misread"><div class="tm-k">⚡ ' + esc(L.traitMisread || '') + '</div><p>' + esc(z.misread || '') + '</p></div>' +
+        '<div class="trait-fix"><div class="tm-k">✓ ' + esc(L.traitFix || '') + '</div><p>' + esc(z.fix || '') + '</p></div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 오행 균형 상세 해석 + 실전 보완 처방 3줄 ---------- */
+  function elemDeepHtml(c) {
+    var L = det().labels || {}, ED = det().elemDeep || {}, E = D().elems, r = S.elemRank(c), a = c.analysis;
+    var ys = E[a.yongsin], yd = ED[a.yongsin] || {};
+    var sD = ED[r.strong] || {}, wD = ED[r.weak] || {};
+    var sv = { name: E[r.strong].name, cnt: r.strongCnt, pct: r.strongPct };
+    var wv = { name: E[r.weak].name, cnt: r.weakCnt, pct: r.weakPct };
+    var rxRows = [
+      ['🎨', L.rxColor, ys.color + ' — ' + (yd.colorTip || '')],
+      ['🧭', L.rxDir, ys.dir + ' — ' + (yd.dirTip || '')],
+      ['🪴', L.rxHabit, yd.habit || '']
+    ].map(function (x, i) {
+      return '<li class="rx-item"><span class="rx-n">' + (i + 1) + '</span><span class="rx-ico" aria-hidden="true">' + x[0] + '</span><div class="rx-body"><b>' + esc(x[1] || '') + '</b><p>' + esc(x[2]) + '</p></div></li>';
+    }).join('');
+    return '<section class="card elem-deep-card" id="elemDeepCard" data-strong="' + r.strong + '" data-weak="' + r.weak + '">' + secHeadHtml(L.elemDeepTitle, L.elemDeepSub) +
+      '<div class="ed-pair">' +
+        '<div class="ed-box ed-strong e-' + r.strong + '">' +
+          '<div class="ed-k">▲ ' + esc(L.strongLabel || '') + '</div>' +
+          '<div class="ed-name">' + esc(E[r.strong].name) + '</div>' +
+          '<div class="ed-meta">' + esc(fmt(L.strongFmt || '{name} {cnt} · {pct}%', sv)) + '</div>' +
+          '<div class="ed-block"><b>' + esc(L.meritLabel || '') + '</b><p>' + esc(sD.merit || '') + '</p></div>' +
+          '<div class="ed-block ed-warn"><b>' + esc(L.overloadLabel || '') + '</b><p>' + esc(sD.overload || '') + '</p></div>' +
+        '</div>' +
+        '<div class="ed-box ed-weak e-' + r.weak + '">' +
+          '<div class="ed-k">▽ ' + esc(L.weakLabel || '') + '</div>' +
+          '<div class="ed-name">' + esc(E[r.weak].name) + '</div>' +
+          '<div class="ed-meta">' + esc(fmt(L.weakFmt || '{name} {cnt} · {pct}%', wv)) + '</div>' +
+          '<div class="ed-block"><b>' + esc(L.gapLabel || '') + '</b><p>' + esc(wD.gap || '') + '</p></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ed-rx"><div class="subhead"><span class="sh-ico">🧪</span>' + esc(L.rxLabel || '') + ' · ' + esc(ys.name) + '</div><ol class="rx-list">' + rxRows + '</ol></div>' +
+    '</section>';
+  }
+
+  /* ---------- 십신(十神) 핵심 기질 ---------- */
+  function tenGodHtml(c) {
+    var L = det().labels || {}, TD = det().tenGod || {}, st = S.tenGodStats(c);
+    var chips = st.topGods.map(function (g) {
+      return '<span class="tg-god-chip">' + esc(tenGodName(g)) + ' <b>' + st.gods[g] + '</b></span>';
+    }).join('');
+    var cards = st.topGroups.map(function (g, i) {
+      var d = TD[g] || {};
+      return '<article class="tg-card tg-' + i + '" data-group="' + g + '">' +
+        '<div class="tg-head"><span class="tg-rank">#' + (i + 1) + '</span><h3 class="tg-name">' + esc(groupLabel(g)) + '</h3><span class="tg-count">' + esc(fmt(L.tgCountFmt || '{n}', { n: st.groups[g] })) + '</span></div>' +
+        '<p class="tg-tag">' + esc(d.tag || '') + '</p>' +
+        '<div class="tg-row"><b>💰 ' + esc(L.tenGodMoney || '') + '</b><p>' + esc(d.money || '') + '</p></div>' +
+        '<div class="tg-row"><b>⚒ ' + esc(L.tenGodWork || '') + '</b><p>' + esc(d.work || '') + '</p></div>' +
+        '<div class="tg-row"><b>🤝 ' + esc(L.tenGodPeople || '') + '</b><p>' + esc(d.people || '') + '</p></div>' +
+        (d.caution ? '<div class="tg-caution"><b>⚠ ' + esc(L.tenGodCaution || '') + '</b><span>' + esc(d.caution) + '</span></div>' : '') +
+      '</article>';
+    }).join('');
+    return '<section class="card tengod-card" id="tenGodCard">' + secHeadHtml(L.tenGodTitle, L.tenGodSub) +
+      '<div class="tg-chips"><span class="tg-chips-k">' + esc(L.tenGodTop || '') + '</span>' + chips + '</div>' +
+      '<div class="tg-grid">' + cards + '</div>' +
+    '</section>';
+  }
+
   function chartTabHtml(c) {
     var u = ui();
     var order = c.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
@@ -677,14 +880,17 @@
           '<span class="card-sub">' + esc(u.dayMaster) + ' ' + c.dayGan + ' ' + esc(ganRead(c.dayGan)) + ' · ' + esc(elemName(c.dayElem)) + '</span></div>' +
           pillars + note +
         '</section>' +
+        traitsHtml(c) +
         '<section class="card balance-card" id="balanceCard">' +
           '<div class="card-head"><h2 class="card-title">' + esc(u.elementBalance) + '</h2><span class="card-sub">' + c.totalChars + esc(u.chars) + '</span></div>' +
           balanceHtml(c) +
         '</section>' +
+        elemDeepHtml(c) +
         '<section class="card energy-card e-' + c.analysis.yongsin + '" id="energyCard">' +
           '<div class="card-head"><h2 class="card-title">' + esc(u.neededEnergy) + '</h2><span class="card-sub">' + esc(D().elems[c.analysis.yongsin].key) + '</span></div>' +
           energyHtml(c) +
         '</section>' +
+        tenGodHtml(c) +
         '<div class="section-head"><h2 class="section-title">' + esc(u.deepReading) + '</h2><span class="section-sub">' + esc(u.deepReadingSub) + '</span></div>' +
         '<div class="advice-grid">' + readingCardsHtml(c) + '</div>' +
         fortunesHtml(c) +
@@ -704,6 +910,104 @@
     var u = ui();
     var n = ((i + 1) % 12) + 1;
     return '<div class="month-chip ' + (cls || '') + '"><b>' + esc(fmt(u.monthLabelFmt, { n: n })) + ' <span style="opacity:.75">' + extra + '</span></b><small>' + esc(u.monthApprox[i]) + '</small></div>';
+  }
+
+  /* ---------- 2027 정미년 상세 리포트 (상·하반기 · 분기별 · 4대 영역) ---------- */
+  function y27ReportHtml(c) {
+    var L = det().labels || {}, YD = det().y27 || {}, u = ui();
+    var p = S.year2027Plan(c), h = p.halves;
+    function mTag(m) { return fmt(u.monthLabelFmt, { n: m }); }
+    function toneLabel(t) { return t === 'strong' ? L.toneStrong : t === 'caution' ? L.toneCaution : L.toneSteady; }
+    function halfCard(k, score, tone) {
+      var cls = tone === 'strong' ? 'ok' : tone === 'caution' ? 'warn' : 'mid';
+      var txt = (((YD.halves || {})[k] || {})[tone]) || '';
+      return '<div class="half-card half-' + cls + '" data-half="' + k + '" data-tone="' + tone + '">' +
+        '<div class="hc-head"><b>' + esc(k === 'h1' ? L.half1 : L.half2) + '</b><span class="hc-tone">' + esc(toneLabel(tone) || '') + '</span></div>' +
+        '<div class="hc-score"><b>' + score + '</b><small>' + esc(u.scoreUnit || '') + '</small></div>' +
+        '<div class="hc-bar"><i style="width:' + score + '%"></i></div>' +
+        '<p class="hc-text">' + esc(txt) + '</p>' +
+      '</div>';
+    }
+    var compareTpl = (((YD.halves || {}).compare || {})[h.trend]) || '';
+    var compareTxt = fmt(compareTpl, { h1: h.h1, h2: h.h2, d: Math.abs(h.diff) });
+    var qHtml = p.quarters.map(function (q) {
+      var season = (YD.quarterSeasons || [])[q.q] || '';
+      var groupTxt = fmt((YD.quarterGroups || {})[q.group] || '', { group: groupLabel(q.group) });
+      var ms = q.months.slice().sort(function (x, y) { return x.monthNum - y.monthNum; });
+      var chips = ms.map(function (m) {
+        var cls = (m.clash || m.harm) ? ' is-warn' : (m.score >= 72 ? ' is-good' : '');
+        return '<span class="qm-chip' + cls + '" data-month="' + m.monthNum + '" data-score="' + m.score + '" data-gz="' + m.ganZhi + '"><b>' + esc(mTag(m.monthNum)) + '</b><i>' + m.ganZhi + '</i><em>' + m.score + '</em></span>';
+      }).join('');
+      var toneCls = q.tone === 'strong' ? 'ok' : q.tone === 'caution' ? 'warn' : 'mid';
+      var extra = [];
+      if (q.clash) extra.push(YD.clashLine || '');
+      else if (q.harm) extra.push(YD.harmLine || '');
+      if (q.tone === 'strong') extra.push(YD.toneLineStrong || '');
+      else if (q.tone === 'caution') extra.push(YD.toneLineCaution || '');
+      var goodTxt = esc(mTag(q.good.monthNum)) + ' (' + q.good.ganZhi + ' · ' + q.good.score + ')';
+      var warnTxt = esc(mTag(q.warn.monthNum)) + ' (' + q.warn.ganZhi + ' · ' + q.warn.score + ')';
+      return '<article class="q-card q-' + toneCls + '" data-q="' + (q.q + 1) + '" data-group="' + q.group + '" data-avg="' + q.avg + '">' +
+        '<div class="q-head"><h3 class="q-name">' + esc((L.qNames || [])[q.q] || '') + '</h3><span class="q-tone">' + esc(toneLabel(q.tone) || '') + '</span><span class="q-avg">' + esc(L.qAvg || '') + ' <b>' + q.avg + '</b></span></div>' +
+        '<div class="qm-row">' + chips + '</div>' +
+        '<p class="q-season">' + esc(season) + '</p>' +
+        '<p class="q-text">' + esc(groupTxt) + '</p>' +
+        (extra.length && extra.join('').trim() ? '<p class="q-extra">' + esc(extra.join(' ').trim()) + '</p>' : '') +
+        '<div class="q-marks">' +
+          '<div class="q-mark good"><span>✦ ' + esc(L.qGood || '') + '</span><b>' + goodTxt + '</b></div>' +
+          '<div class="q-mark warn"><span>⚠ ' + esc(L.qWarn || '') + '</span><b>' + warnTxt + '</b></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    var er = S.elemRank(c), yf = S.yearFortune(c, 2027);
+    var areaVars = { yong: elemName(c.analysis.yongsin), strong: elemName(er.strong), weak: elemName(er.weak), yg: tenGodName(yf.ganSS), zg: tenGodName(yf.zhiSS) };
+    var areaDefs = [['wealth', '💰', L.areaWealth], ['work', '⚒', L.areaWork], ['love', '❤', L.areaLove], ['health', '🩺', L.areaHealth]];
+    var areasHtml = areaDefs.map(function (d) {
+      var lv = p.areas[d[0]] || 'neutral';
+      var txt = fmt((((YD.areas || {})[d[0]] || {})[lv]) || '', areaVars);
+      var lvLbl = lv === 'good' ? L.lvlGood : lv === 'caution' ? L.lvlCaution : L.lvlNeutral;
+      return '<article class="area-card area-' + lv + '" data-area="' + d[0] + '" data-level="' + lv + '">' +
+        '<div class="ar-head"><span class="ar-ico" aria-hidden="true">' + d[1] + '</span><h3>' + esc(d[2] || '') + '</h3><span class="ar-lv">' + esc(lvLbl || '') + '</span></div>' +
+        '<p>' + esc(txt) + '</p></article>';
+    }).join('');
+    return '<section class="card r27-card" id="y27ReportCard" data-h1="' + h.h1 + '" data-h2="' + h.h2 + '" data-trend="' + h.trend + '">' + secHeadHtml(L.r27Title, L.r27Sub) +
+      '<div class="subhead"><span class="sh-ico">⚖</span>' + esc(L.halfTitle || '') + '</div>' +
+      '<div class="half-grid">' + halfCard('h1', h.h1, h.tone1) + halfCard('h2', h.h2, h.tone2) + '</div>' +
+      '<p class="half-compare">' + esc(compareTxt) + '</p>' +
+      '<div class="subhead"><span class="sh-ico">🗓</span>' + esc(L.quartersTitle || '') + '</div>' +
+      '<div class="q-grid">' + qHtml + '</div>' +
+      '<div class="subhead"><span class="sh-ico">🧭</span>' + esc(L.areasTitle || '') + '</div>' +
+      '<div class="area-grid">' + areasHtml + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 현재 10년 대운 심층 해석 ---------- */
+  function dayunDeepHtml(c) {
+    var L = det().labels || {}, DD = det().dayun || {};
+    var p = S.dayunPlan(c); if (!p) return '';
+    var vars = { gz: p.ganZhi, a1: p.startAge, a2: p.endAge, y1: p.startYear, y2: p.endYear, age: p.next ? p.next.age : '', year: p.next ? p.next.year : '', n: p.yearsLeft, gzNext: p.next ? p.next.ganZhi : '', god: tenGodName(p.ganSS), yong: elemName(c.analysis.yongsin), strong: elemName(S.elemRank(c).strong), weak: elemName(S.elemRank(c).weak) };
+    var favLbl = p.fav === 'good' ? (L.dyFavGood || '') : p.fav === 'bad' ? (L.dyFavBad || '') : (L.dyFavMid || '');
+    var season = fmt((DD.seasons || {})[p.group] || '', vars);
+    var push = fmt((DD.push || {})[p.group] || '', vars);
+    var drop = fmt((DD.drop || {})[p.group] || '', vars);
+    var favorLine = fmt((DD.favor || {})[p.fav] || '', vars);
+    var nextBlock = p.next ? '<div class="dd-block dd-next"><div class="dd-k">⏭ ' + esc(L.dyNext || '') + '</div><p class="dd-next-line">' + esc(fmt(L.dyNextFmt || '', vars)) + '</p><p class="dd-text">' + esc(fmt((DD.next || {})[p.next.group] || '', vars)) + '</p></div>' : '';
+    return '<section class="card dayun-deep-card" id="dayunDeepCard" data-gz="' + p.ganZhi + '" data-group="' + p.group + '" data-fav="' + p.fav + '">' +
+      secHeadHtml(L.dyTitle, L.dySub) +
+      '<div class="dd-top"><span class="dd-gz">' + p.ganZhi + '</span><div class="dd-meta">' +
+        '<span class="dd-pill">' + esc(tenGodName(p.ganSS)) + ' · ' + esc(tenGodName(p.zhiSS)) + '</span>' +
+        '<span class="dd-pill dd-fav dd-fav-' + p.fav + '">' + esc(favLbl) + '</span>' +
+        '<span class="dd-range">' + esc(fmt(L.dyRangeFmt || '', vars)) + '</span>' +
+        (p.yearsLeft > 0 ? '<span class="dd-left">' + esc(fmt(L.dyLeftFmt || '{n}', { n: p.yearsLeft })) + '</span>' : '') +
+      '</div></div>' +
+      (p.isPre ? '<p class="dd-pre">' + esc(L.dyPreNote || '') + '</p>' : '') +
+      '<p class="dd-favor">' + esc(favorLine) + '</p>' +
+      '<div class="dd-grid">' +
+        '<div class="dd-block"><div class="dd-k">🌿 ' + esc(L.dySeason || '') + '</div><p class="dd-text">' + esc(season) + '</p></div>' +
+        '<div class="dd-block dd-push"><div class="dd-k">🚀 ' + esc(L.dyPush || '') + '</div><p class="dd-text">' + esc(push) + '</p></div>' +
+        '<div class="dd-block dd-drop"><div class="dd-k">🪓 ' + esc(L.dyDrop || '') + '</div><p class="dd-text">' + esc(drop) + '</p></div>' +
+        nextBlock +
+      '</div>' +
+    '</section>';
   }
 
   function yunTabHtml(c) {
@@ -777,7 +1081,7 @@
       '</section>';
 
     return '<div class="poster-cta"><button type="button" class="btn-primary poster-btn" id="posterBtn"><span class="btn-ico" aria-hidden="true">📸</span><span>' + esc(u.posterBtn) + '</span></button></div>' +
-      '<div class="year-grid">' + y27CardHtml(c) + dayun + year2027 + today + '</div>';
+      '<div class="year-grid">' + y27CardHtml(c) + y27ReportHtml(c) + dayunDeepHtml(c) + dayun + year2027 + today + '</div>';
   }
 
   /* ======================= 2027 정미년 — 나의 한 장면 =======================
@@ -1316,7 +1620,9 @@
     var cp = state.compat;
     var modeKey = (cp.mode && modes[cp.mode]) ? cp.mode : 'lover';
     var mode = modes[modeKey] || { label: modeKey, tag: '', attraction: '', mine: '', taboo: '', rules: [], flow: '' };
-    var band = cpm.bands.filter(function (b) { return cp.score >= b.min; })[0] || cpm.bands[cpm.bands.length - 1];
+    var bandIdx = cpm.bands.length - 1;
+    for (var bj = 0; bj < cpm.bands.length; bj++) { if (cp.score >= cpm.bands[bj].min) { bandIdx = bj; break; } }
+    var band = cpm.bands[bandIdx] || cpm.bands[cpm.bands.length - 1];
     var good = cp.items.filter(function (it) { return it.type === 'good'; });
     var warn = cp.items.filter(function (it) { return it.type === 'warn'; });
     function itemLine(it) {
@@ -1361,6 +1667,7 @@
           '<div class="bond-block bb-rules"><div class="bb-k">◆ ' + esc(u.compatRulesTitle) + '</div><ol class="bond-rules">' + rulesHtml + '</ol></div>' +
           '<div class="bond-block bb-flow"><div class="bb-k">✦ ' + esc(u.compatFlowTitle) + '</div><p class="bb-v">' + esc(mode.flow || '') + '</p></div>' +
         '</div>' +
+        compatDeepHtml(c, cp, axes, bandIdx) +
         '<div class="subhead"><span class="sh-ico">✦</span>' + esc(u.compatGood) + '</div>' +
         '<div class="cp-list">' + (good.length ? good.map(itemLine).join('') : '<div class="cp-item good"><span class="cp-ic">✦</span><span>' + esc(u.compatFallbackGood) + '</span></div>') + '</div>' +
         '<div class="subhead"><span class="sh-ico">⚡</span>' + esc(u.compatWarn) + '</div>' +
@@ -1372,6 +1679,29 @@
         '</div>' +
         '<div class="compat-actions"><button type="button" class="btn-ghost" id="cpReset">' + esc(u.editInput) + '</button></div>' +
       '</section>';
+  }
+
+  /* ---------- 궁합 심층: 잘 맞는 현실 포인트 · 부딪히는 패턴 · 화해 공식 ---------- */
+  function compatDeepHtml(c, cp, axes, bandIdx) {
+    var L = det().labels || {}, CD = det().compatDeep || {}, u = ui();
+    var vars = { a: c.input.name || u.compatMe, b: cp.input.name || u.compatPartner };
+    var sorted = COMPAT_AXES.slice().sort(function (x, y) { return (axes[y] || 0) - (axes[x] || 0); });
+    var top = sorted.slice(0, 2), low = sorted.slice(-2).reverse();
+    function rows(keys, map, cls) {
+      return keys.map(function (k) {
+        var txt = (map || {})[k] || '';
+        return '<div class="cd-row ' + cls + '" data-axis="' + k + '">' +
+          '<div class="cd-row-head"><span class="cd-axis">' + esc(u[COMPAT_AXIS_UI[k]]) + '</span><b>' + (axes[k] || 0) + '</b></div>' +
+          '<p>' + esc(fmt(txt, vars)) + '</p></div>';
+      }).join('');
+    }
+    var recText = fmt((CD.reconcile || [])[bandIdx] || '', vars);
+    return '<div class="compat-deep" id="compatDeepCard">' +
+      '<div class="subhead"><span class="sh-ico">💞</span>' + esc(L.cdTitle || '') + '<span class="cd-sub">' + esc(L.cdSub || '') + '</span></div>' +
+      '<div class="subhead sub-mini"><span class="sh-ico">✦</span>' + esc(L.cdGood || '') + '</div><div class="cd-list">' + rows(top, CD.good, 'cd-good') + '</div>' +
+      '<div class="subhead sub-mini"><span class="sh-ico">⚡</span>' + esc(L.cdFric || '') + '</div><div class="cd-list">' + rows(low, CD.friction, 'cd-fric') + '</div>' +
+      '<div class="subhead sub-mini"><span class="sh-ico">🤝</span>' + esc(L.cdRec || '') + '</div><div class="cd-rec"><p>' + esc(recText) + '</p></div>' +
+    '</div>';
   }
 
   function fillCompatSelects() {
@@ -1900,7 +2230,7 @@
     });
     var blocksBottom = rowTops[1] + rowHeights[1];
 
-    // five life fortunes
+    // eleven life fortunes (compact score grid — 11대 인생 총운)
     var fs = lifeScores(chart), F = d.fortunes;
     var ftTitleY = Math.max(1150, blocksBottom + 32);
     ctx.fillStyle = T.ink; ctx.font = '800 27px ' + FONT_SERIF;
@@ -1909,60 +2239,31 @@
     ctx.fillStyle = T.accent; ctx.font = '700 15px ' + FONT_SANS;
     ctx.fillText(F.sub, 92 + tw + 14, ftTitleY - 1);
 
-    var fkeys = [['money', '💰'], ['business', '🏢'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']];
-    function planF(key, w) {
-      var f = F[key], score = fs[key];
-      var band = f.bands.filter(function (b) { return score >= b.min; })[0] || f.bands[f.bands.length - 1];
-      ctx.font = '600 16px ' + FONT_SANS;
-      var ins = wrapLines(ctx, band.insight, w - 32, 4);
-      ctx.font = '600 14.5px ' + FONT_SANS;
-      var adv = wrapLines(ctx, band.advice, w - 52, 2);
-      var h = 136 + (ins.length - 1) * 20 + (adv.length - 1) * 17;
-      return { key: key, score: score, band: band, ins: ins, adv: adv, h: h };
-    }
-    function drawF(plan, ico, x, y, w, h) {
-      var f = F[plan.key];
-      ctx.fillStyle = T.card; rr(ctx, x, y, w, h, 16); ctx.fill();
-      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4; rr(ctx, x, y, w, h, 16); ctx.stroke(); ctx.globalAlpha = 1;
-      // head
-      ctx.textAlign = 'left'; ctx.fillStyle = T.ink;
-      ctx.font = '18px ' + FONT_SANS; ctx.fillText(ico, x + 16, y + 32);
-      ctx.font = '800 20px ' + FONT_SERIF; ctx.fillText(wrapLines(ctx, f.name, w - 150, 1)[0], x + 44, y + 32);
-      ctx.textAlign = 'right'; ctx.fillStyle = T.accentInk; ctx.font = '800 25px ' + FONT_SERIF;
-      ctx.fillText(String(plan.score), x + w - 52, y + 33);
-      ctx.fillStyle = T.muted; ctx.font = '700 12px ' + FONT_SANS;
-      ctx.fillText('/100', x + w - 16, y + 33);
+    var fkeys = [['money', '💰'], ['business', '🏢'], ['docs', '📄'], ['love', '❤️'], ['benefactor', '🤝'], ['move', '🚚'], ['family', '🏠'], ['dispute', '⚖️'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']];
+    var fcols = 3, fgap = 12, fgridW = W - 180, fcellW = (fgridW - fgap * (fcols - 1)) / fcols, fcellH = 104;
+    var fgy = ftTitleY + 20;
+    fkeys.forEach(function (x, i) {
+      var col = i % fcols, row = Math.floor(i / fcols);
+      var x0 = 90 + col * (fcellW + fgap), y0 = fgy + row * (fcellH + fgap);
+      var f = F[x[0]], score = fs[x[0]];
+      if (!f) return;
+      ctx.fillStyle = T.card; rr(ctx, x0, y0, fcellW, fcellH, 14); ctx.fill();
+      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.2; rr(ctx, x0, y0, fcellW, fcellH, 14); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.textAlign = 'left';
-      // bar
-      var bw = w - 32;
-      ctx.fillStyle = T.bg; rr(ctx, x + 16, y + 42, bw, 7, 4); ctx.fill();
-      ctx.fillStyle = T.accent; rr(ctx, x + 16, y + 42, Math.max(12, bw * plan.score / 100), 7, 4); ctx.fill();
-      // insight
-      ctx.fillStyle = T.ink; ctx.font = '600 16px ' + FONT_SANS;
-      plan.ins.forEach(function (ln, i) { ctx.fillText(ln, x + 16, y + 66 + i * 20); });
-      // advice box
-      var boxTop = y + 66 + (plan.ins.length - 1) * 20 + 12;
-      var boxH = 34 + (plan.adv.length - 1) * 17 + 14;
-      ctx.fillStyle = T.bg; ctx.globalAlpha = 0.92; rr(ctx, x + 16, boxTop, bw, boxH, 10); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = T.accent; ctx.globalAlpha = 0.3; ctx.lineWidth = 1; rr(ctx, x + 16, boxTop, bw, boxH, 10); ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.fillStyle = T.accentInk; ctx.font = '800 12px ' + FONT_SANS;
-      ctx.fillText(F.adviceLabel, x + 26, boxTop + 17);
-      ctx.fillStyle = T.ink2; ctx.font = '600 14.5px ' + FONT_SANS;
-      plan.adv.forEach(function (ln, i) { ctx.fillText(ln, x + 26, boxTop + 35 + i * 17); });
-    }
-    var fy = ftTitleY + 16, fgap = 12, fcolW = (W - 180 - fgap) / 2;
-    var p1 = planF('money', fcolW), p2 = planF('business', fcolW);
-    var rowH = Math.max(p1.h, p2.h);
-    drawF(p1, '💰', 90, fy, fcolW, rowH); drawF(p2, '🏢', 90 + fcolW + fgap, fy, fcolW, rowH);
-    fy += rowH + fgap;
-    var p3 = planF('health', fcolW), p4 = planF('travel', fcolW);
-    rowH = Math.max(p3.h, p4.h);
-    drawF(p3, '🩺', 90, fy, fcolW, rowH); drawF(p4, '✈️', 90 + fcolW + fgap, fy, fcolW, rowH);
-    fy += rowH + fgap;
-    var p5 = planF('study', W - 180);
-    drawF(p5, '📚', 90, fy, W - 180, p5.h);
-
-    posterFooter(ctx, W, T, u, Math.min(1820, Math.max(1800, fy + p5.h + 30)));
+      ctx.font = '16px ' + FONT_SANS; ctx.fillStyle = T.ink; ctx.fillText(x[1], x0 + 14, y0 + 27);
+      ctx.font = '800 18px ' + FONT_SERIF; ctx.fillText(wrapLines(ctx, f.name, fcellW - 78, 1)[0], x0 + 42, y0 + 27);
+      ctx.textAlign = 'right'; ctx.fillStyle = T.accentInk; ctx.font = '800 24px ' + FONT_SERIF; ctx.fillText(String(score), x0 + fcellW - 16, y0 + 28);
+      ctx.textAlign = 'left';
+      var fbw = fcellW - 28;
+      ctx.fillStyle = T.bg; rr(ctx, x0 + 14, y0 + 42, fbw, 7, 4); ctx.fill();
+      ctx.fillStyle = T.accent; rr(ctx, x0 + 14, y0 + 42, Math.max(10, fbw * score / 100), 7, 4); ctx.fill();
+      var band = f.bands.filter(function (b) { return score >= b.min; })[0] || f.bands[f.bands.length - 1];
+      ctx.fillStyle = T.ink2; ctx.font = '600 13px ' + FONT_SANS;
+      wrapLines(ctx, band.insight, fbw, 2).forEach(function (ln, li) { ctx.fillText(ln, x0 + 14, y0 + 62 + li * 16); });
+    });
+    var frows = Math.ceil(fkeys.length / fcols);
+    var fgridBottom = fgy + frows * fcellH + (frows - 1) * fgap;
+    posterFooter(ctx, W, T, u, Math.min(H - 90, Math.max(1800, fgridBottom + 30)));
     return cv;
   }
 
