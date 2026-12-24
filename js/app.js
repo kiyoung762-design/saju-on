@@ -17,6 +17,7 @@
 
   function D() { return DATA[state.lang]; }
   function det() { return (window.UNMYEONG_DETAIL && window.UNMYEONG_DETAIL[state.lang]) || {}; }
+  function ultra() { return (window.UNMYEONG_ULTRA && window.UNMYEONG_ULTRA[state.lang]) || {}; }
   function ui() { return D().ui; }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] !== undefined ? o[k] : m; }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -868,6 +869,147 @@
     '</section>';
   }
 
+  /* ---------- 60갑자 일주 전용 초정밀 풀이 (甲子~癸亥 60종) ---------- */
+  function g60Html(c) {
+    var U = ultra(), L = U.labels || {}, gz = c.dayGan + c.dayZhi;
+    var G = (U.g60 || {})[gz] || {};
+    var rows = [
+      ['🧬', L.g60Core, G.core],
+      ['💰', L.g60Money, G.money],
+      ['💞', L.g60Love, G.love],
+      ['🔄', L.g60Turn, G.turn]
+    ].map(function (x, i) {
+      return '<div class="g60-row gr-' + i + '"><div class="g60-k"><span aria-hidden="true">' + x[0] + '</span> ' + esc(x[1] || '') + '</div><p>' + esc(x[2] || '') + '</p></div>';
+    }).join('');
+    return '<section class="card g60-card" id="g60Card" data-gz="' + gz + '">' + secHeadHtml(L.g60Title, L.g60Sub) +
+      '<div class="g60-hero">' +
+        '<div class="g60-gz" aria-hidden="true"><span>' + c.dayGan + '</span><span>' + c.dayZhi + '</span></div>' +
+        '<div class="g60-id">' +
+          '<div class="g60-alias-k">' + esc(L.g60Alias || '') + '</div>' +
+          '<h3 class="g60-alias">' + esc(G.alias || '') + '</h3>' +
+          '<p class="g60-symbol">' + esc(G.symbol || '') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="g60-grid">' + rows + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 신살(神殺) 소름 풀이 — 실제 원국 간지로 정통 판정 ---------- */
+  function sinsalHtml(c) {
+    var U = ultra(), L = U.labels || {}, SD = U.sinsal || {}, u = ui();
+    var ss = S.sinsalOf(c);
+    var pname = { year: u.yearPillar, month: u.monthPillar, day: u.dayPillar, hour: u.hourPillar };
+    var list = ss.list.length ? ss.list : [{ id: 'none', pillars: [] }];
+    var items = list.map(function (s, i) {
+      var d = s.id === 'none' ? (U.sinsalNone || {}) : (SD[s.id] || {});
+      var pills = s.pillars.map(function (k) { return '<span class="ss-pill ss-p-' + k + '">' + esc(pname[k] || k) + '</span>'; }).join('');
+      return '<article class="ss-item ss-' + i + '" data-sinsal="' + esc(s.id) + '">' +
+        '<div class="ss-head">' +
+          '<span class="ss-ico" aria-hidden="true">' + (s.id === 'none' ? '🕊' : (i === 0 ? '⚡' : '✦')) + '</span>' +
+          '<div class="ss-title-wrap"><h3 class="ss-name">' + esc(d.name || s.id) + '<span class="ss-hanja">' + esc(d.hanja || s.hanja || '') + '</span></h3>' +
+          '<p class="ss-tag">' + esc(d.tag || '') + '</p></div>' +
+          (pills ? '<div class="ss-pills"><span class="ss-pills-k">' + esc(L.sinsalPillarLabel || '') + '</span>' + pills + '</div>' : '') +
+        '</div>' +
+        '<div class="ss-why"><div class="ss-k">☠ ' + esc(L.sinsalWhy || '') + '</div><p>' + esc(d.why || '') + '</p></div>' +
+        '<div class="ss-flip"><div class="ss-k">🔱 ' + esc(L.sinsalFlip || '') + '</div><p>' + esc(d.flip || '') + '</p></div>' +
+      '</article>';
+    }).join('');
+    return '<section class="card ss-card" id="sinsalCard" data-count="' + ss.list.length + '" data-sinsal-ids="' + esc(ss.list.map(function (s) { return s.id; }).join(',')) + '">' +
+      secHeadHtml(L.sinsalTitle, L.sinsalSub) +
+      '<div class="ss-list">' + items + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 직업·사업 아이템 & 돈 새는 구멍 (십신·오행 분포 기반) ---------- */
+  function careerLeakHtml(c) {
+    var U = ultra(), L = U.labels || {}, CD = U.career || {}, u = ui();
+    var cl = S.careerLeak(c), er = S.elemRank(c), a = c.analysis;
+    var vars = {
+      peer: cl.groups['비겁'], output: cl.groups['식상'], wealth: cl.groups['재성'], officer: cl.groups['관성'], resource: cl.groups['인성'],
+      gPeer: groupLabel('비겁'), gOutput: groupLabel('식상'), gWealth: groupLabel('재성'), gOfficer: groupLabel('관성'), gResource: groupLabel('인성'),
+      yong: elemName(a.yongsin), strongE: elemName(er.strong), weakE: elemName(er.weak), dayE: elemName(c.dayElem),
+      strongCnt: er.strongCnt, weakCnt: er.weakCnt, yongCnt: c.counts[a.yongsin]
+    };
+    var jobs = cl.jobs.map(function (j, i) {
+      var d = ((CD.jobs || {})[j.id]) || {};
+      return '<li class="cr-job" data-job="' + j.id + '" data-score="' + j.score + '"><span class="cr-rank" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="cr-body"><b class="cr-name">' + esc(d.name || j.id) + '</b><p>' + esc(fmt(d.why || '', vars)) + '</p></div></li>';
+    }).join('');
+    var biz = cl.biz.map(function (j, i) {
+      var d = ((CD.biz || {})[j.id]) || {};
+      return '<li class="cr-biz" data-biz="' + j.id + '" data-score="' + j.score + '"><span class="cr-brank" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="cr-body"><b class="cr-name">' + esc(d.name || j.id) + '</b><p>' + esc(fmt(d.why || '', vars)) + '</p></div></li>';
+    }).join('');
+    var avoid = cl.avoid.map(function (j) {
+      var d = ((CD.avoid || {})[j.id]) || {};
+      return '<li class="cr-avoid-item" data-avoid="' + j.id + '"><b class="cr-avoid-name">✕ ' + esc(d.name || j.id) + '</b><p>' + esc(fmt(d.why || '', vars)) + '</p></li>';
+    }).join('');
+    var leaks = cl.leaks.map(function (j, i) {
+      var d = ((CD.leaks || {})[j.id]) || {};
+      return '<article class="cr-leak" data-leak="' + j.id + '" data-score="' + j.score + '">' +
+        '<div class="cr-leak-head"><span class="cr-leak-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="cr-leak-name">' + esc(d.name || j.id) + '</h3></div>' +
+        '<p class="cr-leak-why">' + esc(fmt(d.why || '', vars)) + '</p>' +
+        '<div class="cr-leak-fix"><b>🧰 ' + esc(L.leakFix || '') + '</b><p>' + esc(fmt(d.fix || '', vars)) + '</p></div>' +
+      '</article>';
+    }).join('');
+    return '<section class="card career-card" id="careerLeakCard" data-jobs="' + esc(cl.jobs.map(function (j) { return j.id; }).join(',')) + '" data-leaks="' + esc(cl.leaks.map(function (j) { return j.id; }).join(',')) + '">' + secHeadHtml(L.careerTitle, L.careerSub) +
+      '<div class="subhead"><span class="sh-ico">🎯</span>' + esc(L.jobTop || '') + '</div>' +
+      '<ol class="cr-jobs">' + jobs + '</ol>' +
+      '<div class="subhead"><span class="sh-ico">🚀</span>' + esc(L.jobBiz || '') + '</div>' +
+      '<ol class="cr-bizlist">' + biz + '</ol>' +
+      '<div class="subhead"><span class="sh-ico">☠</span>' + esc(L.jobAvoid || '') + '</div>' +
+      '<ul class="cr-avoid">' + avoid + '</ul>' +
+      '<div class="cr-leak-block">' +
+        '<div class="cr-leak-title"><span aria-hidden="true">🕳</span> ' + esc(L.leakTitle || '') + '</div>' +
+        '<div class="cr-leaks">' + leaks + '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 2027년 1~12월 열두 달 상세 운세 달력 ---------- */
+  function cal12Html(c) {
+    var U = ultra(), L = U.labels || {}, MD = U.months || {}, u = ui();
+    var months = S.months2027(c).slice().sort(function (a, b) { return a.monthNum - b.monthNum; });
+    function toneOf(m) {
+      if (m.clash || m.score < 55) return 'caution';
+      if (m.score >= 70 && !m.harm) return 'chance';
+      return 'balance';
+    }
+    var tones = MD.tones || {};
+    var ranked = months.slice().sort(function (a, b) { return b.score - a.score || a.monthNum - b.monthNum; });
+    var openSet = {}; openSet[ranked[0].monthNum] = 1; openSet[ranked[1].monthNum] = 1;
+    var cards = months.map(function (m) {
+      var t = toneOf(m), ss = (MD.ss || {})[m.ss] || {}, tn = tones[t] || {};
+      var flag = m.clash ? MD.clash : m.harm ? MD.harm : m.he ? MD.he : m.stemClash ? MD.stemClash : m.stemHe ? MD.stemHe : '';
+      var seasonLine = (MD.byMonth || [])[m.monthNum - 1] || '';
+      var detail = [ss.base, tn.line, seasonLine, flag].filter(function (x) { return x; }).join(' ');
+      var badge = t === 'chance' ? (L.badgeChance || '') : t === 'caution' ? (L.badgeCaution || '') : (L.badgeBalance || '');
+      var flagChips = '';
+      if (m.clash) flagChips += '<span class="m12-flag f-warn">⚡ ' + esc(tenGodName(m.ss)) + '</span>';
+      return '<details class="m12-item m12-' + t + '" data-month="' + m.monthNum + '" data-gz="' + m.ganZhi + '" data-tone="' + t + '" data-score="' + m.score + '"' + (openSet[m.monthNum] ? ' open' : '') + '>' +
+        '<summary class="m12-sum">' +
+          '<span class="m12-num"><b>' + esc(fmt(u.monthLabelFmt, { n: m.monthNum })) + '</b><i>' + esc(u.monthApprox[m.i] || '') + '</i></span>' +
+          '<span class="m12-gz">' + m.ganZhi + '<small>' + esc(tenGodName(m.ss)) + '</small></span>' +
+          '<span class="m12-score"><b>' + m.score + '</b><small>' + esc(u.scoreUnit || '') + '</small></span>' +
+          '<span class="m12-badge">' + esc(badge) + '</span>' +
+          '<span class="m12-chev" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="m12-body">' +
+          '<div class="m12-bar"><i style="width:' + m.score + '%"></i></div>' +
+          '<p class="m12-detail">' + esc(detail) + '</p>' +
+          (ss.action ? '<div class="m12-act"><b>🎯 ' + esc(L.cal12Action || '') + '</b><p>' + esc(ss.action) + '</p></div>' : '') +
+          (ss.caution ? '<div class="m12-caut"><b>⚠ ' + esc(L.cal12Caution || '') + '</b><p>' + esc(ss.caution) + '</p></div>' : '') +
+          flagChips +
+        '</div>' +
+      '</details>';
+    }).join('');
+    return '<div class="m12-block" id="cal12">' +
+      '<div class="subhead"><span class="sh-ico">📅</span>' + esc(L.cal12Title || '') + '<span class="m12-sub">' + esc(L.cal12Sub || '') + '</span></div>' +
+      '<p class="m12-hint">' + esc(L.cal12Hint || '') + '</p>' +
+      '<div class="m12-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
   function chartTabHtml(c) {
     var u = ui();
     var order = c.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
@@ -881,6 +1023,8 @@
           pillars + note +
         '</section>' +
         traitsHtml(c) +
+        g60Html(c) +
+        sinsalHtml(c) +
         '<section class="card balance-card" id="balanceCard">' +
           '<div class="card-head"><h2 class="card-title">' + esc(u.elementBalance) + '</h2><span class="card-sub">' + c.totalChars + esc(u.chars) + '</span></div>' +
           balanceHtml(c) +
@@ -891,6 +1035,7 @@
           energyHtml(c) +
         '</section>' +
         tenGodHtml(c) +
+        careerLeakHtml(c) +
         '<div class="section-head"><h2 class="section-title">' + esc(u.deepReading) + '</h2><span class="section-sub">' + esc(u.deepReadingSub) + '</span></div>' +
         '<div class="advice-grid">' + readingCardsHtml(c) + '</div>' +
         fortunesHtml(c) +
@@ -975,6 +1120,7 @@
       '<p class="half-compare">' + esc(compareTxt) + '</p>' +
       '<div class="subhead"><span class="sh-ico">🗓</span>' + esc(L.quartersTitle || '') + '</div>' +
       '<div class="q-grid">' + qHtml + '</div>' +
+      cal12Html(c) +
       '<div class="subhead"><span class="sh-ico">🧭</span>' + esc(L.areasTitle || '') + '</div>' +
       '<div class="area-grid">' + areasHtml + '</div>' +
     '</section>';

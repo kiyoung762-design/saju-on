@@ -543,8 +543,152 @@
     };
   }
 
+  /* ============================================================
+     v11 초정밀 — ① 신살(神殺) 정통 판정 · ② 60갑자 일주 키 · ③ 12달 · ④ 직업·돈 새는 구멍
+     모두 원국(년·월·일·시 간지)과 십신·오행 분포에서 결정론적으로 산출한다.
+     ============================================================ */
+  var NOBLE_BRANCH = { '甲': ['丑', '未'], '戊': ['丑', '未'], '庚': ['丑', '未'], '乙': ['子', '申'], '己': ['子', '申'], '丙': ['亥', '酉'], '丁': ['亥', '酉'], '壬': ['卯', '巳'], '癸': ['卯', '巳'], '辛': ['寅', '午'] };
+  var WENCHANG_BRANCH = { '甲': '巳', '乙': '午', '丙': '申', '戊': '申', '丁': '酉', '己': '酉', '庚': '亥', '辛': '子', '壬': '寅', '癸': '卯' };
+  var YANGREN_BRANCH = { '甲': '卯', '乙': '寅', '丙': '午', '戊': '午', '丁': '巳', '己': '巳', '庚': '酉', '辛': '申', '壬': '子', '癸': '亥' };
+  var BACKHO_BRANCH = { '甲': '辰', '乙': '未', '丙': '戌', '丁': '丑', '戊': '辰', '己': '未', '庚': '戌', '辛': '丑', '壬': '辰', '癸': '未' };
+  var KUIGANG_PILLARS = { '庚辰': 1, '庚戌': 1, '壬辰': 1, '戊戌': 1 };
+  var SAMHAP_GROUP = { '申': '수', '子': '수', '辰': '수', '寅': '화', '午': '화', '戌': '화', '巳': '금', '酉': '금', '丑': '금', '亥': '목', '卯': '목', '未': '목' };
+  var DOHWA_BRANCH = { '수': '酉', '화': '卯', '금': '午', '목': '子' };
+  var YEOKMA_BRANCH = { '수': '寅', '화': '申', '금': '亥', '목': '巳' };
+  var HWAGAE_BRANCH = { '수': '辰', '화': '戌', '금': '丑', '목': '未' };
+  var PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
+
+  function pillarsWithZhi(chart, target) {
+    return PILLAR_KEYS.filter(function (k) { return chart.pillars[k] && chart.pillars[k].zhi === target; });
+  }
+  function samhapPillars(chart, map) {
+    var hit = [];
+    ['year', 'day'].forEach(function (base) {
+      var b = chart.pillars[base] && chart.pillars[base].zhi;
+      if (!b) return;
+      var target = map[SAMHAP_GROUP[b]];
+      if (!target) return;
+      pillarsWithZhi(chart, target).forEach(function (k) { if (hit.indexOf(k) < 0) hit.push(k); });
+    });
+    return PILLAR_KEYS.filter(function (k) { return hit.indexOf(k) >= 0; });
+  }
+  function sinsalOf(chart) {
+    var out = [];
+    function push(id, hanja, pillars) {
+      if (pillars && pillars.length) out.push({ id: id, hanja: hanja, pillars: pillars, count: pillars.length });
+    }
+    var day = chart.pillars.day;
+    var noble = NOBLE_BRANCH[chart.dayGan] || [];
+    push('천을귀인', '天乙貴人', PILLAR_KEYS.filter(function (k) { return chart.pillars[k] && noble.indexOf(chart.pillars[k].zhi) >= 0; }));
+    push('도화살', '桃花殺', samhapPillars(chart, DOHWA_BRANCH));
+    push('역마살', '驛馬殺', samhapPillars(chart, YEOKMA_BRANCH));
+    push('화개살', '華蓋殺', samhapPillars(chart, HWAGAE_BRANCH));
+    // 백호대살 — 일주(日柱) 간지가 甲辰·乙未·丙戌·丁丑·戊辰·己未·庚戌·辛丑·壬辰·癸未
+    if (BACKHO_BRANCH[chart.dayGan] === chart.dayZhi) push('백호대살', '白虎大殺', ['day']);
+    // 괴강살 — 일주가 庚辰·庚戌·壬辰·戊戌
+    if (KUIGANG_PILLARS[chart.dayGan + chart.dayZhi]) push('괴강살', '魁罡殺', ['day']);
+    var wc = WENCHANG_BRANCH[chart.dayGan];
+    push('문창귀인', '文昌貴人', wc ? pillarsWithZhi(chart, wc) : []);
+    var yr = YANGREN_BRANCH[chart.dayGan];
+    push('양인살', '羊刃殺', yr ? pillarsWithZhi(chart, yr) : []);
+    return { list: out, none: out.length === 0 };
+  }
+
+  function months2027(chart) {
+    return monthList2027(2027).map(function (mo) { return monthScore2027(chart, mo); });
+  }
+
+  /* ---------- 직업·사업 아이템 & 돈 새는 구멍 (십신·오행·신살 분포 기반 결정론) ---------- */
+  var ELEM_KEYS = { '목': 1, '화': 2, '토': 3, '금': 4, '수': 5 };
+  var JOB_DEFS = [
+    { id: 'sales', g: { 재성: 2.4, 식상: 1.6, 비겁: 0.4 }, e: { 화: 0.6, 금: 0.5 }, s: { 도화살: 4, 역마살: 3, 편재: 0 }, sw: { strong: 1 } },
+    { id: 'field', g: { 관성: 1.8, 비겁: 1.2, 식상: 0.8 }, e: { 토: 1.4, 금: 1.0 }, s: { 양인살: 5, 역마살: 3, 괴강살: 4, 백호대살: 2 }, sw: { strong: 2, weak: 1 } },
+    { id: 'engineering', g: { 인성: 2.2, 관성: 1.2, 식상: 0.6 }, e: { 목: 0.8, 화: 0.8, 금: 0.6 }, s: { 문창귀인: 5, 화개살: 2 }, sw: { weak: 2 } },
+    { id: 'it', g: { 식상: 2.2, 인성: 1.4, 관성: 0.5 }, e: { 화: 1.0, 수: 0.6 }, s: { 문창귀인: 5, 도화살: 1 }, sw: { strong: 2 } },
+    { id: 'creative', g: { 식상: 2.6, 인성: 0.8, 재성: 0.6 }, e: { 화: 1.0, 목: 0.6 }, s: { 도화살: 4, 화개살: 4, 문창귀인: 2 }, sw: { strong: 1 } },
+    { id: 'media', g: { 식상: 2.4, 재성: 1.0, 비겁: 0.5 }, e: { 화: 1.2 }, s: { 도화살: 6, 양인살: 1 }, sw: { strong: 1 } },
+    { id: 'education', g: { 인성: 2.4, 식상: 1.4, 관성: 0.6 }, e: { 목: 0.6, 토: 0.4 }, s: { 문창귀인: 5, 화개살: 2, 천을귀인: 2 }, sw: { weak: 1 } },
+    { id: 'medical', g: { 인성: 2.0, 관성: 1.2, 식상: 0.8 }, e: { 수: 0.6, 토: 0.6 }, s: { 천을귀인: 4, 화개살: 2 }, sw: {} },
+    { id: 'finance', g: { 재성: 2.4, 관성: 1.3, 인성: 0.8 }, e: { 금: 1.4, 수: 0.6 }, s: { 문창귀인: 2 }, sw: { strong: 1 } },
+    { id: 'trade', g: { 재성: 1.8, 식상: 1.0, 관성: 0.6 }, e: { 수: 1.4, 금: 0.8 }, s: { 역마살: 6 }, sw: {} },
+    { id: 'public', g: { 관성: 2.6, 인성: 1.2, 비겁: 0.4 }, e: { 토: 0.8, 금: 0.8 }, s: { 괴강살: 2, 천을귀인: 2 }, sw: { weak: 1 } },
+    { id: 'service', g: { 식상: 2.0, 재성: 1.2, 비겁: 0.6 }, e: { 화: 1.2, 토: 0.6 }, s: { 도화살: 5 }, sw: {} },
+    { id: 'craft', g: { 식상: 2.2, 인성: 1.0, 비겁: 0.6 }, e: { 금: 1.2, 목: 0.8, 토: 0.6 }, s: { 화개살: 5, 문창귀인: 2 }, sw: {} },
+    { id: 'logistics', g: { 비겁: 1.2, 재성: 1.2, 관성: 0.8 }, e: { 수: 1.6, 금: 0.6 }, s: { 역마살: 6 }, sw: {} },
+    { id: 'realty', g: { 재성: 1.8, 관성: 1.2, 인성: 0.8 }, e: { 토: 2.0 }, s: { 역마살: 2, 양인살: 2 }, sw: {} },
+    { id: 'consulting', g: { 인성: 1.6, 관성: 1.4, 식상: 1.4 }, e: { 금: 0.6, 수: 0.6 }, s: { 문창귀인: 3, 천을귀인: 3 }, sw: {} },
+    { id: 'art', g: { 식상: 2.4, 인성: 0.8, 재성: 0.4 }, e: { 화: 0.8, 목: 0.8 }, s: { 화개살: 6, 도화살: 4 }, sw: {} },
+    { id: 'startup', g: { 비겁: 2.0, 식상: 1.4, 재성: 1.2 }, e: { 화: 0.6, 목: 0.4 }, s: { 양인살: 3, 괴강살: 2 }, sw: { strong: 2 } }
+  ];
+  var BIZ_DEFS = [
+    { id: 'onlineStore', g: { 재성: 2.0, 식상: 1.6, 비겁: 0.5 }, e: { 화: 0.8, 금: 0.6 }, s: { 도화살: 3, 역마살: 2 }, sw: { strong: 1 } },
+    { id: 'contentCh', g: { 식상: 2.6, 인성: 0.8, 재성: 0.8 }, e: { 화: 1.0 }, s: { 도화살: 4, 화개살: 2, 문창귀인: 2 }, sw: { strong: 1 } },
+    { id: 'appSaaS', g: { 식상: 2.4, 인성: 1.4, 관성: 0.4 }, e: { 화: 1.0, 수: 0.6 }, s: { 문창귀인: 4, 화개살: 2 }, sw: {} },
+    { id: 'consulting', g: { 인성: 2.0, 관성: 1.4, 식상: 1.2 }, e: { 금: 0.8, 수: 0.6 }, s: { 문창귀인: 3, 천을귀인: 4 }, sw: {} },
+    { id: 'resale', g: { 재성: 2.0, 비겁: 0.6, 식상: 1.0 }, e: { 금: 1.0, 토: 0.6 }, s: { 역마살: 2 }, sw: {} },
+    { id: 'importTrade', g: { 재성: 2.0, 관성: 1.0, 식상: 1.0 }, e: { 수: 1.2, 금: 0.8 }, s: { 역마살: 4 }, sw: {} },
+    { id: 'academy', g: { 인성: 2.4, 식상: 1.6, 관성: 0.6 }, e: { 목: 0.8 }, s: { 문창귀인: 4 }, sw: { weak: 1 } },
+    { id: 'food', g: { 식상: 2.2, 재성: 1.4, 비겁: 0.8 }, e: { 화: 1.2, 토: 0.8 }, s: { 도화살: 3 }, sw: {} },
+    { id: 'craftStudio', g: { 식상: 2.2, 인성: 1.2, 비겁: 0.6 }, e: { 금: 1.2, 목: 1.0 }, s: { 화개살: 6 }, sw: {} },
+    { id: 'agency', g: { 재성: 1.8, 식상: 1.4, 관성: 0.8 }, e: { 화: 0.6 }, s: { 도화살: 4, 역마살: 2 }, sw: {} },
+    { id: 'rentSpace', g: { 재성: 1.8, 인성: 1.0, 관성: 1.0 }, e: { 토: 1.8 }, s: {}, sw: { strong: 1 } },
+    { id: 'healthFit', g: { 식상: 1.4, 비겁: 1.4, 관성: 0.8 }, e: { 목: 1.0, 화: 0.6 }, s: { 양인살: 4 }, sw: {} },
+    { id: 'petBiz', g: { 식상: 1.8, 인성: 1.0, 재성: 0.8 }, e: { 목: 0.8, 토: 0.6 }, s: { 천을귀인: 2, 도화살: 2 }, sw: {} },
+    { id: 'farmBiz', g: { 식상: 1.4, 인성: 1.0, 재성: 1.0 }, e: { 목: 1.6, 토: 1.4 }, s: { 화개살: 2 }, sw: {} },
+    { id: 'localBiz', g: { 비겁: 1.4, 식상: 1.2, 관성: 1.0 }, e: { 토: 1.0, 금: 0.8 }, s: { 역마살: 2, 양인살: 2 }, sw: {} },
+    { id: 'digitalAsset', g: { 식상: 2.0, 인성: 1.6, 재성: 0.8 }, e: { 화: 0.6, 수: 0.6 }, s: { 문창귀인: 4 }, sw: {} }
+  ];
+  var AVOID_DEFS = [
+    { id: 'leverage', when: function (c, gc, st, sab, er) { return gc['비겁'] * 1.6 + (c.analysis.strength === 'strong' ? 3 : 0) + sab['양인살'] * 2; } },
+    { id: 'guarantee', when: function (c, gc, st, sab) { return st.gods['겁재'] * 2.4 + gc['비겁'] * 0.9 + sab['도화살'] * 0.6; } },
+    { id: 'partnership', when: function (c, gc, st, sab) { return gc['비겁'] * 1.7 + st.gods['비견'] * 0.8 + Math.max(0, 2 - gc['관성']) * 1.5 + sab['도화살'] * 0.8; } },
+    { id: 'cryptoTrade', when: function (c, gc, st) { return st.gods['편재'] * 1.8 + st.gods['겁재'] * 1.2 + Math.max(0, gc['재성'] - 2) * 1.0 + (c.analysis.strength === 'weak' ? 1.5 : 0); } },
+    { id: 'heavyFranchise', when: function (c, gc) { return Math.max(0, 2 - gc['관성']) * 2.2 + Math.max(0, 3 - gc['인성']) * 0.8 + Math.max(0, 4 - gc['비겁']) * 0.4; } },
+    { id: 'privateLending', when: function (c, gc, st, sab) { return st.gods['정인'] * 1.6 + st.gods['편인'] * 1.2 + gc['인성'] * 0.8 + sab['천을귀인'] * 0.8; } },
+    { id: 'impulseStartup', when: function (c, gc, st, sab) { return st.gods['상관'] * 2.0 + gc['식상'] * 0.8 + sab['도화살'] * 1.0 + sab['역마살'] * 0.5; } },
+    { id: 'familyBiz', when: function (c, gc, st) { return gc['인성'] * 1.2 + gc['비겁'] * 1.0 + st.gods['정인'] * 1.0 + st.gods['비견'] * 0.8; } }
+  ];
+  var LEAK_DEFS = [
+    { id: 'impulse', when: function (c, gc, st, sab) { return st.gods['상관'] * 1.6 + st.gods['편재'] * 1.8 + sab['도화살'] * 1.0 + (c.analysis.strength === 'strong' ? 1 : 0); } },
+    { id: 'people', when: function (c, gc, st, sab) { return gc['비겁'] * 1.6 + st.gods['겁재'] * 1.2 + sab['도화살'] * 1.2 + sab['천을귀인'] * 0.4; } },
+    { id: 'guarantee', when: function (c, gc, st) { return st.gods['겁재'] * 2.2 + gc['비겁'] * 1.0 + st.gods['편관'] * 0.8; } },
+    { id: 'overexpand', when: function (c, gc, st, sab) { return st.gods['편재'] * 1.8 + gc['식상'] * 0.5 + gc['재성'] * 0.8 + sab['역마살'] * 0.8 + (c.analysis.strength === 'strong' ? 1.2 : 0); } },
+    { id: 'emotion', when: function (c, gc, st, sab) { return st.gods['상관'] * 1.4 + st.gods['편관'] * 1.4 + st.gods['편인'] * 1.4 + sab['양인살'] * 1.2; } },
+    { id: 'face', when: function (c, gc, st, sab) { return st.gods['상관'] * 1.4 + sab['도화살'] * 2.0 + st.gods['정관'] * 0.4 + gc['식상'] * 0.4; } },
+    { id: 'family', when: function (c, gc, st) { return gc['인성'] * 1.3 + gc['비겁'] * 1.2 + st.gods['정인'] * 1.0 + st.gods['비견'] * 0.8; } },
+    { id: 'gamble', when: function (c, gc, st, sab) { return st.gods['편재'] * 1.6 + st.gods['겁재'] * 1.6 + st.gods['편관'] * 0.8 + (c.analysis.strength === 'strong' ? 1 : 0); } },
+    { id: 'subscription', when: function (c, gc, st, sab) { return st.gods['정인'] * 1.0 + st.gods['식신'] * 1.0 + gc['인성'] * 0.8 + gc['식상'] * 0.6 + (sab['화개살'] > 0 ? 1 : 0); } },
+    { id: 'sunkCost', when: function (c, gc, st) { return st.gods['편인'] * 1.6 + st.gods['정인'] * 1.0 + gc['인성'] * 0.8 + gc['비겁'] * 0.4; } }
+  ];
+  function scoreJob(def, chart, gc, sab) {
+    var sc = 50;
+    Object.keys(def.g || {}).forEach(function (g) { sc += def.g[g] * gc[g]; });
+    Object.keys(def.e || {}).forEach(function (e) { sc += def.e[e] * (chart.counts[e] - 1.5); });
+    Object.keys(def.s || {}).forEach(function (k) { sc += (sab[k] || 0) * def.s[k]; });
+    if (chart.analysis.strength === 'strong') sc += (def.sw && def.sw.strong) || 0;
+    else sc += (def.sw && def.sw.weak) || 0;
+    return sc;
+  }
+  function rankDefs(defs, chart, gc, sab) {
+    return defs.map(function (d, i) { return { id: d.id, score: Math.round(scoreJob(d, chart, gc, sab) * 10) / 10, i: i }; })
+      .sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+  }
+  function careerLeak(chart) {
+    var st = tenGodStats(chart), gc = st.groups, ss = sinsalOf(chart);
+    var sab = { '천을귀인': 0, '도화살': 0, '역마살': 0, '화개살': 0, '백호대살': 0, '괴강살': 0, '문창귀인': 0, '양인살': 0 };
+    ss.list.forEach(function (s) { sab[s.id] = s.count; });
+    var jobs = rankDefs(JOB_DEFS, chart, gc, sab).slice(0, 4);
+    var biz = rankDefs(BIZ_DEFS, chart, gc, sab).slice(0, 3);
+    var avoid = AVOID_DEFS.map(function (d, i) { return { id: d.id, score: d.when(chart, gc, st, sab), i: i }; })
+      .sort(function (a, b) { return b.score - a.score || a.i - b.i; }).slice(0, 2);
+    var leaks = LEAK_DEFS.map(function (d, i) { return { id: d.id, score: d.when(chart, gc, st, sab), i: i }; })
+      .sort(function (a, b) { return b.score - a.score || a.i - b.i; }).slice(0, 3);
+    return { jobs: jobs, biz: biz, avoid: avoid, leaks: leaks, groups: gc, gods: st.gods };
+  }
+
   var Saju = {
-    GAN: GAN, ZHI: ZHI, GAN_KO: GAN_KO, ZHI_KO: ZHI_KO, GAN_ELEM: GAN_ELEM, ZHI_ELEM: ZHI_ELEM,
+    GAN: GAN, ZHI: ZHI, GAN_KO: GAN_KO, ZHI_KO: ZHI_KO, GAN_ELEM: GAN_ELEM, ZHI_ELEM: ZHI_ELEM, 
+    sinsalOf: sinsalOf, months2027: months2027, careerLeak: careerLeak,
     ELEMS: ELEMS, ELEM_HANJA: ELEM_HANJA, GEN: GEN, GEN_BY: GEN_BY, CTRL: CTRL, CTRL_BY: CTRL_BY,
     TEN_GODS: TEN_GODS, TEN_GOD_HANJA: TEN_GOD_HANJA, TEN_GOD_GROUP: TEN_GOD_GROUP,
     DISHI_ORDER: DISHI_ORDER, SCORE_BY_SS: SCORE_BY_SS, GROUP_ORDER: GROUP_ORDER,
