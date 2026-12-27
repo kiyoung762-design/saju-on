@@ -143,16 +143,27 @@
       }
     }
 
+    // 자시 기준: unified(일체설 · 야자시=다음 날) | split(정자시 · 00:00에 날짜 전환)
+    var jasi = input.jasi === 'split' ? 'split' : 'unified';
     // KST 기준 일주·시주
     var ecKst = solar.getLunar().getEightChar();
-    ecKst.setSect(1);
+    ecKst.setSect(jasi === 'split' ? 2 : 1);
     // 중국 표준시 기준(1시간 전)으로 년주·월주·대운 절입 경계를 보정
     var solarBj = global.Solar.fromJulianDay(solar.getJulianDay() - 1 / 24);
     var ecBj = solarBj.getLunar().getEightChar();
     ecBj.setSect(1);
 
     var yearGZ = ecBj.getYear(), monthGZ = ecBj.getMonth();
-    var dayGZ = ecKst.getDay(), timeGZ = hourUnknown ? null : ecKst.getTime();
+    var dayGZ = ecKst.getDay();
+    var timeGZ = null;
+    if (!hourUnknown) {
+      if (jasi === 'split' && h === 23) {
+        // 정자시: 23:00~23:59 시주의 천간은 같은 날 일간으로 산출
+        timeGZ = GAN[((ganIdx(dayGZ.charAt(0)) % 5) * 2 + zhiIdx('子')) % 10] + '子';
+      } else {
+        timeGZ = ecKst.getTime();
+      }
+    }
 
     var dayGan = dayGZ.charAt(0), dayZhi = dayGZ.charAt(1), dayElem = GAN_ELEM[ganIdx(dayGan)];
 
@@ -225,6 +236,7 @@
     var nowAge = currentYear - solar.getYear();
 
     return {
+      jasi: jasi,
       input: { cal: cal, leap: leap, y: y, m: m, d: d, hour: hourUnknown ? null : h, minute: hourUnknown ? null : mi, hourUnknown: hourUnknown, gender: gender, name: (input.name || '').trim() },
       solar: { y: solar.getYear(), m: solar.getMonth(), d: solar.getDay(), h: solar.getHour(), mi: solar.getMinute() },
       lunar: { y: lunarSrc.getYear(), m: Math.abs(lunarSrc.getMonth()), d: lunarSrc.getDay(), leap: lunarSrc.getMonth() < 0 },

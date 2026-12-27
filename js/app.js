@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var S = window.UnmyeongSaju;
+  var V15 = window.UnmyeongV15;
   var DATA = window.UNMYEONG_DATA;
   var LANGS = ['ko', 'en', 'ja', 'hi'];
   var LS_LANG = 'unmyeong_lang_v1';
@@ -310,6 +311,7 @@
     try { localStorage.setItem(LS_LANG, lang); } catch (e) {}
     buildMainSelects(true);
     if (window.UnmyeongSound) syncSoundUi();
+    if (V15 && V15.onLang) V15.onLang();
     if (state.chart) {
       renderResult();
       if (state.view === 'result') stampSeal(true);
@@ -334,8 +336,8 @@
     if (state.lang === 'hi') return pad2(m) + ' मि';
     return pad2(m) + ' min';
   }
-  function daysInMonth(y, m, cal) {
-    if (cal === 'lunar') return 30;
+  function daysInMonth(y, m, cal, leap) {
+    if (cal === 'lunar') { if (V15) return V15.lunarDays(y, m, !!leap); return 30; }
     return new Date(y, m, 0).getDate();
   }
   function optionsHtml(arr, labelFn, selected) {
@@ -363,6 +365,7 @@
     dSel.innerHTML = optionsHtml(range(1, maxD), dayLabel, Math.min(d, maxD));
     hSel.innerHTML = optionsHtml(range(0, 23), hourLabel, h);
     miSel.innerHTML = optionsHtml([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], minuteLabel, mi);
+    if (V15 && V15.syncMainLunar) V15.syncMainLunar();
   }
 
   function onMainCalChange() {
@@ -372,6 +375,7 @@
     var maxD = daysInMonth(y, m, cal);
     var dSel = $('#daySel');
     dSel.innerHTML = optionsHtml(range(1, maxD), dayLabel, Math.min(d, maxD));
+    if (V15 && V15.syncMainLunar) V15.syncMainLunar();
   }
   function onMainDateChange() {
     var y = +$('#yearSel').value, m = +$('#monthSel').value, d = +$('#daySel').value;
@@ -381,6 +385,7 @@
       var dSel = $('#daySel');
       dSel.innerHTML = optionsHtml(range(1, maxD), dayLabel, maxD);
     }
+    if (V15 && V15.syncMainLunar) V15.syncMainLunar();
   }
   function onUnknownChange() {
     var unk = $('#unknownChk').checked;
@@ -407,19 +412,21 @@
     $('#leapField').hidden = inp.cal !== 'lunar';
     buildMainSelects(false);
     $('#yearSel').value = inp.y; $('#monthSel').value = inp.m;
-    var maxD = daysInMonth(inp.y, inp.m, inp.cal);
+    var maxD = daysInMonth(inp.y, inp.m, inp.cal, inp.leap);
     $('#daySel').innerHTML = optionsHtml(range(1, maxD), dayLabel, Math.min(inp.d, maxD));
     $('#daySel').value = Math.min(inp.d, maxD);
     $('#hourSel').value = inp.hourUnknown ? 12 : inp.hour;
     $('#minSel').value = inp.minute != null ? (Math.round(inp.minute / 5) * 5) % 60 : 0;
     $('#unknownChk').checked = !!inp.hourUnknown;
     onUnknownChange();
+    if (V15 && V15.syncMainLunar) V15.syncMainLunar();
   }
 
   function errText(err) {
     var m = err && err.message;
     if (m === 'INVALID_LUNAR_DATE') return ui().errInvalidLunar;
     if (m === 'INVALID_SOLAR_DATE' || m === 'INVALID_DATE') return ui().errInvalidDate;
+    if (m === 'NO_LEAP_MONTH') { var vp = (window.UNMYEONG_V15 || {})[state.lang] || {}; return (vp.ui && vp.ui.errLeap) || ui().errInvalidLunar; }
     return ui().errGeneric;
   }
 
@@ -462,12 +469,13 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['chart', 'yun', 'compat', 'share', 'ask'].forEach(function (k) {
+    ['chart', 'yun', 'compat', 'share', 'ask', 'today'].forEach(function (k) {
       var panel = $('#tab-' + k);
       if (!panel) return;
       panel.hidden = k !== tab;
     });
     if (tab === 'share') drawSharePreview();
+    if (tab === 'compat' && state.chart && !state.compat) { $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); }
   }
 
   function renderResult() {
@@ -490,6 +498,7 @@
     if (window.UnmyeongAsk) {
       $('#tab-ask').innerHTML = window.UnmyeongAsk.tabHtml(c, state.lang, lifeScores(c));
     }
+    if (V15 && $('#tab-today')) $('#tab-today').innerHTML = V15.todayTabHtml(c);
     bindCompatForm();
     bindShareTab();
     bindPosterBtn();
@@ -1158,6 +1167,7 @@
     var pillars = '<div class="pillars' + (order.length === 3 ? ' three' : '') + '">' + order.map(function (k) { return pillarColumn(c.pillars[k], k); }).join('') + '</div>';
     var note = c.pillars.hour ? '' : '<p class="unknown-note">⏳ ' + esc(u.timeUnknownNote) + '</p>';
     return '' +
+      (V15 ? V15.precBarHtml(c) : '') +
       '<div class="chart-layout">' +
         '<section class="card chart-card" id="chartCard"><span class="card-wm" aria-hidden="true"></span>' +
           '<div class="card-head"><h2 class="card-title">' + esc(u.chartTitle) + '<span class="hanja">' + esc(u.chartSub) + '</span></h2>' +
@@ -1372,7 +1382,7 @@
       '</section>';
 
     return '<div class="poster-cta"><button type="button" class="btn-primary poster-btn" id="posterBtn"><span class="btn-ico" aria-hidden="true">📸</span><span>' + esc(u.posterBtn) + '</span></button></div>' +
-      '<div class="year-grid">' + y27CardHtml(c) + y27ReportHtml(c) + dayunDeepHtml(c) + dayun + year2027 + today + '</div>';
+      '<div class="year-grid">' + y27CardHtml(c) + y27ReportHtml(c) + dayunDeepHtml(c) + dayun + (V15 ? V15.daeunGraphHtml(c) : '') + year2027 + today + '</div>';
   }
 
   /* ======================= 2027 정미년 — 나의 한 장면 (v13 시네마틱) =======================
@@ -2273,6 +2283,7 @@
         '<div class="card-head"><h2 class="card-title">' + esc(u.compatTitle) + '<span class="hanja">' + esc(u.compatSub) + '</span></h2></div>' +
         '<div class="compat-mini"><span>' + esc(u.compatMe) + '</span><span class="cm-gz">' + c.pillars.day.gan + c.pillars.day.zhi + '</span><span style="font-weight:700;color:var(--ink-2)">' + esc(dm.title) + '</span></div>' +
         '<p class="rc-text" style="margin-bottom:14px">' + esc(u.compatEmpty) + '</p>' +
+        cpVaultPickerHtml() +
         '<form id="compatForm" class="compat-inputs" novalidate autocomplete="off">' +
           '<div class="field"><span class="field-label compact">' + esc(u.compatModeLabel) + '</span><div class="mode-chips" role="radiogroup" aria-label="' + esc(u.compatModeLabel) + '">' +
             modeKeys.map(function (mk) {
@@ -2351,7 +2362,8 @@
           '<div class="bond-block bb-flow"><div class="bb-k">✦ ' + esc(u.compatFlowTitle) + '</div><p class="bb-v">' + esc(mode.flow || '') + '</p></div>' +
         '</div>' +
         compatDeepHtml(c, cp, axes, bandIdx) +
-        '<div class="subhead"><span class="sh-ico">✦</span>' + esc(u.compatGood) + '</div>' +
+        (V15 && V15.compatShareBlockHtml ? V15.compatShareBlockHtml(c, cp) : '')
+        + '<div class="subhead"><span class="sh-ico">✦</span>' + esc(u.compatGood) + '</div>' +
         '<div class="cp-list">' + (good.length ? good.map(itemLine).join('') : '<div class="cp-item good"><span class="cp-ic">✦</span><span>' + esc(u.compatFallbackGood) + '</span></div>') + '</div>' +
         '<div class="subhead"><span class="sh-ico">⚡</span>' + esc(u.compatWarn) + '</div>' +
         '<div class="cp-list">' + (warn.length ? warn.map(itemLine).join('') : '<div class="cp-item warn"><span class="cp-ic">⚡</span><span>' + esc(u.compatFallbackWarn) + '</span></div>') + '</div>' +
@@ -2399,6 +2411,14 @@
     $('#cpMin').innerHTML = optionsHtml([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], minuteLabel, 0);
   }
 
+  function cpVaultPickerHtml() {
+    if (!V15 || !V15.getVault) return '';
+    var list = V15.getVault(); if (!list || !list.length) return '';
+    var vu = V15.pui();
+    return '<div class="cp-vault-pick" id="cpVaultPick"><span class="field-label compact">👨‍👩‍👧‍👦 ' + esc(vu.vaultTitle) + '</span><div class="pchips cp-vp-chips">' +
+      list.map(function (r) { return '<button type="button" class="pchip" data-cp-pick="' + esc(r.id) + '">' + esc(r.name || (vu.vaultRels || {})[r.relation] || '') + '</button>'; }).join('') + '</div></div>';
+  }
+
   function bindCompatForm() {
     var form = $('#compatForm');
     if (!form) {
@@ -2407,6 +2427,26 @@
       return;
     }
     fillCompatSelects();
+    var cpVault = $('#cpVaultPick');
+    if (cpVault && V15) cpVault.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-cp-pick]'); if (!btn) return;
+      var rec = V15.getVault().filter(function (r) { return r.id === btn.getAttribute('data-cp-pick'); })[0]; if (!rec) return;
+      var cal = rec.cal === 'lunar' ? 'lunar' : 'solar';
+      $('#cpName').value = rec.name || '';
+      $$('input[name="cpGender"]', form).forEach(function (r) { r.checked = r.value === (rec.gender === 'M' ? 'M' : 'F'); });
+      $$('input[name="cpCal"]', form).forEach(function (r) { r.checked = r.value === cal; });
+      $('#cpLeapField').hidden = cal !== 'lunar';
+      $('#cpLeap').checked = cal === 'lunar' && !!rec.leap;
+      $('#cpYear').innerHTML = optionsHtml(range(1900, CURRENT_YEAR), yearLabel, rec.y);
+      $('#cpMonth').innerHTML = optionsHtml(range(1, 12), monthLabel, rec.m);
+      var maxD = daysInMonth(rec.y, rec.m, cal, rec.leap);
+      $('#cpDay').innerHTML = optionsHtml(range(1, maxD), dayLabel, Math.min(rec.d, maxD));
+      $('#cpHour').innerHTML = optionsHtml(range(0, 23), hourLabel, rec.hourUnknown ? 12 : rec.hour);
+      $('#cpMin').innerHTML = optionsHtml([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], minuteLabel, rec.hourUnknown ? 0 : (Math.round((rec.minute || 0) / 5) * 5) % 60);
+      $('#cpUnknown').checked = !!rec.hourUnknown;
+      $('#cpHour').disabled = !!rec.hourUnknown; $('#cpMin').disabled = !!rec.hourUnknown;
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
     $$('input[name="cpCal"]', form).forEach(function (r) {
       r.addEventListener('change', function () {
         var cal = currentCal(form);
@@ -2442,7 +2482,7 @@
         hour: +$('#cpHour').value, minute: +$('#cpMin').value
       };
       try {
-        var chartB = S.compute(inp);
+        var chartB = V15 ? V15.compute(inp) : S.compute(inp);
         var res = S.compat(state.chart, chartB);
         var modeEl = document.querySelector('input[name="cpMode"]:checked');
         state.compat = { chart: chartB, input: inp, score: res.score, items: res.items, axes: res.axes, mode: modeEl ? modeEl.value : 'lover' };
@@ -2457,7 +2497,8 @@
   /* ---------- TAB 4: 저장 · 공유 ---------- */
   function shareTabHtml(c) {
     var u = ui();
-    return '<section class="card" id="saveCard">' +
+    return (V15 && V15.vaultHtml ? V15.vaultHtml(c) : '') +
+      '<section class="card" id="saveCard">' +
         '<div class="card-head"><h2 class="card-title">' + esc(u.saveTitle) + '</h2></div>' +
         '<div class="save-row"><button type="button" class="btn-sm primary" id="saveBtn">＋ ' + esc(u.saveBtn) + '</button></div>' +
         '<div class="subhead"><span class="sh-ico">🗂</span>' + esc(u.savedTitle) + '</div>' +
@@ -2538,7 +2579,10 @@
       } else if (btn.getAttribute('data-act') === 'load') {
         writeMainInput(rec);
         try {
-          state.chart = S.compute({
+          state.chart = V15 ? V15.compute({
+            name: rec.name, gender: rec.gender, cal: rec.cal, leap: rec.leap, y: rec.y, m: rec.m, d: rec.d,
+            hourUnknown: rec.hourUnknown, hour: rec.hour, minute: rec.minute
+          }) : S.compute({
             name: rec.name, gender: rec.gender, cal: rec.cal, leap: rec.leap, y: rec.y, m: rec.m, d: rec.d,
             hourUnknown: rec.hourUnknown, hour: rec.hour, minute: rec.minute
           });
@@ -3429,11 +3473,12 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['chart', 'yun', 'compat', 'share', 'ask'].forEach(function (k) {
+    ['chart', 'yun', 'compat', 'share', 'ask', 'today'].forEach(function (k) {
       var pnl = $('#tab-' + k);
       if (pnl) { pnl.hidden = k !== 'chart'; pnl.innerHTML = ''; }
     });
     if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
+    if (V15 && V15.resetSession) V15.resetSession();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     resetMainForm();
@@ -3543,7 +3588,7 @@
       var errEl = $('#formError'); errEl.hidden = true;
       var inp = readMainInput();
       var chart;
-      try { chart = S.compute(inp); }
+      try { chart = V15 ? V15.compute(inp) : S.compute(inp); }
       catch (err) { errEl.textContent = errText(err); errEl.hidden = false; return; }
       if (window.UnmyeongSound) window.UnmyeongSound.ensure();
       showLoading(function () {
@@ -3578,6 +3623,7 @@
     resetSessionState();
     showInput();
     initIntroCover();
+    if (V15 && V15.attach) V15.attach(v15api);
 
     // 뒤로가기 캐시(bfcache)로 돌아와도 첫 입력 화면으로 초기화
     window.addEventListener('pageshow', function (e) {
@@ -3603,6 +3649,69 @@
     }
   }
 
+  /* ======================= v15 연결 함수 ======================= */
+  function openChartFromInput(inp) {
+    var chart = V15 ? V15.compute(inp) : S.compute(inp);
+    if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
+    try { writeMainInput({ name: inp.name || '', gender: inp.gender === 'M' ? 'M' : 'F', cal: inp.cal === 'lunar' ? 'lunar' : 'solar', leap: !!inp.leap, y: +inp.y, m: +inp.m, d: +inp.d, hourUnknown: !!inp.hourUnknown, hour: inp.hourUnknown ? 12 : +inp.hour, minute: inp.hourUnknown ? 0 : +inp.minute }); } catch (e) {}
+    state.chart = chart; state.compat = null; state.tab = 'chart';
+    showResult();
+  }
+  function openCompatPair(inpA, inpB, mode) {
+    var cA = V15 ? V15.compute(inpA) : S.compute(inpA);
+    var cB = V15 ? V15.compute(inpB) : S.compute(inpB);
+    var res = S.compat(cA, cB);
+    state.chart = cA;
+    state.compat = { chart: cB, input: inpB, score: res.score, items: res.items, axes: res.axes, mode: mode || 'lover' };
+    state.tab = 'compat';
+    showResult();
+  }
+  function recomputeV15() {
+    if (!state.chart) return;
+    var orig = state.chart.input;
+    state.chart = V15 ? V15.compute(orig) : S.compute(orig);
+    if (state.compat) {
+      var inpB = state.compat.input;
+      var cB = V15 ? V15.compute(inpB) : S.compute(inpB);
+      var res = S.compat(state.chart, cB);
+      state.compat = { chart: cB, input: inpB, score: res.score, items: res.items, axes: res.axes, mode: state.compat.mode };
+    }
+    renderResult();
+    if (V15) showToast(V15.pui().precApplyToast || '');
+  }
+  function rerenderShare(opts) {
+    if (!state.chart || !V15) return;
+    var keep = opts && opts.keepScroll;
+    var vs = $('#vaultCard');
+    if (vs && vs.parentNode) {
+      var y = keep ? window.scrollY : null;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = V15.vaultHtml(state.chart);
+      if (tmp.firstChild) vs.parentNode.replaceChild(tmp.firstChild, vs);
+      if (y != null) window.scrollTo(0, y);
+    } else {
+      $('#tab-share').innerHTML = shareTabHtml(state.chart);
+      bindShareTab();
+    }
+  }
+  function rerenderToday() {
+    if (!state.chart || !V15) return;
+    var box = $('#tab-today'); if (!box) return;
+    var y = window.scrollY;
+    box.innerHTML = V15.todayTabHtml(state.chart);
+    window.scrollTo(0, y);
+  }
+  var v15api = {
+    isResult: function () { return state.view === 'result' && !!state.chart; },
+    getState: function () { return state; },
+    recompute: recomputeV15,
+    openChartFromInput: openChartFromInput,
+    openCompatPair: openCompatPair,
+    rerenderShare: rerenderShare,
+    rerenderToday: rerenderToday,
+    toast: function (msg) { if (msg) showToast(msg); }
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
@@ -3618,6 +3727,11 @@
     buildShareText: buildShareText,
     showInput: showInput,
     showResult: showResult,
+    openChartFromInput: openChartFromInput,
+    openCompatPair: openCompatPair,
+    recompute: recomputeV15,
+    rerenderShare: rerenderShare,
+    rerenderToday: rerenderToday,
     geo: function () { return { region: geo.region, src: geo.src, mode: geo.mode, locating: geo.locating, lastErr: geo.lastErr }; },
     geoRegionFromCoords: geoRegionFromCoords
   };
