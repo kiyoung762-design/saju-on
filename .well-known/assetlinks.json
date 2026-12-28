@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.daonsoft.unmyeong",
+      "sha256_cert_fingerprints": [
+        "84:02:97:28:95:3A:9E:D7:0E:94:F2:7A:5B:50:2B:EA:E4:25:F7:BD:0D:F2:AB:11:01:8D:74:1B:8A:A0:A7:5E"
+      ]
+    }
+  }
+]
