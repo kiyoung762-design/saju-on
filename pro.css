@@ -32,43 +32,28 @@
 }
 .pro-veil{
   position:absolute;inset:0;z-index:2;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  padding:12px;text-align:center;
-  background:linear-gradient(180deg,rgba(7,4,10,.02) 0%,rgba(24,8,16,.56) 42%,rgba(10,4,8,.93) 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,rgba(7,4,10,.04) 0%,rgba(20,7,14,.42) 46%,rgba(10,4,8,.74) 100%);
 }
-.pro-kicker{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:3px 11px;border-radius:999px;
-  font-size:10.5px;font-weight:900;letter-spacing:.16em;line-height:1.5;text-transform:uppercase;
-  color:#1A0E04;
-  background:linear-gradient(135deg,#FFE7A0 0%,#F6C84C 48%,#D99A22 100%);
-  border:1px solid rgba(255,240,196,.85);
-  box-shadow:0 4px 16px -6px rgba(246,200,76,.85);
+/* 가려진 영역 위에는 작고 고급스러운 금빛 자물쇠 아이콘 하나만 — 가격·판매 문구 0 */
+.pro-lock-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:50%;flex:none;color:#F6C84C;
+  background:radial-gradient(120% 120% at 30% 22%,rgba(122,28,46,.92) 0%,rgba(28,9,16,.94) 62%,rgba(10,4,8,.96) 100%);
+  border:1px solid rgba(246,200,76,.66);
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.9), 0 0 18px -6px rgba(246,200,76,.5), inset 0 1px 0 rgba(255,236,180,.28);
 }
-.pro-cta{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:40px;padding:8px 18px;border-radius:999px;
-  border:1px solid rgba(255,240,196,.78);
-  background:linear-gradient(135deg,#FFE7A0 0%,#F6C84C 46%,#E0A62A 100%);
-  color:#1A0E04;font-weight:900;font-size:13.5px;letter-spacing:-.01em;line-height:1.25;
-  box-shadow:0 10px 26px -10px rgba(246,200,76,.72), inset 0 1px 0 rgba(255,255,255,.5);
-  cursor:pointer;font-family:inherit;
-}
-.pro-cta:active{transform:scale(.98)}
-.pro-veil-sub{font-size:11px;font-weight:700;color:#E9D5B0;opacity:.92;line-height:1.4}
+.pro-lock-svg{display:block;filter:drop-shadow(0 1px 4px rgba(246,200,76,.5))}
+.pro-veil.pro-veil-sm{background:linear-gradient(180deg,rgba(10,4,8,.06) 0%,rgba(20,7,14,.46) 46%,rgba(10,4,8,.78) 100%)}
+.pro-veil.pro-veil-sm .pro-lock-badge{width:28px;height:28px}
+.pro-veil.pro-veil-sm .pro-lock-svg{width:15px;height:15px}
 
 /* ---------- 운세 카드 11대 총운: 강제 블러 표시 ---------- */
 .pro-lock-on .fortune-card .fc-toggle{display:none !important}
 .pro-lock-on .fortune-card:not(.is-open) .pro-zone .fc-deep{display:block}
 .pro-lock-on .fortune-card:not(.is-open) .pro-zone .fc-dodont{display:grid}
 .pro-lock-on .fortune-card:not(.is-open) .pro-zone .fc-advice{display:flex}
-.pro-lock-on .fortune-card .fc-insight{position:relative}
-.pro-lock-on .fortune-card .fc-insight::after{
-  content:"🔒 PRO";position:absolute;right:0;bottom:-2px;
-  padding:1px 7px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.06em;
-  color:#FFE08A;background:rgba(12,5,10,.86);border:1px solid rgba(246,200,76,.45);
-  transform:translateY(100%);
-}
 .pro-lock-on .fortune-card{padding-bottom:12px}
 .pro-lock-on .fortune-card .pro-zone{margin-top:16px}
 
@@ -82,30 +67,6 @@
 .pro-lock-on .m12-item.pro-locked .m12-chev{display:none}
 .pro-lock-on .m12-item.pro-locked{cursor:pointer}
 .pro-lock-on .m12-item.pro-locked summary{cursor:pointer}
-.pro-veil.pro-veil-sm{gap:6px;padding:8px;background:linear-gradient(180deg,rgba(10,4,8,.05) 0%,rgba(24,8,16,.62) 44%,rgba(10,4,8,.94) 100%)}
-.pro-veil.pro-veil-sm .pro-cta{min-height:32px;padding:5px 12px;font-size:11px}
-
-/* ---------- 성우 풀이: 첫 2클립(도입·일간) 무료 · 나머지 3줄 블러 ---------- */
-.v18-line.pro-line-locked{cursor:pointer}
-.v18-line.pro-line-locked .v18-lt,
-.v18-line.pro-line-locked .v18-lt-tag{
-  filter:blur(5px) saturate(.7);opacity:.5;user-select:none;-webkit-user-select:none;
-}
-.v18-line.pro-line-locked .v18-ln{opacity:.45}
-.v18-line.pro-line-locked .v18-brush-u{display:none}
-.pro-line-mark{
-  margin-left:auto;flex:none;align-self:center;
-  padding:1px 8px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.05em;
-  color:#FFE08A;background:rgba(12,5,10,.82);border:1px solid rgba(246,200,76,.45);
-  white-space:nowrap;
-}
-.pro-voice-lock{
-  margin:10px 2px 2px;padding:11px 12px;border-radius:16px;
-  display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
-  background:linear-gradient(135deg,rgba(74,18,32,.72) 0%,rgba(20,8,14,.86) 62%,rgba(10,4,8,.92) 100%);
-  border:1px solid rgba(246,200,76,.34);
-}
-.pro-voice-k{font-size:11.5px;font-weight:800;color:#F3E2BE;line-height:1.4}
 
 /* ---------- 카드 전체 블라인드 (v20) — 자식 이동 없이 blur + 베일 오버레이 + 높이 제한 ---------- */
 .pro-blind{position:relative;overflow:hidden}
@@ -200,6 +161,18 @@
   background:linear-gradient(135deg,#FFE7A0,#F6C84C 52%,#D99A22);
   box-shadow:0 2px 8px -2px rgba(246,200,76,.7);
 }
+.pro-m-free{
+  width:100%;min-height:50px;margin-top:12px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid #F6C84C;
+  background:linear-gradient(135deg,#8E1626 0%,#5A1020 48%,#2A0A14 100%);
+  color:#FFF4D6;font-weight:900;font-size:14.5px;letter-spacing:-.01em;line-height:1.3;
+  box-shadow:0 12px 28px -14px rgba(239,51,64,.9), inset 0 1px 0 rgba(255,236,180,.24);
+  cursor:pointer;font-family:inherit;
+}
+.pro-m-free:active{transform:scale(.985)}
+.pro-m-free[hidden]{display:none}
+.pro-m-free[disabled]{opacity:.66;cursor:default}
 .pro-m-buy{
   width:100%;min-height:52px;margin-top:12px;border-radius:16px;
   display:flex;align-items:center;justify-content:center;gap:7px;
@@ -233,3 +206,7 @@
   .pro-modal,.pro-modal-card{transition:none}
   .pro-modal-card{transform:none}
 }
+
+/* ---------- v20.1 성우 한지 두루마리 전체 공개 — 5줄이 내부 스크롤 없이 한눈에 다 보이게 ---------- */
+.v18-lines{max-height:none !important;overflow-y:visible !important}
+.v18-lines.is-fade-b{-webkit-mask-image:none !important;mask-image:none !important}

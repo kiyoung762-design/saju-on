@@ -46,23 +46,18 @@
   var LS_PRICE = 'unmyeong_pro_price_v20';
   var LS_PENDING = 'unmyeong_pending_key_v20';
   var LS_TOKENS = 'unmyeong_seen_tokens_v20';
-  var FREE_VOICE_CLIPS = 1;
+  var FREE_VOICE_CLIPS = 5; /* v20.1 — 두루마리 5줄·성우 5클립 전체 무료 */
   var LANGS = ['ko', 'en', 'ja', 'hi'];
 
   /* ---------- 4개국 문구 (EN/JA/HI 한글 0글자 · 건당 결제 문구) ---------- */
   var TXT = {
     ko: {
       banner: '✨ 무료 체험 중 — 모든 운세가 열려 있습니다',
-      veilSub: '블러 잠금 · 복채 1건으로 이 사주 전체 공개',
-      veilSubC: '블러 잠금 · 복채 1건으로 이 궁합 전체 공개',
-      lockShort: '복채 3,900원으로 열기',
-      lockShortFmt: '복채 {price}으로 열기',
       cta: '복채 3,900원으로 이 사주 열기',
       ctaFmt: '복채 {price}으로 이 사주 열기',
       compatCta: '복채 3,900원으로 이 궁합 열기',
       compatCtaFmt: '복채 {price}으로 이 궁합 열기',
       compatFreeFmt: '🎁 결제 혜택: 궁합 1회 무료로 열기 (남은 {n}회)',
-      voiceLock: '성우 풀이는 도입 첫 클립까지만 — 나머지 4줄은 잠금',
       modalEyebrow: '운명 · 사주 1건 복채',
       modalTitle: '이 사주 전체 풀이 열기',
       modalEyebrowC: '운명 · 궁합 1쌍 복채',
@@ -94,22 +89,19 @@
       toastPro: '이 사주가 열렸습니다 — 전체 풀이를 볼 수 있습니다.',
       toastCompatPro: '이 궁합이 열렸습니다 — 전체 풀이를 볼 수 있습니다.',
       toastCompatFree: '🎁 무료 궁합이 열렸습니다 — 보너스 1회를 사용했습니다.',
+      ariaLock: '잠금 — 눌러서 전체 풀이 보기',
+      ariaLockC: '잠금 — 눌러서 궁합 전체 보기',
       ariaOpen: '이 사주 전체 풀이 열기 — 복채 3,900원',
       ariaOpenC: '이 궁합 전체 풀이 열기 — 복채 3,900원',
       ariaClose: '결제 창 닫기'
     },
     en: {
       banner: '✨ Free trial — every reading is unlocked',
-      veilSub: 'Locked · one offering unlocks this whole reading',
-      veilSubC: 'Locked · one offering unlocks this whole compatibility',
-      lockShort: 'Unlock for ₩3,900',
-      lockShortFmt: 'Unlock for {price}',
       cta: 'Unlock this reading for ₩3,900',
       ctaFmt: 'Unlock this reading for {price}',
       compatCta: 'Unlock this compatibility for ₩3,900',
       compatCtaFmt: 'Unlock this compatibility for {price}',
       compatFreeFmt: '🎁 Purchase bonus: open 1 compatibility free ({n} left)',
-      voiceLock: 'The voice reading plays the first clip only — the other 4 lines are locked',
       modalEyebrow: 'UNMYEONG · ONE READING OFFERING',
       modalTitle: 'Unlock This Full Reading',
       modalEyebrowC: 'UNMYEONG · ONE COUPLE OFFERING',
@@ -141,22 +133,19 @@
       toastPro: 'This reading is unlocked — enjoy the full reading.',
       toastCompatPro: 'This compatibility is unlocked — enjoy the full reading.',
       toastCompatFree: '🎁 Free compatibility unlocked — 1 bonus credit used.',
+      ariaLock: 'Locked — tap to view the full reading',
+      ariaLockC: 'Locked — tap to view the full compatibility',
       ariaOpen: 'Unlock this full reading — ₩3,900',
       ariaOpenC: 'Unlock this full compatibility — ₩3,900',
       ariaClose: 'Close checkout'
     },
     ja: {
       banner: '✨ 無料体験中 — すべての鑑定が解放中',
-      veilSub: 'ぼかしロック · 1件のご布施でこの鑑定をすべて解放',
-      veilSubC: 'ぼかしロック · 1件のご布施でこの相性をすべて解放',
-      lockShort: '₩3,900で解放',
-      lockShortFmt: '{price}で解放',
       cta: '₩3,900でこの鑑定をすべて見る',
       ctaFmt: '{price}でこの鑑定をすべて見る',
       compatCta: '₩3,900でこの相性をすべて見る',
       compatCtaFmt: '{price}でこの相性をすべて見る',
       compatFreeFmt: '🎁 購入特典：相性診断1回を無料で解放（残り{n}回）',
-      voiceLock: '音声鑑定は導入の最初の1編のみ — 残り4行はロック',
       modalEyebrow: '運命 · 鑑定1件のご布施',
       modalTitle: 'この鑑定の全文を開く',
       modalEyebrowC: '運命 · 相性1組のご布施',
@@ -188,22 +177,19 @@
       toastPro: 'この鑑定が開きました — 全文をお楽しみください。',
       toastCompatPro: 'この相性が開きました — 全文をお楽しみください。',
       toastCompatFree: '🎁 無料の相性鑑定が開きました — 特典1回を使用しました。',
+      ariaLock: 'ロック中 — タップして全文を見る',
+      ariaLockC: 'ロック中 — タップして相性の全文を見る',
       ariaOpen: 'この鑑定の全文を開く — ₩3,900',
       ariaOpenC: 'この相性の全文を開く — ₩3,900',
       ariaClose: '決済ウィンドウを閉じる'
     },
     hi: {
       banner: '✨ मुफ़्त परीक्षण — सभी फल खुले हैं',
-      veilSub: 'धुंधला लॉक · एक बार के शुल्क से यह पूरा फल खुलता है',
-      veilSubC: 'धुंधला लॉक · एक बार के शुल्क से यह पूरा मिलान खुलता है',
-      lockShort: '₩3,900 में खोलें',
-      lockShortFmt: '{price} में खोलें',
       cta: '₩3,900 में यह पूरा फल खोलें',
       ctaFmt: '{price} में यह पूरा फल खोलें',
       compatCta: '₩3,900 में यह मिलान खोलें',
       compatCtaFmt: '{price} में यह मिलान खोलें',
       compatFreeFmt: '🎁 खरीद बोनस: 1 कुंडली मिलान मुफ़्त खोलें (शेष {n})',
-      voiceLock: 'वॉइस पाठ का पहला क्लिप ही चलता है — बाकी 4 पंक्तियाँ लॉक हैं',
       modalEyebrow: 'नियति · एक फल का शुल्क',
       modalTitle: 'यह पूरा फल खोलें',
       modalEyebrowC: 'नियति · एक जोड़ी का शुल्क',
@@ -235,6 +221,8 @@
       toastPro: 'यह फल खुल गया — पूरा फल देखें।',
       toastCompatPro: 'यह मिलान खुल गया — पूरा फल देखें।',
       toastCompatFree: '🎁 मुफ़्त मिलान खुल गया — 1 बोनस प्रयोग हुआ।',
+      ariaLock: 'लॉक — पूरा फल देखने के लिए टैप करें',
+      ariaLockC: 'लॉक — पूरा मिलान देखने के लिए टैप करें',
       ariaOpen: 'यह पूरा फल खोलें — ₩3,900',
       ariaOpenC: 'यह पूरा मिलान खोलें — ₩3,900',
       ariaClose: 'भुगतान विंडो बंद करें'
@@ -397,9 +385,6 @@
     if (!c) return isC ? t.compatCta : t.cta;
     return String(isC ? t.compatCtaFmt : t.ctaFmt).replace('{price}', c);
   }
-  function lockCtaText() { var t = T(), c = currentPrice(); return c ? String(t.ctaFmt).replace('{price}', c) : t.cta; }
-  function shortCtaText() { var t = T(), c = currentPrice(); return c ? String(t.lockShortFmt).replace('{price}', c) : t.lockShort; }
-  function compatCtaText() { var t = T(), c = currentPrice(); return c ? String(t.compatCtaFmt).replace('{price}', c) : t.compatCta; }
   function badgeText() {
     var t = T();
     return String(st.modalKind === 'compat' ? t.badgeFmtC : t.badgeFmt).replace('{price}', priceText());
@@ -444,6 +429,7 @@
         '<div class="pro-m-promo" id="proPromo" role="note"></div>' +
         '<div class="pro-m-price" id="proPriceBadge"></div>' +
         '<ul class="pro-m-benefits" id="proBenefits"></ul>' +
+        '<button type="button" class="pro-m-free" id="proFreeBtn" hidden></button>' +
         '<button type="button" class="pro-m-buy" id="proBuyBtn"></button>' +
         '<p class="pro-m-note" id="proModalNote" role="status" aria-live="polite"></p>' +
         '<button type="button" class="pro-m-restore" id="proRestoreBtn"></button>' +
@@ -453,6 +439,7 @@
     document.body.appendChild(el);
     el.addEventListener('click', function (e) { if (e.target === el) closeModal(); });
     $('#proBuyBtn', el).addEventListener('click', onBuy);
+    $('#proFreeBtn', el).addEventListener('click', useFreeCompatCredit);
     $('#proRestoreBtn', el).addEventListener('click', onRestore);
     $('#proCloseBtn', el).addEventListener('click', closeModal);
     return el;
@@ -473,6 +460,12 @@
     ul.innerHTML = bs.map(function (b, i) {
       return '<li><i aria-hidden="true">' + (i + 1) + '</i><span>' + esc(b) + '</span></li>';
     }).join('');
+    var fb = $('#proFreeBtn', el);
+    if (fb) {
+      var cr = compatCredits();
+      if (isC && cr >= 1) { fb.hidden = false; fb.textContent = t.compatFreeFmt.replace('{n}', String(cr)); }
+      else { fb.hidden = true; fb.textContent = ''; }
+    }
     $('#proRestoreBtn', el).textContent = t.restore;
     $('#proCloseBtn', el).textContent = t.close;
     $('#proCloseBtn', el).setAttribute('aria-label', t.ariaClose);
@@ -492,8 +485,10 @@
     var el = document.getElementById('proModal');
     if (!el) return;
     var buy = $('#proBuyBtn', el), rs = $('#proRestoreBtn', el);
+    var fr = $('#proFreeBtn', el);
     if (buy) { buy.disabled = !!b; buy.textContent = b ? T().noteBusy : buyText(); }
     if (rs) rs.disabled = !!b;
+    if (fr && !fr.hidden) fr.disabled = !!b;
   }
 
   function openModal(reason) {
@@ -628,24 +623,24 @@
   }
 
   /* ---------- 잠금 DOM : 베일 · 존 · 카드 블라인드 ---------- */
+  var LOCK_SVG = '<svg class="pro-lock-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+    '<path d="M17.2 10.2V7.6a5.2 5.2 0 0 0-10.4 0v2.6H6A1.9 1.9 0 0 0 4.1 12.1v7.1A1.9 1.9 0 0 0 6 21.1h12a1.9 1.9 0 0 0 1.9-1.9v-7.1A1.9 1.9 0 0 0 18 10.2h-.8zm-8.4 0V7.6a3.2 3.2 0 0 1 6.4 0v2.6H8.8z"/>' +
+    '<circle cx="12" cy="15.4" r="1.7"/>' +
+    '<rect x="11.1" y="15.8" width="1.8" height="3.4" rx=".9"/>' +
+    '</svg>';
+
+  /* 블라인드 베일 — 가격·판매 문구 없이 작은 금빛 자물쇠 아이콘만. 어디를 눌러도 #proModal 이 열린다. */
   function makeVeil(sm, kind) {
     var t = T();
     var v = document.createElement('div');
     v.className = 'pro-veil' + (sm ? ' pro-veil-sm' : '');
-    var k = kind || 'locked', free = false, cta;
-    if (k === 'compat') {
-      var cr = compatCredits();
-      if (cr >= 1) { free = true; cta = t.compatFreeFmt.replace('{n}', String(cr)); }
-      else cta = compatCtaText();
-    } else {
-      cta = sm ? shortCtaText() : lockCtaText();
-    }
+    var k = kind || 'locked';
     v.setAttribute('data-pro-open', '1');
     v.setAttribute('data-pro-kind', k);
-    if (free) v.setAttribute('data-pro-free', '1');
-    v.innerHTML = '<span class="pro-kicker">' + (free ? '🎁 BONUS' : '🔒 PRO') + '</span>' +
-      (sm ? '' : '<span class="pro-veil-sub">' + esc(k === 'compat' ? t.veilSubC : t.veilSub) + '</span>') +
-      '<button type="button" class="pro-cta" data-pro-open="1" data-pro-kind="' + esc(k) + '"' + (free ? ' data-pro-free="1"' : '') + '>' + esc(cta) + '</button>';
+    v.setAttribute('role', 'button');
+    v.setAttribute('tabindex', '-1');
+    v.setAttribute('aria-label', k === 'compat' ? t.ariaLockC : t.ariaLock);
+    v.innerHTML = '<span class="pro-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>';
     return v;
   }
 
@@ -700,70 +695,7 @@
     flush();
   }
 
-  /* ① 성우 두루마리 — 도입 첫 1클립만 무료, 2~5줄 블러 */
-  function lockVoice() {
-    var sc = document.getElementById('v18ScrollCard');
-    if (!sc || sc.getAttribute('data-pro-done') === '1') return;
-    sc.setAttribute('data-pro-done', '1');
-    var t = T();
-    $$('.v18-line', sc).forEach(function (ln) {
-      var i = parseInt(ln.getAttribute('data-i'), 10) || 0;
-      if (i >= FREE_VOICE_CLIPS) {
-        ln.classList.add('pro-line-locked');
-        ln.classList.remove('is-selected');
-        ln.setAttribute('aria-disabled', 'true');
-        ln.setAttribute('data-pro-lock', 'voice');
-        if (!$('.pro-line-mark', ln)) {
-          var mark = document.createElement('span');
-          mark.className = 'pro-line-mark';
-          mark.setAttribute('aria-hidden', 'true');
-          mark.textContent = '🔒 PRO';
-          ln.appendChild(mark);
-        }
-      }
-    });
-    var scrollEl = document.getElementById('v18Scroll');
-    if (scrollEl) {
-      var selVal = scrollEl.getAttribute('data-selected');
-      if (selVal && selVal !== 'all' && parseInt(selVal, 10) >= FREE_VOICE_CLIPS) {
-        scrollEl.setAttribute('data-selected', '');
-        scrollEl.setAttribute('data-selected-src', '');
-      }
-    }
-    var lock = document.getElementById('proVoiceLock');
-    if (!lock && scrollEl && scrollEl.parentNode) {
-      lock = document.createElement('div');
-      lock.id = 'proVoiceLock';
-      lock.className = 'pro-voice-lock';
-      lock.innerHTML = '<span class="pro-kicker">🔒 PRO</span>' +
-        '<span class="pro-voice-k">' + esc(t.voiceLock) + '</span>' +
-        '<button type="button" class="pro-cta" data-pro-open="1" data-pro-kind="voice">' + esc(lockCtaText()) + '</button>';
-      scrollEl.parentNode.insertBefore(lock, scrollEl.nextSibling);
-    }
-  }
-
-  /* 첫 클립이 끝나 숨 고르기(breath)에 들어가면 둘째 클립을 시작하기 전에 멈추고 PRO 모달 */
-  function voiceGate(bar) {
-    if (!mainLocked() || !bar) return;
-    var cur = parseInt(bar.getAttribute('data-cur'), 10);
-    var phase = bar.getAttribute('data-phase');
-    var hit = (!isNaN(cur) && cur >= FREE_VOICE_CLIPS) ||
-      (phase === 'breath' && !isNaN(cur) && cur >= FREE_VOICE_CLIPS - 1);
-    if (!hit) return;
-    try { if (window.UnmyeongV17 && window.UnmyeongV17.voice && window.UnmyeongV17.voice.stop) window.UnmyeongV17.voice.stop(); } catch (e) {}
-    openModal('voice');
-  }
-
-  function attachVoiceObserver() {
-    var bar = document.getElementById('v18VoiceBar');
-    if (!bar) return;
-    if (st.voiceBar === bar && st.voiceMo) return;
-    if (st.voiceMo) { try { st.voiceMo.disconnect(); } catch (e) {} st.voiceMo = null; }
-    st.voiceBar = bar;
-    if (!window.MutationObserver) return;
-    st.voiceMo = new MutationObserver(function () { voiceGate(bar); });
-    st.voiceMo.observe(bar, { attributes: true, attributeFilter: ['data-cur', 'data-phase'] });
-  }
+  /* ① 성우 한지 두루마리(5줄 + 성우 5클립)는 v20.1 부터 전체 무료 — 잠금 없음 */
 
   /* ② 11대 인생 총운 — 점수판·제목·점수는 보이고, 한 줄 핵심(.fc-insight)부터 상세 전부 블러 */
   function lockFortunes() {
@@ -909,7 +841,6 @@
       var view = document.getElementById('viewResult');
       if (!st.chart || !view || view.hidden) return;
       if (mlock) {
-        lockVoice();
         lockFortunes();
         lockRoast();
         lockCal12();
@@ -918,7 +849,6 @@
         lockChartExtra();
         lockToday();
         lockAsk();
-        attachVoiceObserver();
       }
       if (clock) lockCompat();
     } finally {
@@ -957,7 +887,7 @@
     '[data-v15-act="compat-card-save"]', '[data-vlt-act="card-save"]',
     '#fortuneExpandAll', '.fc-toggle',
     '.m12-item.pro-locked summary', '.m12-item.pro-locked .m12-body',
-    '[data-dg-idx]', '.v18-line.pro-line-locked',
+    '[data-dg-idx]',
     '.v18-fcard', '#v18DeckFlipAll', '#v18PosterCard'
   ].join(', ');
 
@@ -976,8 +906,9 @@
     if (locked) {
       e.preventDefault(); e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      var kind = locked.classList.contains('pro-line-locked') ? 'voice' : (locked.getAttribute('data-pro-lock') || 'locked');
-      if (locked.classList.contains('v18-fcard') || locked.id === 'v18DeckFlipAll' || locked.id === 'v18PosterCard' || locked.id === 'v18PosterBtn') kind = 'deck';
+      var kind = locked.getAttribute('data-pro-lock') || 'locked';
+      if (locked.classList.contains('v18-fcard') || locked.id === 'v18DeckFlipAll') kind = 'deck';
+      if (locked.id === 'v18PosterCard' || locked.id === 'v18PosterBtn') kind = 'poster';
       openModal(kind);
       return;
     }
@@ -1016,9 +947,9 @@
     }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var t = e.target; if (!t || !t.closest) return;
-    if (mainLocked() && t.closest('[data-dg-idx], .v18-line.pro-line-locked, .m12-item.pro-locked summary, .v18-fcard')) {
+    if (mainLocked() && t.closest('[data-dg-idx], .m12-item.pro-locked summary, .v18-fcard')) {
       e.preventDefault(); e.stopPropagation();
-      openModal(t.closest('.v18-fcard') ? 'deck' : (t.closest('.v18-line.pro-line-locked') ? 'voice' : 'locked'));
+      openModal(t.closest('.v18-fcard') ? 'deck' : 'locked');
     }
   }
 
@@ -1117,7 +1048,7 @@
         blinds: $$('[data-pro-blind]').length,
         veils: $$('.pro-veil').length,
         banner: !!document.getElementById('proFreeBanner'),
-        voiceLock: !!document.getElementById('proVoiceLock'),
+        voiceLock: false,
         key: mainKeyNow(),
         unlocked: hasMainUnlock(),
         unlockedKeys: unlockedKeys(),
