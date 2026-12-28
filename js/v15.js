@@ -1145,7 +1145,7 @@
     pts.forEach(function (p, i) {
       var it = p.it;
       var cls = 'dg-pt is-' + it.fav + (it.isNow ? ' is-now' : '') + (i === selIdx ? ' is-sel' : '');
-      dots += '<circle class="' + cls + '" data-pt="' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (i === selIdx ? 7 : 4.6) + '"/>';
+      dots += '<circle class="' + cls + '" data-pt="' + i + '" style="--pi:' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (i === selIdx ? 7 : 4.6) + '"/>';
       if (it.isNow) dots += '<circle class="dg-now-ring" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="12"/>';
     });
     /* 10년 구간 클릭 영역 */
@@ -1171,7 +1171,7 @@
       '</defs>' +
       grid + ticks +
       '<path class="dg-area" d="' + area + '" fill="url(#dgArea)"/>' +
-      '<path class="dg-line" d="' + line + '" stroke="url(#dgLine)"/>' +
+      '<path class="dg-line" pathLength="1" d="' + line + '" stroke="url(#dgLine)"/>' +
       dots + nowMark + hits +
     '</svg>';
   }
@@ -1181,21 +1181,22 @@
     var lanes = { samsae: 14, ahun: 32, noble: 50 };
     var out = '<line class="tl-now-line" x1="' + xOfAge(cur.nowAge).toFixed(1) + '" x2="' + xOfAge(cur.nowAge).toFixed(1) + '" y1="4" y2="60"/>';
     [14, 32, 50].forEach(function (y) { out += '<line class="tl-lane" x1="14" x2="326" y1="' + y + '" y2="' + y + '"/>'; });
-    cur.events.forEach(function (ev) {
+    cur.events.forEach(function (ev, evIdx) {
       var x = xOfAge(ev.age).toFixed(1);
       var label, tip;
       if (ev.type === 'samsae') { label = (u.tlSamsaeStages || {})[ev.stage] || ''; tip = (u.tlSamsaeTips || {})[ev.stage] || ''; }
       else if (ev.type === 'ahun') { label = u.tlAhunName || ''; tip = u.tlAhunDesc || ''; }
       else { label = u.tlNobleName || ''; tip = u.tlNobleDesc || ''; }
       var title = fmt(u.tlMarkerFmt, { year: ev.year, age: ev.age, label: label, tip: tip });
+      var ti = ' style="--ti:' + evIdx + '"';
       if (ev.type === 'samsae') {
-        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '" data-stage="' + ev.stage + '"><title>' + esc(title) + '</title>' +
+        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '" data-stage="' + ev.stage + '"' + ti + '><title>' + esc(title) + '</title>' +
           '<path d="M' + x + ',' + (lanes.samsae - 5.5) + ' L' + (+x + 5.2) + ',' + (lanes.samsae + 4.2) + ' L' + (+x - 5.2) + ',' + (lanes.samsae + 4.2) + ' Z"/></g>';
       } else if (ev.type === 'ahun') {
-        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '"><title>' + esc(title) + '</title>' +
+        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '"' + ti + '><title>' + esc(title) + '</title>' +
           '<circle cx="' + x + '" cy="' + lanes.ahun + '" r="4.6"/></g>';
       } else {
-        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '"><title>' + esc(title) + '</title>' +
+        out += '<g class="tl-mark tl-' + ev.type + '" data-year="' + ev.year + '"' + ti + '><title>' + esc(title) + '</title>' +
           '<text x="' + x + '" y="' + (lanes.noble + 4.4) + '" text-anchor="middle">✦</text></g>';
       }
     });
@@ -1266,7 +1267,10 @@
     if (!api || !curChart) return;
     var el = document.getElementById('daeunGraphCard'); if (!el) return;
     var tmp = document.createElement('div'); tmp.innerHTML = daeunGraphHtml(curChart);
-    var nu = tmp.firstChild; if (nu) el.parentNode.replaceChild(nu, el);
+    var nu = tmp.firstChild; if (nu) {
+      if (el.classList.contains('v16-in')) { nu.classList.add('v16-in'); nu.classList.add('v16-static'); }
+      el.parentNode.replaceChild(nu, el);
+    }
   }
 
   /* ============================================================

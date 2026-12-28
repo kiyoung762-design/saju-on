@@ -312,6 +312,7 @@
     buildMainSelects(true);
     if (window.UnmyeongSound) syncSoundUi();
     if (V15 && V15.onLang) V15.onLang();
+    if (window.UnmyeongV16) window.UnmyeongV16.setTheme(lang);
     if (state.chart) {
       renderResult();
       if (state.view === 'result') stampSeal(true);
@@ -447,13 +448,15 @@
     }, 60);
   }
 
-  function showResult() {
+  function showResult(opts) {
     state.view = 'result';
     $('#viewInput').hidden = true;
     $('#viewResult').hidden = false;
     renderResult();
     window.scrollTo(0, 0);
-    stampSeal();
+    var defer = !!(opts && opts.deferSeal);
+    if (!defer) stampSeal();
+    if (window.UnmyeongV16) window.UnmyeongV16.onResultShown({ fromOpening: !!(opts && opts.fromOpening), deferredSeal: defer });
   }
   function showInput() {
     state.view = 'input';
@@ -475,7 +478,7 @@
       panel.hidden = k !== tab;
     });
     if (tab === 'share') drawSharePreview();
-    if (tab === 'compat' && state.chart && !state.compat) { $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); }
+    if (tab === 'compat' && state.chart && !state.compat) { $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender(); }
   }
 
   function renderResult() {
@@ -505,6 +508,7 @@
     bindY2027();
     bindFortunes();
     switchTab(state.tab);
+    if (window.UnmyeongV16) window.UnmyeongV16.onRender();
   }
 
   function calText(c) {
@@ -519,24 +523,25 @@
   }
 
   /* ---------- TAB 1: 내 사주 ---------- */
-  function pillarColumn(p, kind) {
+  function pillarColumn(p, kind, idx) {
     var u = ui();
     var labelKey = { hour: 'hourPillar', day: 'dayPillar', month: 'monthPillar', year: 'yearPillar' }[kind];
     var hanjaKey = { hour: 'hourPillarHanja', day: 'dayPillarHanja', month: 'monthPillarHanja', year: 'yearPillarHanja' }[kind];
     var isDay = kind === 'day';
+    var pi = typeof idx === 'number' ? idx : 0;
     return '' +
-      '<div class="pillar ' + (isDay ? 'is-day ' : '') + 'e-' + p.ganElem + '" data-pillar="' + kind + '">' +
+      '<div class="pillar ' + (isDay ? 'is-day ' : '') + 'e-' + p.ganElem + '" data-pillar="' + kind + '" style="--v16-i:' + pi + '">' +
         '<div class="pillar-head"><span class="pillar-name">' + esc(u[labelKey]) + '</span><span class="pillar-hanja">' + esc(u[hanjaKey]) + '</span></div>' +
         '<div class="pillar-cell e-' + p.ganElem + '">' +
           '<div class="pillar-god">' + (isDay ? '<span class="dm-badge">' + esc(u.dayMaster) + '</span>' : godHtml(p.ganShiShen)) + '</div>' +
-          '<div class="pillar-char"><span class="ch">' + p.gan + '</span></div>' +
+          '<div class="pillar-char' + (isDay ? ' is-aura is-dm' : '') + '" data-elem="' + p.ganElem + '" style="--ci:' + (pi * 2) + '"><span class="ch">' + p.gan + '</span></div>' +
           '<div class="pillar-ko">' + esc(ganRead(p.gan)) + '</div>' +
           '<span class="elem-chip">' + esc(elemName(p.ganElem)) + '</span>' +
         '</div>' +
         '<div class="pillar-sep"><span>' + esc(u.branch) + '</span></div>' +
         '<div class="pillar-cell e-' + p.zhiElem + '">' +
           '<div class="pillar-god">' + godHtml(p.zhiShiShen) + '</div>' +
-          '<div class="pillar-char"><span class="ch">' + p.zhi + '</span></div>' +
+          '<div class="pillar-char" data-elem="' + p.zhiElem + '" style="--ci:' + (pi * 2 + 1) + '"><span class="ch">' + p.zhi + '</span></div>' +
           '<div class="pillar-ko">' + esc(zhiRead(p.zhi)) + '</div>' +
           '<span class="elem-chip">' + esc(elemName(p.zhiElem)) + '</span>' +
         '</div>' +
@@ -582,7 +587,7 @@
     var lackNames = a.lacking.map(function (e) { return E[e].name; }).join(' · ');
     return '' +
       '<div class="energy-hero e-' + a.yongsin + '">' +
-        '<div class="energy-glyph">' + S.ELEM_HANJA[a.yongsin] + '</div>' +
+        '<div class="energy-glyph is-aura" data-elem="' + a.yongsin + '">' + S.ELEM_HANJA[a.yongsin] + '</div>' +
         '<div><span class="mini-label">' + esc(u.yongsin) + '</span><div class="energy-name">' + esc(y.name) + '</div><div class="energy-key">' + esc(y.key) + '</div></div>' +
       '</div>' +
       '<div class="strength-line"><span class="badge badge-strength">' + esc(strengthLabel) + '</span><p>' + esc(strengthExplain) + '</p></div>' +
@@ -678,7 +683,7 @@
       strong: er.strong, weak: er.weak, spouseElem: spouseElem, spouseGroup: spouseGroup, docsHe: docsHe, docsClash: docsClash, loveHe: loveHe, loveClash: loveClash, blossoms: blossoms, guiin: guiin
     };
   }
-  function fortuneCardHtml(c, fs, key, ico, open) {
+  function fortuneCardHtml(c, fs, key, ico, open, idx) {
     var u = ui(), F = D().fortunes, f = F[key], score = fs[key];
     var bi = f.bands.length - 1;
     for (var fi = 0; fi < f.bands.length; fi++) { if (score >= f.bands[fi].min) { bi = fi; break; } }
@@ -707,7 +712,7 @@
     else if (key === 'health') meta = elemName(c.analysis.yongsin) + ' ' + c.counts[c.analysis.yongsin] + ' · ' + elemName(c.dayElem) + ' ' + c.counts[c.dayElem];
     else if (key === 'travel') meta = elemName('수') + ' ' + c.counts['수'] + ' · ' + elemName('목') + ' ' + c.counts['목'] + ' · ' + u.fortuneYima + ' ' + fs.yima;
     else if (key === 'study') meta = u.groupResource + ' ' + fs.gc['인성'] + ' · ' + u.groupOutput + ' ' + fs.gc['식상'];
-    return '<article class="fortune-card fc-' + key + (open ? ' is-open' : '') + '" data-fortune="' + key + '" data-score="' + score + '">' +
+    return '<article class="fortune-card fc-' + key + (open ? ' is-open' : '') + '" data-fortune="' + key + '" data-score="' + score + '" style="--fi:' + (typeof idx === 'number' ? idx : 0) + '">' +
       '<span class="card-wm" aria-hidden="true"></span>' +
       '<div class="fc-head"><span class="fc-ico" aria-hidden="true">' + ico + '</span><h3 class="fc-name">' + esc(f.name) + '</h3><div class="fc-score"><b>' + score + '</b><small>/100</small></div></div>' +
       '<div class="fc-bar"><i style="width:' + score + '%"></i></div>' +
@@ -727,11 +732,11 @@
     var defs = [['money', '💰'], ['business', '🏢'], ['docs', '📄'], ['love', '❤️'], ['benefactor', '🤝'], ['move', '🚚'], ['family', '🏠'], ['dispute', '⚖️'], ['health', '🩺'], ['travel', '✈️'], ['study', '📚']];
     var ranked = defs.map(function (x) { return { k: x[0], s: fs[x[0]] }; }).sort(function (a, b) { return b.s - a.s; });
     var openKeys = {}; ranked.slice(0, 3).forEach(function (r) { openKeys[r.k] = true; });
-    var summary = defs.map(function (x) {
+    var summary = defs.map(function (x, i) {
       var f = F[x[0]] || {};
-      return '<button type="button" class="fsum-item fc-' + x[0] + '" data-fortune="' + x[0] + '" data-score="' + fs[x[0]] + '"><span class="fsum-ico" aria-hidden="true">' + x[1] + '</span><span class="fsum-name">' + esc(f.name || x[0]) + '</span><b class="fsum-score">' + fs[x[0]] + '</b><span class="fsum-bar"><i style="width:' + fs[x[0]] + '%"></i></span></button>';
+      return '<button type="button" class="fsum-item fc-' + x[0] + '" data-fortune="' + x[0] + '" data-score="' + fs[x[0]] + '" style="--fi:' + i + '"><span class="fsum-ico" aria-hidden="true">' + x[1] + '</span><span class="fsum-name">' + esc(f.name || x[0]) + '</span><b class="fsum-score">' + fs[x[0]] + '</b><span class="fsum-bar"><i style="width:' + fs[x[0]] + '%"></i></span></button>';
     }).join('');
-    var cards = defs.map(function (x) { return fortuneCardHtml(c, fs, x[0], x[1], !!openKeys[x[0]]); }).join('');
+    var cards = defs.map(function (x, i) { return fortuneCardHtml(c, fs, x[0], x[1], !!openKeys[x[0]], i); }).join('');
     return '<div class="fortunes-wrap" id="fortunesWrap">' +
       '<div class="section-head"><h2 class="section-title">' + esc(F.title) + '</h2><span class="section-sub">' + esc(F.sub) + '</span></div>' +
       '<div class="fsum-grid" id="fsumGrid" aria-label="' + esc(F.title) + '">' + summary + '</div>' +
@@ -1164,7 +1169,7 @@
   function chartTabHtml(c) {
     var u = ui();
     var order = c.pillars.hour ? ['hour', 'day', 'month', 'year'] : ['day', 'month', 'year'];
-    var pillars = '<div class="pillars' + (order.length === 3 ? ' three' : '') + '">' + order.map(function (k) { return pillarColumn(c.pillars[k], k); }).join('') + '</div>';
+    var pillars = '<div class="pillars' + (order.length === 3 ? ' three' : '') + '">' + order.map(function (k, i) { return pillarColumn(c.pillars[k], k, i); }).join('') + '</div>';
     var note = c.pillars.hour ? '' : '<p class="unknown-note">⏳ ' + esc(u.timeUnknownNote) + '</p>';
     return '' +
       (V15 ? V15.precBarHtml(c) : '') +
@@ -2262,7 +2267,7 @@
       var p = pt(i, R * v / 100);
       return p[0].toFixed(1) + ',' + p[1].toFixed(1);
     });
-    var dots = dpts.map(function (s) { var p = s.split(','); return '<circle class="radar-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>'; }).join('');
+    var dots = dpts.map(function (s, i) { var p = s.split(','); return '<circle class="radar-dot" style="--ri:' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>'; }).join('');
     var labels = COMPAT_AXES.map(function (k, i) {
       var p = pt(i, R + 24);
       var anchor = Math.abs(p[0] - cx) < 10 ? 'middle' : (p[0] > cx ? 'start' : 'end');
@@ -2327,15 +2332,16 @@
     var nameA = c.input.name || u.compatMe;
     var nameB = cp.input.name || u.compatPartner;
     var axes = cp.axes || { emotion: 50, communication: 50, trust: 50, reality: 50, endurance: 50 };
-    var axisRows = COMPAT_AXES.map(function (k) {
+    var axisRows = COMPAT_AXES.map(function (k, i) {
       var v = axes[k] || 0;
-      return '<div class="ax-row"><span class="ax-k">' + esc(u[COMPAT_AXIS_UI[k]]) + '</span><span class="ax-track"><i style="width:' + Math.max(6, Math.min(100, v)) + '%"></i></span><b class="ax-v">' + v + '</b></div>';
+      return '<div class="ax-row" style="--ai:' + i + '"><span class="ax-k">' + esc(u[COMPAT_AXIS_UI[k]]) + '</span><span class="ax-track"><i style="width:' + Math.max(6, Math.min(100, v)) + '%"></i></span><b class="ax-v">' + v + '</b></div>';
     }).join('');
     var rulesHtml = (mode.rules || []).map(function (r, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(r) + '</span></li>'; }).join('');
+    var threadD = 'M4 44 C 58 4, 92 78, 120 40 S 182 4, 236 40';
     var thread = '<div class="bond-thread">' +
       '<div class="bond-node"><span class="bn-name">' + esc(nameA) + '</span><b class="bn-gz">' + c.dayGan + c.dayZhi + '</b></div>' +
       '<div class="bond-mid" role="img" aria-label="' + esc(u.compatThreadLabel) + '">' +
-        '<svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true"><path class="thread-glow" d="M4 44 C 58 4, 92 78, 120 40 S 182 4, 236 40"/><path class="thread-path" d="M4 44 C 58 4, 92 78, 120 40 S 182 4, 236 40"/></svg>' +
+        '<svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true"><path class="thread-glow" pathLength="1" d="' + threadD + '"/><path class="thread-path" pathLength="1" d="' + threadD + '"/><path class="thread-flow" d="' + threadD + '"/><circle class="thread-pulse" r="2.6"><animateMotion dur="2.4s" begin="1.25s" repeatCount="indefinite" path="' + threadD + '"/></circle></svg>' +
         '<span class="bond-heart" aria-hidden="true">♡</span>' +
       '</div>' +
       '<div class="bond-node right"><span class="bn-name">' + esc(nameB) + '</span><b class="bn-gz">' + cp.chart.dayGan + cp.chart.dayZhi + '</b></div>' +
@@ -2423,7 +2429,7 @@
     var form = $('#compatForm');
     if (!form) {
       var reset = $('#cpReset');
-      if (reset) reset.addEventListener('click', function () { state.compat = null; $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); });
+      if (reset) reset.addEventListener('click', function () { state.compat = null; $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender(); });
       return;
     }
     fillCompatSelects();
@@ -2488,6 +2494,7 @@
         state.compat = { chart: chartB, input: inp, score: res.score, items: res.items, axes: res.axes, mode: modeEl ? modeEl.value : 'lover' };
         $('#tab-compat').innerHTML = compatTabHtml(state.chart);
         bindCompatForm();
+        if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender();
       } catch (err) {
         errEl.textContent = errText(err); errEl.hidden = false;
       }
@@ -3479,6 +3486,7 @@
     });
     if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
     if (V15 && V15.resetSession) V15.resetSession();
+    if (window.UnmyeongV16) window.UnmyeongV16.resetSession();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     resetMainForm();
@@ -3594,7 +3602,16 @@
       showLoading(function () {
         if (window.UnmyeongAsk) window.UnmyeongAsk.reset();
         state.chart = chart; state.compat = null; state.tab = 'chart';
-        showResult();
+        var V16 = window.UnmyeongV16;
+        if (V16 && V16.playOpening) {
+          V16.playOpening({
+            onStart: function () { showResult({ deferSeal: true, fromOpening: true }); },
+            onStamp: function () { if (window.UnmyeongSound) window.UnmyeongSound.stamp(); },
+            onEnd: function () { stampSeal(); }
+          });
+        } else {
+          showResult();
+        }
       });
     });
 

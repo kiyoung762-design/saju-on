@@ -172,6 +172,35 @@
     bell(196.0, 0.036, -0.08, t + 0.01);
   }
 
+  /* v16 신당 문 열림 — 낮고 은은한 공/종 울림 + 바람 swell (음소거 시 무음) */
+  function gong() {
+    if (!ctx || muted || ctx.state !== 'running') return;
+    var t = ctx.currentTime + 0.01;
+    bell(130.81, 0.05, 0, t);
+    bell(196.0, 0.028, 0.18, t + 0.09);
+    bell(392.0, 0.012, -0.2, t + 0.18);
+    var o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(65.4, t);
+    o.frequency.exponentialRampToValueAtTime(49, t + 1.1);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    o.connect(g); g.connect(dryBus); g.connect(wetBus);
+    o.start(t); o.stop(t + 1.6);
+    if (noiseBuf) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(380, t); bp.frequency.linearRampToValueAtTime(900, t + 0.9); bp.Q.value = 0.7;
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.linearRampToValueAtTime(0.05, t + 0.35);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      src.connect(bp); bp.connect(gn); gn.connect(dryBus);
+      src.start(t); src.stop(t + 1.2);
+    }
+  }
+
   function init() {
     if (ctx || !AC) return ctx;
     try {
@@ -218,6 +247,7 @@
     ensure: ensure,
     toggle: toggle,
     stamp: stamp,
+    gong: gong,
     isMuted: function () { return muted; },
     hasContext: function () { return !!ctx; },
     state: function () { return ctx ? ctx.state : 'none'; }

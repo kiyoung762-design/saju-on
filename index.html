@@ -30,12 +30,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=14">
 <link rel="preload" as="image" href="./assets/splash-bg.jpg" media="(orientation: portrait)">
 <link rel="preload" as="image" href="./assets/splash-wide.jpg" media="(orientation: landscape)">
 </head>
 <body>
 <div class="aura-fx" aria-hidden="true"></div>
+<canvas id="v16Bg" class="v16-bg" aria-hidden="true"></canvas>
+<div id="v16RippleLayer" class="v16-ripple-layer" aria-hidden="true"></div>
 
 <!-- ================= FULLSCREEN INTRO COVER ================= -->
 <div id="introCover" class="intro-cover" role="dialog" aria-modal="true" aria-label="운명 표지">
@@ -217,6 +219,25 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 
+<!-- ================= v16 시네마틱 오프닝: 신당 문 열림 + 팔괘 회전 + 命 낙관 ================= -->
+<div id="v16Opening" class="v16-opening" hidden aria-hidden="true" data-phase="done">
+  <div class="v16-op-veil"></div>
+  <div class="v16-op-glow"></div>
+  <div class="v16-op-doors" aria-hidden="true">
+    <div class="v16-op-door v16-op-door-l"></div>
+    <div class="v16-op-door v16-op-door-r"></div>
+  </div>
+  <div class="v16-op-stage" aria-hidden="true">
+    <div class="v16-op-smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="v16-op-ring" id="v16OpRing"></div>
+    <div class="v16-op-shock"></div>
+    <div class="v16-op-shock v16-op-shock2"></div>
+    <div class="v16-op-seal"><span>命</span></div>
+  </div>
+  <p class="v16-op-cap" id="v16OpCap"></p>
+  <p class="v16-op-skip" id="v16OpSkip"></p>
+</div>
+
 <script src="./vendor/lunar.js"></script>
 <script src="./js/saju.js?v=7"></script>
 <script src="./js/content.ko.js"></script>
@@ -246,7 +267,12 @@
 <script src="./js/v15.en.js?v=1"></script>
 <script src="./js/v15.ja.js?v=1"></script>
 <script src="./js/v15.hi.js?v=1"></script>
-<script src="./js/v15.js?v=1"></script>
-<script src="./js/app.js?v=10"></script>
+<script src="./js/v15.js?v=2"></script>
+<script src="./js/v16.ko.js?v=1"></script>
+<script src="./js/v16.en.js?v=1"></script>
+<script src="./js/v16.ja.js?v=1"></script>
+<script src="./js/v16.hi.js?v=1"></script>
+<script src="./js/v16.js?v=1"></script>
+<script src="./js/app.js?v=11"></script>
 </body>
 </html>
