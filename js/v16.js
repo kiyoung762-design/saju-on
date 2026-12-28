@@ -143,7 +143,11 @@
       void ov.offsetWidth;
 
       if (opts.onStart) { try { opts.onStart(); } catch (e) {} }
-      if (window.UnmyeongSound && window.UnmyeongSound.gong) { try { window.UnmyeongSound.gong(); } catch (e) {} }
+      /* v20.2 — 신당 문 열림 효과음(실제 나무 문 삐걱 + 공기 + 황동 징 · 1.75초 클립).
+         효과음 API 가 없을 때만 기존 합성 gong() 으로 폴백. 음소거·자동재생 차단은 내부에서 조용히 처리. */
+      var doorSfx = window.UnmyeongV17 && window.UnmyeongV17.doorSfx;
+      if (doorSfx && doorSfx.playShort) { try { doorSfx.playShort(); } catch (e) { doorSfx = null; } }
+      else if (window.UnmyeongSound && window.UnmyeongSound.gong) { try { window.UnmyeongSound.gong(); } catch (e) {} }
 
       cur.timers.push(setTimeout(function () {
         if (st.opening !== cur) return;
@@ -199,6 +203,10 @@
     var cur = st.opening; if (!cur) return;
     st.opening = null;
     for (var i = 0; i < cur.timers.length; i++) clearTimeout(cur.timers[i]);
+    /* v20.2 문 열림 효과음 — 스킵/인터럽트는 즉시 페이드아웃, 정상 종료는 짧게 여운 */
+    if (window.UnmyeongV17 && window.UnmyeongV17.doorSfx) {
+      try { window.UnmyeongV17.doorSfx.stop(reason === 'auto' ? 120 : 220); } catch (e) {}
+    }
     var ov = document.getElementById('v16Opening');
     if (ov) {
       ov.removeEventListener('pointerdown', cur.onSkip);
