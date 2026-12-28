@@ -4,16 +4,9 @@ window.UNMYEONG_V18.ko = {
   "scroll": {
     "eyebrow": "K사주 · 한지 두루마리 붓글씨 풀이",
     "title": "한지 두루마리 풀이",
-    "badge": "성우 음성 자동 싱크",
     "pre": "運命 四柱 鑑定",
     "nameFmt": "{name}님의 사주",
     "nameAnon": "그대의 사주",
-    "replay": "📜 두루마리 펼치기",
-    "syncing": "성우 음성이 읽는 문장을 두루마리에 황금 붓글씨로 펼칩니다",
-    "demo": "붓글씨로 한 줄씩 펼치는 중…",
-    "idle": "두루마리를 다시 펼치려면 버튼을 누르세요",
-    "voiceLinked": "성우 음성과 함께",
-    "brushLabel": "지금 붓글씨가 머무는 문장",
     "aria": "한지 두루마리 사주 풀이"
   },
   "radar": {

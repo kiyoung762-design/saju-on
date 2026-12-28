@@ -4,16 +4,9 @@ window.UNMYEONG_V18.ja = {
   "scroll": {
     "eyebrow": "K四柱・韓紙の巻物に金の筆文字",
     "title": "韓紙の巻物鑑定",
-    "badge": "声優音声と自動シンクロ",
     "pre": "運命 四柱 鑑定",
     "nameFmt": "{name}さんの命式",
     "nameAnon": "あなたの命式",
-    "replay": "📜 巻物を広げる",
-    "syncing": "声優が読む文が、巻物に金の筆文字で浮かび上がります",
-    "demo": "筆で一行ずつ広げています…",
-    "idle": "もう一度広げるにはボタンを押してください",
-    "voiceLinked": "声優音声と一緒に",
-    "brushLabel": "筆がいま留まっている文",
     "aria": "韓紙の巻物による四柱推命鑑定"
   },
   "radar": {

@@ -6,15 +6,18 @@
       · <video autoplay muted playsinline> 풀스크린 → 후반부 금빛 언어별 타이틀 → 우상단 건너뛰기
       · 오류·자동재생 차단·2.4초 무반응이면 기존 스플래시(introCover)로 안전 폴백
       · prefers-reduced-motion: 영상 없이 기존 스플래시 바로 표시
-   ② 100% 성우 MP3 음성 풀이 (v18 개편 — 로봇 TTS 0%)
+   ② 100% 성우 MP3 음성 풀이 (v18.1 — 한지 두루마리 하나로 통합 · 로봇 TTS 0%)
       · 브라우저 기본 음성(Web Speech) 완전 제거 — 로봇 목소리는 한 글자도 쓰지 않는다.
       · 실제 성우 MP3 클립 15종을 실제 사주 계산으로 골라 연결 재생:
         도입(intro) → 일간 오행(el-{dayElem}) → 보완 기운(need-{yongsin}) →
         2027 정미년 구간(year2027-{high|mid|care}) → 마무리(outro)
       · 남성 사주 → 여성 성우 (ko-f · ko-kr-storyteller-9 차분한 여성)
-        여성 사주 → 남성 성우 (ko-m · ko-kr-assistant-5 따뜻한 남성) · 수동 토글 제공
+        여성 사주 → 남성 성우 (ko-m · ko-kr-assistant-5 따뜻한 남성) · ♀/♂ 작은 토글
       · EN/JA/HI → 따뜻한 성우 1세트 (Sulafat)
       · ended → 0.45초 숨 고르기 → 다음 클립, 다음 클립 미리 받기, 현재 문장 하이라이트
+      · v18.1: 별도 음성 카드 없음 — 한지 두루마리(#v18ScrollCard) 안 슬림 바(#v18VoiceBar)에
+        금빛 원형 마이크/재생/일시정지 아이콘 버튼 하나(글자 0 · aria-label 읽어주기)만 얹는다.
+        한지 문장을 누르면 그 줄이 선택되고(초록→금빛 선택 강조) 읽어주기 버튼으로 그 줄부터 낭독.
    ③ K사주 부제: 콘텐츠 meta/brandSub + 오프닝 타이틀 + 헤더 서브텍스트
    ============================================================ */
 (function () {
@@ -348,176 +351,82 @@
     if (vc.card) vc.card.setAttribute('data-last-event', name);
   }
 
-  function ensureCard() {
-    var host = document.getElementById('viewResult');
-    if (!host) return null;
-    var card = document.getElementById('v17VoiceCard');
-    if (card) return card;
-    var head = host.querySelector('.result-head');
-    card = document.createElement('section');
-    card.id = 'v17VoiceCard';
-    card.className = 'card v17-voice';
-    card.innerHTML = '' +
-      '<div class="vv-head">' +
-        '<div class="vv-title-wrap">' +
-          '<p class="vv-eyebrow" id="v17VoiceEyebrow"></p>' +
-          '<h2 class="vv-title"><span aria-hidden="true">🎙️</span><span id="v17VoiceTitle"></span></h2>' +
-          '<p class="vv-engine" id="v17VoiceEngine"><span aria-hidden="true">🎧</span> <span id="v17VoiceEngineTxt"></span></p>' +
-        '</div>' +
-        '<span class="vv-badge" aria-hidden="true"></span>' +
-      '</div>' +
-      '<div class="vv-controls">' +
-        '<button type="button" class="vv-play" id="v17VoicePlay" aria-pressed="false">' +
-          '<span class="vv-ico" aria-hidden="true">🔊</span><span id="v17VoicePlayTxt"></span>' +
-        '</button>' +
-        '<button type="button" class="vv-stop" id="v17VoiceStop" hidden>' +
-          '<span aria-hidden="true">⏹</span><span id="v17VoiceStopTxt"></span>' +
-        '</button>' +
-      '</div>' +
-      '<div class="vv-voices" id="v17VoiceSetRow" role="group">' +
-        '<button type="button" class="vv-vset" data-vset="f" aria-pressed="false"><span aria-hidden="true">♀</span> <span class="vv-vset-t"></span></button>' +
-        '<button type="button" class="vv-vset" data-vset="m" aria-pressed="false"><span aria-hidden="true">♂</span> <span class="vv-vset-t"></span></button>' +
-        '<p class="vv-vnote" id="v17VoiceVNote"></p>' +
-      '</div>' +
-      '<p class="vv-status" id="v17VoiceStatus" role="status" aria-live="polite"></p>' +
-      '<p class="vv-muted-note" id="v17VoiceMuted" hidden></p>' +
-      '<div class="vv-now" id="v17VoiceNow" hidden>' +
-        '<span class="vv-now-k" id="v17VoiceNowK"></span>' +
-        '<p class="vv-now-t" id="v17VoiceNowText"></p>' +
-      '</div>' +
-      '<div class="vv-lines-wrap">' +
-        '<p class="vv-lines-k" id="v17VoiceScriptK"></p>' +
-        '<ol class="vv-lines" id="v17VoiceLines"></ol>' +
-      '</div>';
-    if (head && head.parentNode) head.parentNode.insertBefore(card, head.nextSibling);
-    else host.insertBefore(card, host.firstChild);
-    card.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('#v17VoicePlay')) { onPlayButton(); return; }
-      if (t.closest('#v17VoiceStop')) { stopReading(); return; }
-      var vs = t.closest('.vv-vset');
-      if (vs) { setPref(vs.getAttribute('data-vset')); return; }
-    });
-    return card;
-  }
+  /* v18.1 — 별도 음성 카드(#v17VoiceCard) 폐지. 한지 두루마리(#v18ScrollCard) 안의 슬림 바
+     (#v18VoiceBar)에 금빛 원형 마이크/재생/일시정지 아이콘 버튼 1개(글자 0) + ♀/♂ 토글만 얹는다.
+     구구절절한 성우 안내 문구·배지·대본 박스·상태 문장은 모두 제거(미니멀). */
+  var ICON_MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.6" y="2.6" width="6.8" height="11.6" rx="3.4" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.2"/><path d="M8.4 21.2h7.2"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.2" y="4.6" width="4.2" height="14.8" rx="1.5"/><rect x="13.6" y="4.6" width="4.2" height="14.8" rx="1.5"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.1v13.8c0 .9 1 1.4 1.7 1l10-6.9c.7-.5.7-1.5 0-2l-10-6.9C9 3.7 8 4.2 8 5.1z"/></svg>';
 
-  function setCardText(sel, txt) {
-    var el = vc.card ? $(sel, vc.card) : null;
-    if (el) el.textContent = txt == null ? '' : txt;
+  function barEl() { return document.getElementById('v18VoiceBar'); }
+
+  function ensureBar() {
+    var bar = barEl();
+    if (!bar) { vc.card = null; return null; }
+    if (bar.getAttribute('data-built') !== '1') {
+      bar.innerHTML = '' +
+        '<button type="button" class="v18-vplay" id="v18VoicePlay" aria-pressed="false" data-icon="mic">' +
+          '<span class="v18-vico" aria-hidden="true">' + ICON_MIC + '</span>' +
+        '</button>' +
+        '<div class="v18-vset-row" id="v18VoiceSetRow" role="group">' +
+          '<button type="button" class="v18-vset" data-vset="f" aria-pressed="false"><span aria-hidden="true">♀</span></button>' +
+          '<button type="button" class="v18-vset" data-vset="m" aria-pressed="false"><span aria-hidden="true">♂</span></button>' +
+        '</div>';
+      bar.setAttribute('data-built', '1');
+      bar.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#v18VoicePlay')) { onPlayButton(); return; }
+        if (t.closest('#v18VoiceStop')) { stopReading(); return; }
+        var vs = t.closest('.v18-vset');
+        if (vs) { setPref(vs.getAttribute('data-vset')); return; }
+      });
+    }
+    vc.card = bar;
+    return bar;
   }
 
   function renderVoiceCard() {
-    var card = vc.card; if (!card) return;
+    var bar = barEl(); vc.card = bar;
+    if (!bar) return;
     var t = vui(vc.lang);
-    var D = ((window.UNMYEONG_DATA || {})[vc.lang]) || {};
-    setCardText('#v17VoiceEyebrow', t.eyebrow || '');
-    setCardText('#v17VoiceTitle', t.title || '');
-    setCardText('#v17VoiceEngineTxt', t.engineBadge || '');
-    setCardText('#v17VoiceStopTxt', t.stop || '');
-    setCardText('#v17VoiceMuted', t.mutedNote || '');
-    setCardText('#v17VoiceScriptK', t.scriptLabel || '');
-    setCardText('#v17VoiceVNote', vc.lang === 'ko' ? (t.autoNote || '') : (t.singleNote || ''));
-    var badge = card.querySelector('.vv-badge');
-    if (badge) badge.textContent = (D.ui && D.ui.brandSub) || 'K-Saju';
-    card.setAttribute('aria-label', t.title || '');
-    var row = $('#v17VoiceSetRow', card);
+    bar.setAttribute('aria-label', t.group || '');
+    var row = $('#v18VoiceSetRow', bar);
     if (row) {
-      row.classList.toggle('is-single', vc.lang !== 'ko');
-      var fb = row.querySelector('.vv-vset[data-vset="f"]'), mb = row.querySelector('.vv-vset[data-vset="m"]');
-      if (fb) { var ft = fb.querySelector('.vv-vset-t'); if (ft) ft.textContent = t.women || ''; fb.setAttribute('aria-label', t.women || ''); fb.setAttribute('aria-pressed', vc.voiceSet === 'ko-f' ? 'true' : 'false'); fb.hidden = vc.lang !== 'ko'; }
-      if (mb) { var mt = mb.querySelector('.vv-vset-t'); if (mt) mt.textContent = t.men || ''; mb.setAttribute('aria-label', t.men || ''); mb.setAttribute('aria-pressed', vc.voiceSet === 'ko-m' ? 'true' : 'false'); mb.hidden = vc.lang !== 'ko'; }
+      row.hidden = vc.lang !== 'ko';
+      var fb = row.querySelector('.v18-vset[data-vset="f"]'), mb = row.querySelector('.v18-vset[data-vset="m"]');
+      if (fb) { fb.setAttribute('aria-label', t.women || ''); fb.setAttribute('aria-pressed', vc.voiceSet === 'ko-f' ? 'true' : 'false'); }
+      if (mb) { mb.setAttribute('aria-label', t.men || ''); mb.setAttribute('aria-pressed', vc.voiceSet === 'ko-m' ? 'true' : 'false'); }
     }
-    var list = $('#v17VoiceLines', card);
-    if (list) {
-      var html = '';
-      for (var i = 0; i < vc.plan.length; i++) {
-        var ln = vc.plan[i];
-        html += '<li class="vv-line" data-i="' + i + '" data-kind="' + esc(ln.kind) + '" data-clip="' + esc(ln.id) + '">' +
-          '<span class="vv-line-n" aria-hidden="true">' + (i + 1) + '</span>' +
-          '<p>' + (ln.tag ? '<b class="vv-tag">' + esc(ln.tag) + '</b> ' : '') + esc(ln.text) + '</p>' +
-        '</li>';
-      }
-      list.innerHTML = html;
-    }
-    updateMutedNote();
-  }
-
-  function updateMutedNote() {
-    var el = document.getElementById('v17VoiceMuted');
-    if (!el) return;
-    el.hidden = soundPrefOn();
   }
 
   function highlight(i) {
-    var list = document.getElementById('v17VoiceLines');
-    if (list) {
-      var items = list.querySelectorAll('.vv-line');
-      for (var k = 0; k < items.length; k++) {
-        var on = k === i;
-        items[k].classList.toggle('is-speaking', on);
-        if (on) items[k].setAttribute('data-speaking', '1');
-        else items[k].removeAttribute('data-speaking');
-      }
-      if (i >= 0 && items[i]) {
-        try { items[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
-      }
-    }
-    var card = document.getElementById('v17VoiceCard');
-    if (card) card.setAttribute('data-cur', String(i));
+    var bar = barEl() || vc.card;
+    if (bar) bar.setAttribute('data-cur', String(i));
   }
 
   function updateUi() {
-    var card = vc.card || document.getElementById('v17VoiceCard');
-    if (!card) return;
+    var bar = barEl() || vc.card;
+    if (!bar) return;
     var t = vui(vc.lang);
-    var playBtn = $('#v17VoicePlay', card), stopBtn = $('#v17VoiceStop', card);
-    var playTxt = $('#v17VoicePlayTxt', card), ico = playBtn ? playBtn.querySelector('.vv-ico') : null;
-    var statusEl = $('#v17VoiceStatus', card);
-    var nowBox = $('#v17VoiceNow', card), nowTxt = $('#v17VoiceNowText', card);
+    var playBtn = $('#v18VoicePlay', bar), ico = playBtn ? playBtn.querySelector('.v18-vico') : null;
     var ph = vc.phase;
     var playing = ph === 'playing' || ph === 'breath';
     var paused = ph === 'paused';
 
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      playBtn.setAttribute('aria-label', paused ? (t.ariaResume || t.resume || '') : playing ? (t.ariaPause || t.pause || '') : (t.ariaPlay || t.play || ''));
+      playBtn.setAttribute('aria-label', paused ? (t.resume || t.play || '') : playing ? (t.pause || t.play || '') : (t.play || ''));
+      playBtn.setAttribute('data-icon', playing ? 'pause' : (paused ? 'play' : 'mic'));
     }
-    if (playTxt) playTxt.textContent = playing ? (t.pause || '') : paused ? (t.resume || '') : (t.play || '');
-    if (ico) ico.textContent = playing ? '⏸' : (paused ? '▶' : '🎙️');
-    if (stopBtn) {
-      stopBtn.hidden = !(playing || paused);
-      stopBtn.setAttribute('aria-label', t.ariaStop || t.stop || '');
-    }
-    if (statusEl) {
-      var st;
-      var n = vc.plan.length;
-      if (ph === 'playing') st = fmt(t.statusPlaying || '', { i: vc.cur + 1, n: n });
-      else if (ph === 'breath') st = fmt(t.statusBreath || '', { i: Math.min(n, vc.nextIdx + 1), n: n });
-      else if (ph === 'paused') st = t.statusPaused;
-      else if (ph === 'done') st = t.statusDone;
-      else if (ph === 'error') st = t.statusError;
-      else st = fmt(t.statusIdle || '', { n: n });
-      statusEl.textContent = st || '';
-    }
-    if (nowBox && nowTxt) {
-      var ln = vc.cur >= 0 ? vc.plan[vc.cur] : null;
-      if (ln) {
-        nowBox.hidden = false;
-        var nk = $('#v17VoiceNowK', card);
-        if (nk) nk.textContent = (t.nowLabel || '') + ' · ' + (vc.cur + 1) + '/' + n;
-        nowTxt.textContent = ln.text;
-      } else {
-        nowBox.hidden = true;
-      }
-    }
-    card.setAttribute('data-phase', ph);
-    card.setAttribute('data-cur', String(vc.cur));
-    card.setAttribute('data-voice', vc.voiceSet);
-    card.setAttribute('data-lang', vc.lang);
-    var row = $('#v17VoiceSetRow', card);
+    if (ico) ico.innerHTML = playing ? ICON_PAUSE : (paused ? ICON_PLAY : ICON_MIC);
+    bar.setAttribute('data-phase', ph);
+    bar.setAttribute('data-cur', String(vc.cur));
+    bar.setAttribute('data-voice', vc.voiceSet);
+    bar.setAttribute('data-lang', vc.lang);
+    var row = $('#v18VoiceSetRow', bar);
     if (row) {
-      var fb = row.querySelector('.vv-vset[data-vset="f"]'), mb = row.querySelector('.vv-vset[data-vset="m"]');
+      var fb = row.querySelector('.v18-vset[data-vset="f"]'), mb = row.querySelector('.v18-vset[data-vset="m"]');
       if (fb) fb.setAttribute('aria-pressed', vc.voiceSet === 'ko-f' ? 'true' : 'false');
       if (mb) mb.setAttribute('aria-pressed', vc.voiceSet === 'ko-m' ? 'true' : 'false');
     }
@@ -669,10 +578,18 @@
 
   function stopReading() { stopInternal(false); }
 
+  /* #v18Scroll[data-selected] — 한지 문장을 눌러 고른 시작 줄('' 없음 · 'all' 처음부터 · '0'~'4') */
+  function selectedStart() {
+    var sc = document.getElementById('v18Scroll');
+    var v = sc ? sc.getAttribute('data-selected') : '';
+    if (v === 'all') return 0;
+    var n = parseInt(v, 10);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(vc.plan.length - 1, n));
+  }
   function onPlayButton() {
     if (vc.phase === 'playing' || vc.phase === 'breath') { pauseReading(); return; }
     if (vc.phase === 'paused') { resumeReading(); return; }
-    startReading();
+    startReadingAt(selectedStart());
   }
 
   function setPref(pref) {
@@ -689,12 +606,10 @@
     else { highlight(-1); updateUi(); }
   }
 
-  /* app.js renderResult() 끝에서 호출 (v17.onRender 다음) */
+  /* app.js renderResult() 끝에서 호출 (v18.onRender 보다 먼저) — 상태·계획만 준비 */
   function onRender(chart, lang) {
     vc.lang = (typeof lang === 'string' && LANGS.indexOf(lang) >= 0) ? lang : langNow();
     stopInternal(true);
-    vc.card = ensureCard();
-    if (!vc.card) return;
     vc.chart = chart || null;
     vc.gender = (chart && chart.input && chart.input.gender) || 'M';
     vc.pref = loadVoicePref();
@@ -707,8 +622,18 @@
     var rawName = String((chart && chart.input && chart.input.name) || '').trim();
     vc.hasName = !!rawName;
     vc.name = rawName || '';
+    vc.card = ensureBar();
     renderVoiceCard();
     updateUi();
+  }
+
+  /* v18 이 통합 한지 두루마리(#v18ScrollCard)를 새로 그린 직후 호출 — 바(#v18VoiceBar)를 채우고 상태 반영 */
+  function mountVoiceBar() {
+    vc.card = ensureBar();
+    if (!vc.card) return false;
+    renderVoiceCard();
+    updateUi();
+    return true;
   }
 
   /* app.js applyLang() 에서 호출 */
@@ -721,39 +646,38 @@
   function onLeave() {
     stopInternal(true);
     vc.phase = 'idle';
-    var card = document.getElementById('v17VoiceCard');
-    if (card) { card.setAttribute('data-phase', 'idle'); card.setAttribute('data-cur', '-1'); }
+    var bar = barEl();
+    if (bar) { bar.setAttribute('data-phase', 'idle'); bar.setAttribute('data-cur', '-1'); }
   }
 
   function voiceState() {
-    var card = document.getElementById('v17VoiceCard');
+    var bar = document.getElementById('v18VoiceBar');
+    var sc = document.getElementById('v18Scroll');
+    var playBtn = bar ? $('#v18VoicePlay', bar) : null;
+    var fb = bar ? $('.v18-vset[data-vset="f"]', bar) : null;
+    var mb = bar ? $('.v18-vset[data-vset="m"]', bar) : null;
+    var row = bar ? $('#v18VoiceSetRow', bar) : null;
     return {
       phase: vc.phase, cur: vc.cur, nextIdx: vc.nextIdx, lang: vc.lang, name: vc.name,
       voiceSet: vc.voiceSet, autoSet: vc.autoSet, pref: vc.pref, gender: vc.gender,
       plan: vc.plan.map(function (l) { return { i: l.i, id: l.id, kind: l.kind, tag: l.tag, url: l.url, text: l.text }; }),
       endedCount: vc.endedCount, playCount: vc.playCount, errorCount: vc.errorCount,
       events: vc.events.slice(-20),
-      cardPresent: !!card,
-      cardPhase: card ? card.getAttribute('data-phase') : null,
-      cardCur: card ? card.getAttribute('data-cur') : null,
-      cardVoice: card ? card.getAttribute('data-voice') : null,
-      statusText: card && $('#v17VoiceStatus', card) ? $('#v17VoiceStatus', card).textContent : '',
-      nowText: card && $('#v17VoiceNowText', card) ? $('#v17VoiceNowText', card).textContent : '',
-      nowHidden: card && $('#v17VoiceNow', card) ? $('#v17VoiceNow', card).hidden : true,
-      speakingIdx: card ? (function () {
-        var el = card.querySelector('.vv-line.is-speaking');
-        return el ? Number(el.getAttribute('data-i')) : -1;
-      })() : -1,
-      playPressed: card && $('#v17VoicePlay', card) ? $('#v17VoicePlay', card).getAttribute('aria-pressed') : null,
-      playLabel: card && $('#v17VoicePlay', card) ? $('#v17VoicePlay', card).getAttribute('aria-label') : null,
-      stopHidden: card && $('#v17VoiceStop', card) ? $('#v17VoiceStop', card).hidden : null,
-      mutedNoteHidden: card && $('#v17VoiceMuted', card) ? $('#v17VoiceMuted', card).hidden : null,
-      engineBadge: card && $('#v17VoiceEngineTxt', card) ? $('#v17VoiceEngineTxt', card).textContent : '',
-      vsetPressedF: card && $('.vv-vset[data-vset="f"]', card) ? $('.vv-vset[data-vset="f"]', card).getAttribute('aria-pressed') : null,
-      vsetPressedM: card && $('.vv-vset[data-vset="m"]', card) ? $('.vv-vset[data-vset="m"]', card).getAttribute('aria-pressed') : null,
-      vsetHiddenF: card && $('.vv-vset[data-vset="f"]', card) ? $('.vv-vset[data-vset="f"]', card).hidden : null,
-      vsetHiddenM: card && $('.vv-vset[data-vset="m"]', card) ? $('.vv-vset[data-vset="m"]', card).hidden : null,
-      vnote: card && $('#v17VoiceVNote', card) ? $('#v17VoiceVNote', card).textContent : '',
+      cardPresent: !!bar,
+      barInScrollCard: !!(bar && bar.closest && bar.closest('#v18ScrollCard')),
+      cardPhase: bar ? bar.getAttribute('data-phase') : null,
+      cardCur: bar ? bar.getAttribute('data-cur') : null,
+      cardVoice: bar ? bar.getAttribute('data-voice') : null,
+      cardLang: bar ? bar.getAttribute('data-lang') : null,
+      playPressed: playBtn ? playBtn.getAttribute('aria-pressed') : null,
+      playLabel: playBtn ? playBtn.getAttribute('aria-label') : null,
+      playIcon: playBtn ? playBtn.getAttribute('data-icon') : null,
+      stopBtnPresent: !!(bar && document.getElementById('v18VoiceStop')),
+      vsetPressedF: fb ? fb.getAttribute('aria-pressed') : null,
+      vsetPressedM: mb ? mb.getAttribute('aria-pressed') : null,
+      vsetRowHidden: row ? row.hidden : null,
+      selected: sc ? (sc.getAttribute('data-selected') || '') : '',
+      dupVoiceCards: document.querySelectorAll('#v17VoiceCard').length,
       soundPref: soundPrefOn()
     };
   }
@@ -763,8 +687,6 @@
      ============================================================ */
   function init() {
     initOpening();
-    var st = document.getElementById('soundToggle');
-    if (st) st.addEventListener('click', function () { setTimeout(updateMutedNote, 0); });
     applyOpeningText();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -787,6 +709,7 @@
       resume: resumeReading,
       stop: stopReading,
       setVoice: setPref,
+      mount: mountVoiceBar,
       state: voiceState,
       plan: function () { return vc.plan.slice(); },
       script: function () { return vc.plan.slice(); }

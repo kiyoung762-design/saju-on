@@ -1,11 +1,14 @@
 /* ============================================================
    운명(運命) v18 — 시네마틱 연출 4종
    ------------------------------------------------------------
-   ① 📜 한지 두루마리 + 황금 붓글씨 펼쳐지기 (#v18ScrollCard · v17 성우 MP3 카드 바로 아래)
+   ① 📜 한지 두루마리 + 황금 붓글씨 펼쳐지기 (#v18ScrollCard · v18.1 성우 음성과 한 장으로 통합)
       · 위→아래로 스르르 펼쳐지는 한지 두루마리(grid-template-rows 0fr→1fr) + 줄별 붓글씨 리빌
-      · v17 성우 MP3 카드(#v17VoiceCard)의 data-cur/data-phase 를 MutationObserver 로 지켜보며
-        지금 읽는 문장에 황금 붓글씨(브러시 스윕 + 언더라인 글로우 + 자동 포커스)가 살아난다
-      · '두루마리 펼치기' 단독 감상: 음성을 안 눌러도 한 줄씩 붓글씨로 데모
+      · 카드 상단 슬림 바(#v18VoiceBar): 금빛 원형 마이크/재생/일시정지 아이콘 버튼 1개(글자 0) + ♀/♂ 토글만
+      · 바의 data-cur/data-phase 를 MutationObserver 로 지켜보며 지금 읽는 문장에 황금 붓글씨
+        (브러시 스윕 + 언더라인 글로우 + 자동 포커스)가 살아난다
+      · 한지 문장을 누르면 그 줄이 선택되고(금빛 선택 강조) 마이크 버튼(읽어주기)으로 그 줄부터 낭독.
+        재생 중 문장을 누르면 그 줄로 바로 점프.
+      · '두루마리 펼치기' 단독 감상 API는 남기되 UI 버튼·상태 문장은 두지 않는다(미니멀).
    ② 🔮 오행 5기운 구슬 & SVG 레이더 (#v18RadarCard · '내 사주' 탭 맨 위)
       · 실제 사주 counts/ratios 로 순수 SVG 정오각 레이더 (0→실측값 애니메이션 + 금빛 꼭짓점)
       · 빛나는 오행 구슬 5개: 색·한자·개수·퍼센트·강/보완 뱃지 + 용신/희신 기반 개운 팁 한 줄
@@ -65,7 +68,7 @@
     reduce: false,
     /* scroll */
     demoOn: false, demoIdx: -1, demoTimer: 0, unrollTimer: 0, activeIdx: -1, activeSrc: '',
-    mo: null, voiceDriving: false,
+    mo: null, voiceDriving: false, selected: -1,
     /* radar */
     io: null, radarRaf: 0, radarProgress: 0, radarDone: false, radarFinal: null,
     /* deck */
@@ -214,7 +217,7 @@
     var liHtml = '';
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i];
-      liHtml += '<li class="v18-line" data-i="' + i + '" data-kind="' + esc(ln.kind) + '" data-clip="' + esc(ln.id) + '" style="--i:' + i + '">' +
+      liHtml += '<li class="v18-line" role="button" tabindex="0" data-i="' + i + '" data-kind="' + esc(ln.kind) + '" data-clip="' + esc(ln.id) + '" style="--i:' + i + '">' +
         '<span class="v18-ln" aria-hidden="true">' + (NUM_HANJA[i] || (i + 1)) + '</span>' +
         '<div class="v18-lt-wrap"><span class="v18-lt-tag">' + esc(ln.tag || '') + '</span><span class="v18-lt">' + esc(ln.text) + '</span><i class="v18-brush-u" aria-hidden="true"></i></div>' +
       '</li>';
@@ -225,9 +228,9 @@
           '<p class="v18-eyebrow">' + esc(u.eyebrow || '') + '</p>' +
           '<h2 class="v18-h2"><span aria-hidden="true">📜</span> <span>' + esc(u.title || '') + '</span></h2>' +
         '</div>' +
-        '<span class="v18-chip"><span aria-hidden="true">🎙️</span> <span>' + esc(u.badge || '') + '</span></span>' +
       '</div>' +
-      '<div class="v18-scroll' + (st.reduce ? ' is-unrolled v18-reduced' : '') + '" id="v18Scroll" data-state="rolled" data-active="-1" data-src="">' +
+      '<div class="v18-voicebar" id="v18VoiceBar" role="group" data-phase="idle" data-cur="-1" data-voice="" data-lang=""></div>' +
+      '<div class="v18-scroll' + (st.reduce ? ' is-unrolled v18-reduced' : '') + '" id="v18Scroll" data-state="rolled" data-active="-1" data-src="" data-selected="">' +
         '<div class="v18-rod v18-rod-top" aria-hidden="true"><i></i></div>' +
         '<div class="v18-paper">' +
           '<div class="v18-paper-in">' +
@@ -241,11 +244,42 @@
           '</div>' +
         '</div>' +
         '<div class="v18-rod v18-rod-bot" aria-hidden="true"><i></i></div>' +
-      '</div>' +
-      '<div class="v18-sc-actions">' +
-        '<button type="button" class="v18-btn v18-btn-gold" id="v18ScrollReplay"><span id="v18ScrollReplayTxt">' + esc(u.replay || '') + '</span></button>' +
-        '<span class="v18-sc-status" id="v18ScrollStatus" role="status" aria-live="polite">' + esc(u.idle || '') + '</span>' +
       '</div>';
+  }
+
+  /* 문장/한지 탭 → 시작 줄 선택(재생 중이면 그 줄로 바로 점프) */
+  function setSelectedLine(i, src) {
+    var sc = document.getElementById('v18Scroll');
+    if (!sc) return;
+    var items = $$('.v18-line', sc);
+    for (var k = 0; k < items.length; k++) items[k].classList.toggle('is-selected', k === i);
+    st.selected = i;
+    var attr = i >= 0 ? String(i) : (src === 'all' ? 'all' : '');
+    sc.setAttribute('data-selected', attr);
+    sc.setAttribute('data-selected-src', attr ? (src || 'tap') : '');
+  }
+  function clearSelected() {
+    var sc = document.getElementById('v18Scroll');
+    if (!sc) return;
+    var items = $$('.v18-line', sc);
+    for (var k = 0; k < items.length; k++) items[k].classList.remove('is-selected');
+    st.selected = -1;
+    sc.setAttribute('data-selected', '');
+    sc.setAttribute('data-selected-src', '');
+  }
+  function onLineTap(i) {
+    if (isNaN(i) || i < 0) return;
+    var v17 = V17();
+    if (isVoiceBusy()) {
+      setSelectedLine(i, 'tap');
+      if (v17 && v17.voice && v17.voice.playFrom) v17.voice.playFrom(i);
+      return;
+    }
+    setSelectedLine(i, 'tap');
+  }
+  function onPaperTap() {
+    if (isVoiceBusy()) return;
+    setSelectedLine(-1, 'all');
   }
 
   function insertScrollCard() {
@@ -258,21 +292,42 @@
     secEl.className = 'card v18-scroll-card';
     secEl.setAttribute('aria-label', sec('scroll').aria || '');
     secEl.innerHTML = scrollHtml();
-    var voice = document.getElementById('v17VoiceCard');
-    if (voice && voice.parentNode) voice.parentNode.insertBefore(secEl, voice.nextSibling);
-    else {
-      var head = host.querySelector('.result-head');
-      if (head && head.parentNode) head.parentNode.insertBefore(secEl, head.nextSibling);
-      else host.insertBefore(secEl, host.firstChild);
-    }
-    var btn = document.getElementById('v18ScrollReplay');
-    if (btn) btn.addEventListener('click', function () { replayScroll(); });
+    var head = host.querySelector('.result-head');
+    if (head && head.parentNode) head.parentNode.insertBefore(secEl, head.nextSibling);
+    else host.insertBefore(secEl, host.firstChild);
+    secEl.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.v18-voicebar')) return;
+      var ln = t.closest('.v18-line');
+      if (ln) { onLineTap(Number(ln.getAttribute('data-i'))); return; }
+      if (t.closest('.v18-paper')) onPaperTap();
+    });
+    secEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('v18-line')) return;
+      e.preventDefault();
+      onLineTap(Number(t.getAttribute('data-i')));
+    });
+    var list = document.getElementById('v18ScrollLines');
+    if (list) list.addEventListener('scroll', updateLinesFade, { passive: true });
+    updateLinesFade();
     return secEl;
   }
 
   function setScrollStatus(txt) {
     var el = document.getElementById('v18ScrollStatus');
     if (el) el.textContent = txt == null ? '' : txt;
+  }
+
+  /* 종이 안 문장 목록이 아래로 더 남았으면 아래쪽을 한지처럼 부드럽게 페이드 */
+  function updateLinesFade() {
+    var list = document.getElementById('v18ScrollLines');
+    if (!list) return;
+    var can = list.scrollHeight > list.clientHeight + 2;
+    var atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
+    list.classList.toggle('is-fade-b', can && !atEnd);
   }
 
   function setScrollActive(i, src) {
@@ -302,6 +357,7 @@
           else if (list.scrollTo) list.scrollTo({ top: top, behavior: 'smooth' });
           else list.scrollTop = top;
         } catch (e) { list.scrollTop = top; }
+        setTimeout(updateLinesFade, 420);
       }
     }
   }
@@ -319,6 +375,7 @@
       el.classList.add('is-unrolled');
       el.setAttribute('data-state', 'unrolled');
       el.setAttribute('data-unroll-at', String(Date.now()));
+      updateLinesFade();
     }, delay == null ? 380 : delay);
   }
 
@@ -330,15 +387,13 @@
     stopDemo();
     var n = $$('.v18-line').length;
     if (!n) return;
-    if (st.reduce) { setScrollActive(n - 1, 'demo'); setScrollStatus(sec('scroll').idle || ''); return; }
+    if (st.reduce) { setScrollActive(n - 1, 'demo'); return; }
     st.demoOn = true; st.demoIdx = -1;
-    setScrollStatus(sec('scroll').demo || '');
     function step() {
       if (!st.demoOn) return;
       st.demoIdx++;
       if (st.demoIdx >= n) {
         st.demoOn = false;
-        setScrollStatus(sec('scroll').idle || '');
         return;
       }
       setScrollActive(st.demoIdx, 'demo');
@@ -355,7 +410,6 @@
     if (st.reduce) {
       sc.classList.add('is-unrolled');
       setScrollActive(0, 'replay');
-      setScrollStatus(voiceBusy ? (sec('scroll').syncing || '') : (sec('scroll').idle || ''));
       return;
     }
     /* 되감기(전환·애니메이션 없이 0fr) → 한 프레임 뒤 다시 펼침 */
@@ -366,48 +420,45 @@
     void sc.offsetWidth;
     sc.classList.add('is-unrolled');
     sc.setAttribute('data-unroll-count', String((parseInt(sc.getAttribute('data-unroll-count'), 10) || 0) + 1));
-    if (voiceBusy) setScrollStatus(sec('scroll').syncing || '');
-    else startDemo();
+    if (!voiceBusy) startDemo();
   }
 
   function isVoiceBusy() {
-    var card = document.getElementById('v17VoiceCard');
-    if (!card) return false;
-    var ph = card.getAttribute('data-phase');
+    var bar = document.getElementById('v18VoiceBar');
+    if (!bar) return false;
+    var ph = bar.getAttribute('data-phase');
     return ph === 'playing' || ph === 'breath' || ph === 'paused';
   }
 
-  /* v17 성우 MP3 카드의 data-cur / data-phase / data-voice 를 지켜보며 붓글씨 싱크 */
+  /* 통합 슬림 바(#v18VoiceBar)의 data-cur / data-phase / data-voice 를 지켜보며 붓글씨 싱크 */
   function bindVoiceObserver() {
     if (st.mo) { try { st.mo.disconnect(); } catch (e) {} st.mo = null; }
-    var card = document.getElementById('v17VoiceCard');
-    if (!card) return;
+    var bar = document.getElementById('v18VoiceBar');
+    if (!bar) return;
     if (window.MutationObserver) {
       st.mo = new MutationObserver(function () { updateScrollFromVoice(); });
-      st.mo.observe(card, { attributes: true, attributeFilter: ['data-cur', 'data-phase', 'data-voice'] });
+      st.mo.observe(bar, { attributes: true, attributeFilter: ['data-cur', 'data-phase', 'data-voice'] });
     }
     updateScrollFromVoice();
   }
 
   function updateScrollFromVoice() {
-    var card = document.getElementById('v17VoiceCard');
-    if (!card) return;
-    var cur = parseInt(card.getAttribute('data-cur'), 10);
+    var bar = document.getElementById('v18VoiceBar');
+    if (!bar) return;
+    var cur = parseInt(bar.getAttribute('data-cur'), 10);
     if (isNaN(cur)) cur = -1;
-    var ph = card.getAttribute('data-phase') || 'idle';
+    var ph = bar.getAttribute('data-phase') || 'idle';
     var active = (ph === 'playing' || ph === 'breath' || ph === 'paused') && cur >= 0;
     if (active) {
       if (st.demoOn) stopDemo();
       st.voiceDriving = true;
+      clearSelected();
       setScrollActive(cur, 'voice');
-      var u = sec('scroll');
-      setScrollStatus((u.voiceLinked ? '🎙️ ' + u.voiceLinked + ' · ' : '') + (u.brushLabel || '') + ' ' + (cur + 1) + '/' + $$('.v18-line').length);
     } else if (!st.demoOn) {
       if (st.voiceDriving || ph === 'idle' || ph === 'done') {
         if (st.activeSrc === 'voice') setScrollActive(-1, ph === 'done' ? 'done' : 'idle');
         st.voiceDriving = false;
-        if (ph === 'done') setScrollStatus(sec('scroll').idle || '');
-        else if (ph === 'idle') setScrollStatus(sec('scroll').syncing || sec('scroll').idle || '');
+        clearSelected();
       }
     }
     var sc = document.getElementById('v18Scroll');
@@ -1159,7 +1210,7 @@
     if (st.mo) { try { st.mo.disconnect(); } catch (e) {} st.mo = null; }
     for (var i = 0; i < st.flipTimers.length; i++) clearTimeout(st.flipTimers[i]);
     st.flipTimers = [];
-    st.activeIdx = -1; st.activeSrc = ''; st.voiceDriving = false;
+    st.activeIdx = -1; st.activeSrc = ''; st.voiceDriving = false; st.selected = -1;
     st.posterUrl = '';
     if (st.posterOpen) closePoster();
   }
@@ -1199,6 +1250,8 @@
     st.data = buildData(st.chart);
     st.data.planLines = buildPlanLines();
     insertScrollCard();
+    var v17 = V17();
+    if (v17 && v17.voice && v17.voice.mount) v17.voice.mount();
     buildFxWrap();
     bindVoiceObserver();
     updateDeckUi();
@@ -1250,14 +1303,16 @@
         i: Number(el.getAttribute('data-i')), clip: el.getAttribute('data-clip'), kind: el.getAttribute('data-kind'),
         text: (el.querySelector('.v18-lt') || {}).textContent || '',
         tag: (el.querySelector('.v18-lt-tag') || {}).textContent || '',
-        active: el.classList.contains('is-active'), brush: el.classList.contains('is-brush'),
+        active: el.classList.contains('is-active'), brush: el.classList.contains('is-brush'), selected: el.classList.contains('is-selected'),
         top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width)
       };
     });
     var paper = document.querySelector('.v18-paper');
     var pin = document.querySelector('.v18-paper-in');
     var card = document.getElementById('v18ScrollCard');
-    var voice = document.getElementById('v17VoiceCard');
+    var bar = document.getElementById('v18VoiceBar');
+    var rb = bar ? bar.getBoundingClientRect() : null;
+    var cb = card ? card.getBoundingClientRect() : null;
     return {
       present: !!card, lines: items, lineCount: items.length,
       state: sc ? sc.getAttribute('data-state') : null,
@@ -1265,6 +1320,22 @@
       active: sc ? Number(sc.getAttribute('data-active')) : -1,
       src: sc ? sc.getAttribute('data-src') : '',
       voiceCur: sc ? sc.getAttribute('data-voice-cur') : null,
+      selected: sc ? (sc.getAttribute('data-selected') || '') : '',
+      selectedLines: $$('.v18-line.is-selected').length,
+      selectedSrc: sc ? (sc.getAttribute('data-selected-src') || '') : '',
+      voiceBar: !!bar,
+      voiceBarBuilt: !!(bar && bar.getAttribute('data-built') === '1'),
+      voiceBarInCard: !!(bar && bar.closest && bar.closest('#v18ScrollCard') === card),
+      voiceBarH: rb ? Math.round(rb.height) : 0,
+      voiceBarTop: rb ? Math.round(rb.top) : -1,
+      dupVoiceCards: document.querySelectorAll('#v17VoiceCard').length,
+      dupScriptBoxes: document.querySelectorAll('#v17VoiceLines, .vv-lines, #v17VoiceNow, #v17VoiceStatus').length,
+      replayBtn: !!document.getElementById('v18ScrollReplay'),
+      statusEl: !!document.getElementById('v18ScrollStatus'),
+      chipBadge: !!document.querySelector('#v18ScrollCard .v18-chip'),
+      cardText: card ? card.textContent.replace(/\s+/g, ' ').trim() : '',
+      cardH: cb ? Math.round(cb.height) : 0, cardTop: cb ? Math.round(cb.top) : -1,
+      cardsInResult: $$('#viewResult #v18ScrollCard').length,
       demoOn: st.demoOn,
       unrollCount: sc ? Number(sc.getAttribute('data-unroll-count') || 0) : 0,
       reduced: st.reduce,
@@ -1272,11 +1343,7 @@
       innerH: pin ? Math.round(pin.getBoundingClientRect().height) : 0,
       paperRows: paper ? getComputedStyle(paper).gridTemplateRows : '',
       status: (document.getElementById('v18ScrollStatus') || {}).textContent || '',
-      afterVoiceCard: !!(card && voice && card.previousElementSibling === voice),
-      cardTop: card ? Math.round(card.getBoundingClientRect().top) : -1,
-      voiceCardTop: voice ? Math.round(voice.getBoundingClientRect().top) : -1,
-      cls: sc ? sc.className : '',
-      cardsInResult: $$('#viewResult #v18ScrollCard').length
+      cls: sc ? sc.className : ''
     };
   }
   function radarState() {

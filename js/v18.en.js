@@ -4,16 +4,9 @@ window.UNMYEONG_V18.en = {
   "scroll": {
     "eyebrow": "K-Saju · Hanji scroll in golden brush ink",
     "title": "Hanji Scroll Reading",
-    "badge": "Auto-synced to studio voice",
     "pre": "運命 四柱 鑑定",
     "nameFmt": "{name}’s chart",
     "nameAnon": "Your chart",
-    "replay": "📜 Unroll the scroll",
-    "syncing": "Each line the studio voice reads appears on the scroll in golden brush ink",
-    "demo": "Brushing the lines one by one…",
-    "idle": "Tap to unroll the scroll again",
-    "voiceLinked": "with studio voice",
-    "brushLabel": "Line the brush is resting on",
     "aria": "Hanji scroll saju reading"
   },
   "radar": {
