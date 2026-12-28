@@ -325,6 +325,7 @@
     if (V15 && V15.onLang) V15.onLang();
     if (window.UnmyeongV16) window.UnmyeongV16.setTheme(lang);
     if (window.UnmyeongV17) window.UnmyeongV17.onLang(lang);
+    if (window.UnmyeongV18) window.UnmyeongV18.onLang(lang);
     if (state.chart) {
       renderResult();
       if (state.view === 'result') stampSeal(true);
@@ -473,6 +474,7 @@
   function showInput() {
     state.view = 'input';
     if (window.UnmyeongV17) window.UnmyeongV17.onLeave();
+    if (window.UnmyeongV18) window.UnmyeongV18.onLeave();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     window.scrollTo(0, 0);
@@ -523,6 +525,7 @@
     switchTab(state.tab);
     if (window.UnmyeongV16) window.UnmyeongV16.onRender();
     if (window.UnmyeongV17) window.UnmyeongV17.onRender(c, state.lang);
+    if (window.UnmyeongV18) window.UnmyeongV18.onRender(c, state.lang);
   }
 
   function calText(c) {
