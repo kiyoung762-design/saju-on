@@ -814,7 +814,7 @@ html[data-lang="en"] .bb-k,html[data-lang="hi"] .bb-k{color:var(--accent-2)}
   .bond-analysis{grid-template-columns:1fr 1fr}
 }
 @media (max-width:420px){
-  .bond-thread{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);padding:8px 6px;gap:4px}
+  .bond-thread{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);padding:8px 6px;gap:4px}
   .bn-name{font-size:12px}
   .bond-mid{height:52px}
   .bond-side .compat-score-big{font-size:40px}
