@@ -280,7 +280,7 @@
     card: null, chart: null, lang: 'ko', name: '', hasName: false,
     lines: [], phase: 'idle', ttsMode: 'ok',
     cur: -1, paused: false, prevPhase: '', token: 0,
-    audio: null, utter: null, introPlayed: false, speakingLine: false,
+    audio: null, utter: null, introPlayed: false, introEndedWhilePaused: false, speakingLine: false,
     watchdog: 0, sayCount: 0, events: []
   };
 
@@ -545,6 +545,7 @@
 
   function playIntroAudio(i, token) {
     vc.introPlayed = true;
+    vc.introEndedWhilePaused = false;
     var src = VOICE_SRC[vc.lang] || VOICE_SRC.ko;
     var a;
     try { a = new Audio(src); } catch (e) { runLine(i + 1, token); return; }
@@ -559,7 +560,13 @@
       noteEvent('intro-end');
       runLine(i + 1, token);
     }
-    a.onended = next;
+    a.onended = function () {
+      if (done) return;
+      if (token !== vc.token || vc.audio !== a) return;
+      /* 일시정지와 동시에 도입 음성이 끝난 경우: 페이즈를 'paused' 에 붙들어 두고 resume 때 다음 줄로 넘긴다 */
+      if (vc.phase === 'paused') { vc.introEndedWhilePaused = true; return; }
+      next();
+    };
     a.onerror = next;
     try { a.currentTime = 0; } catch (e) {}
     try {
@@ -657,7 +664,7 @@
     else if (vc.ttsMode === 'novoice') vc.phase = 'novoice';
     else vc.phase = 'done';
     vc.utter = null; vc.audio = null; vc.introPlayed = false;
-    vc.speakingLine = false; vc.paused = false; vc.prevPhase = '';
+    vc.speakingLine = false; vc.paused = false; vc.prevPhase = ''; vc.introEndedWhilePaused = false;
     vc.cur = -1;
     highlight(-1);
     noteEvent('finish-' + vc.phase);
@@ -675,6 +682,7 @@
       vc.audio = null;
     }
     vc.introPlayed = false;
+    vc.introEndedWhilePaused = false;
     vc.speakingLine = false;
     vc.paused = false;
     vc.prevPhase = '';
@@ -714,16 +722,29 @@
   function resumeReading() {
     if (vc.phase !== 'paused') return;
     vc.paused = false;
-    if (vc.prevPhase === 'intro' && vc.audio) {
+    if (vc.prevPhase === 'intro' && vc.audio && !vc.introEndedWhilePaused) {
       vc.phase = 'intro';
       try {
         var p = vc.audio.play();
         if (p && p.catch) p.catch(function () {});
       } catch (e) {}
-    } else {
-      vc.phase = 'speaking';
-      try { window.speechSynthesis.resume(); } catch (e) {}
+      vc.prevPhase = '';
+      noteEvent('resume');
+      updateUi();
+      return;
     }
+    if (vc.prevPhase === 'intro' && vc.introEndedWhilePaused) {
+      /* 일시정지 순간 도입 음성이 이미 끝났다면 → 다음 문장부터 재개 */
+      try { if (vc.audio) { vc.audio.onended = null; vc.audio.onerror = null; vc.audio.pause(); vc.audio = null; } } catch (e) {}
+      vc.introEndedWhilePaused = false;
+      vc.prevPhase = '';
+      noteEvent('resume');
+      updateUi();
+      runLine(vc.cur + 1, vc.token);
+      return;
+    }
+    vc.phase = 'speaking';
+    try { window.speechSynthesis.resume(); } catch (e) {}
     vc.prevPhase = '';
     noteEvent('resume');
     updateUi();
