@@ -41,7 +41,7 @@
 - **동작 모드** — 기본 웹 `PROMO_FREE_OPEN: true`(전체 무료 + `✨ 무료 체험 중` 배너) · `?paywall=1` 미리보기 잠금 · Android 앱(`__UNMYEONG_APP__` · `UnmyeongBilling` · UA `UnmyeongAndroid/19+`) 자동 페이월 + `UnmyeongBilling.purchase('unmyeong_reading_once')`.
 - **네이티브 계약 (v19.2 Android)** — `UnmyeongBilling.purchase(productId)` 는 소모품 구매 성공 시 `consumeAsync` 후 `onBillingResult({ok:true,type:'purchase',productId,consumed:true,purchaseToken,orderId})`. `restore()`/앱 시작 시 미소비 구매는 자동 `consumeAsync` 후 `{ok:true,type:'restore',...}`. 웹은 결제 직전 `unmyeong_pending_key_v20` 에 해금 키를 저장해 유실 시 복원한다(같은 `purchaseToken` 은 1회만 적립).
 - **검증** — Playwright 로컬 143/143 PASS(무료 웹 회귀 · `?paywall=1` KO 잠금 21존/12블라인드/45베일 — 베일 innerText 0·가격 문구 0·자물쇠 SVG 45 · 두루마리 5줄 선명+5클립 완주 · EN/JA/HI 한글 0 · Android 스텁: A 결제→해금·크레딧 1 → A 재조회 열림 → B 전환 블라인드 → 모달 보너스 버튼으로 B-C 무료 열기(크레딧 0) → 다른 조합 B-D 블라인드 → 궁합 결제 → 복원 · 가격 치환 · 콘솔 0). 스크린샷: `/workspace/downloads/unmyeong_v20_per_reading_modal.png` · `unmyeong_v20_en_per_reading.png` · `unmyeong_v20_clean_blind.png`(두루마리 열림 + 자물쇠만 있는 블라인드, 3,900 문구 0) · `unmyeong_v20_locked_*.png`. SW 캐시 `unmyeong-shell-v20-1` · `pro.css?v=3` · `pro.js?v=3`.
-- **커밋** — `main` (v20 `5501e7a` → v20.1 푸시).
+- **커밋** — `main` (`5501e7a` v20 → `0b97aa1` v20.1), GitHub Pages 라이브 반영 확인.
 
 ## v19 맛보기·블러 잠금 PRO 페이월 + 복채 3,900원 모달 + Play 앱서명 assetlinks (2026-12-28)
 
