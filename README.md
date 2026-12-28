@@ -28,6 +28,43 @@
 6. **신당 한 줄 문답 (`💬 질문` 탭)** — 한 줄 질문(최대 120자)을 실제 사주 원국(60갑자 일주·오행·십신·신살·11대 총운 점수·2027 월운·현재 대운)으로 즉시 풀이하는 **결정론 점사 Q&A**(`#tab-ask`, 서버 0원·오프라인). `💬 질문` 5번째 탭 + `내 사주` 4기둥 아래 「사주에 바로 물어보기」 점프 배너. 인기 질문 칩 8개, 4개국어 키워드 14개 의도 분류(계약·문서 / 사업·창업 / 이직·이동 / 금전·재물 / 애정·배우자 / 귀인·인맥 / 구설·다툼 / 건강·멘탈 / 학업·시험 / 여행·출장 / 가정·가족 / 2027 타이밍 / 성격·적성 / 종합), `사주 원국 기반 문답` 배지, 판정(🟢/🟡/🔴) + 핵심 결론 + 사주 근거·현실 풀이 4문장 + 주제별 2027 기회/조심 달 + 오늘의 한 줄 처방(DO), 최근 문답 기록 5건(세션 한정·새로고침 초기화). 같은 사주·같은 질문 = 항상 같은 답(`Math.random()` 0), 죽음·중병·형벌 단정 없음.
 7. **기본 세트** — `privacy.html`(KO/EN/JA/HI, 다온소프트·김기영·428-17-02859·kiyoung762@gmail.com), 면책 안내, PWA(`manifest.json` + `sw.js` v3, skipWaiting·clients.claim·구버전 캐시 삭제·코드 네트워크 우선).
 
+## v19 맛보기·블러 잠금 PRO 페이월 + 복채 3,900원 모달 + Play 앱서명 assetlinks (2026-12-28)
+
+- **확정 지시** — 기영님 `"운세를 간략하게 보여주고 전체보려면. 3900원 결제로 가자"`.
+- **① 무료 공개(맛보기)** — 10초 신당 오프닝 · 정밀 만세력(진태양시 −32분) 사주 원국 8글자 · 오행 5기운 레이더 · 점괘 카드 3장 · 오늘의 일진 · **성우 읽어주기 도입/일간 첫 2클립** · **11대 인생 총운 카드의 점수·한 줄 요약** · 2027 열두 달 달력 1~2월 · 대운 그래프 실루엣/현재 대운 요약 · 궁합 케미 점수·한 줄 요약 · 매운맛 **첫 한 방 팩폭(01)**.
+- **② PRO 잠금 (`unmyeong_pro_lifetime` · ₩3,900 1회 결제 · 평생 소장)** — `js/pro.js` + `pro.css` (기존 v15·v16·v17·v18 코드 무수정, 앱 라이프사이클 훅 3곳만 연결).
+  - **11대 인생 총운 상세 풀이**: 요약 점수 11칸·카드 헤드·한 줄(`.fc-insight`)은 선명, 본문(`.fc-deep/.fc-dodont/.fc-advice`)은 `blur(6px)` + PRO 베일(`전체 풀이 보기` CTA). `11대 운세 전체 펼치기` 클릭 → PRO 모달.
+  - **2027 정미년 열두 달 달력**: 1~2월 무료 열림, 3~12월은 헤드(월·점수·배지)만 보이고 본문 `blur(5px)` + 월별 PRO 베일. 잠긴 달 탭/CTA → PRO 모달.
+  - **10년 대운 그래프 상세 해설**: 그래프 SVG 실루엣·현재 대운 요약(`.dd-top/.dd-favor`) 무료, `#dayunDeepCard .dd-grid`·`#dgDetail`·삼재/아홉수/귀인 타임라인 해설(`.dg-tl-desc/.tl-stages/.tl-up`) 블러 + 베일. 그래프 점(`[data-dg-idx]`) 클릭 → PRO 모달.
+  - **2인 궁합 상세 분석**: 케미 점수·한 줄(`.compat-band`)·5각 레이더 무료, `.bond-top` 아래 상세(`.bond-analysis`·`#compatDeepCard`·좋은 점/조심할 점/역린·궁합 카드 저장) 전부 블러 + 베일.
+  - **매운맛 팩트폭격**: `#roastHero` + 성격 팩트폭격 01 한 방만 무료, 02~05·TOP5·고집/피곤/단점·연애·종합 진단서 블러 + 베일. 저장 버튼 → PRO 모달.
+  - **성우 풀이**: 두루마리 1·2줄(도입·일간) 선명, 3~5줄(보완 기운·2027·마무리) `blur(5px)` + `🔒 PRO` 칩. 재생하면 둘째 클립이 끝난 **숨 고르기(breath) 순간에 자동 정지**하고 PRO 모달을 연다(셋째 클립 재생 0).
+  - **포스터 PNG 저장** (`#v18PosterBtn`·`#posterBtn`·`#pngBtn`·`#pngBtn2`·`#pngBothBtn`·`#roastPngBtn`·`#roastSaveBtn`·`[data-v15-act="compat-card-save"]`·`[data-vlt-act="card-save"]`) 클릭 → PRO 모달.
+  - **사주함 2명 이상 추가**: 1명까지는 무료 저장, 2명째 `추가`(또는 저장 제출) → PRO 모달(`data-reason="vault"`). 편집·불러오기·삭제는 허용.
+- **③ PRO 결제 모달 (블랙·와인·로열골드 고정 톤)** — `#proModal` `role="dialog"` · Esc/배경 클릭/닫기 버튼으로 닫힘.
+  - 헤더: KO `복채 한 번으로 내 운명 평생 보기` / EN `Unlock Your Full Destiny Forever` / JA `生涯プレミアム解除` / HI `आजीवन पूर्ण फल अनलॉक करें` (**EN/JA/HI 한글 0글자**).
+  - 가격 배지: `₩3,900 · 1회 결제 평생 소장` — Play Billing `formattedPrice`가 오면 `UnmyeongPro.onPrice('₩3,900')`/`getProductDetails` 로 배지·버튼 문구를 동적 치환.
+  - 혜택 4줄 + 1차 버튼 `복채 3,900원으로 전체 보기` + `구매 복원` + `지금은 맛보기만 볼게요` 닫기 버튼.
+- **④ 동작 모드 (`js/pro.js`)** — `PROMO_FREE_OPEN` 은 `true` 그대로.
+  - **기본 웹(GitHub Pages)**: 전체 기능 무료 유지 + 결과 화면 맨 위에 슬림 배너 `✨ 무료 체험 중 — 모든 운세가 열려 있습니다`(EN/JA/HI 현지화).
+  - **웹 미리보기 `?paywall=1`**: 기영님이 폰 브라우저에서 실제 3,900원 맛보기·블러 잠금 화면을 그대로 체험. 구매/복원을 누르면 결제 없이 `미리보기 모드 — 실제 결제는 플레이 스토어 앱에서 진행됩니다.` 안내. `?paywall=0` 은 강제 해제(QA용).
+  - **Android 앱 WebView**: `window.__UNMYEONG_APP__ === true` 또는 `window.UnmyeongBilling` 또는 UA `UnmyeongAndroid/19+` 이면 쿼리 없이도 자동 페이월 ON. (기존 v18.1 앱 UA `UnmyeongAndroid/18.1.0` 은 결제 브릿지가 없으므로 잠그지 않는다.)
+  - 출시 후 웹 유료 전환 시 `js/app.js` 의 `PROMO_FREE_OPEN: false` 한 줄이면 웹에서도 페이월 ON.
+- **⑤ v19.1 Android Play Billing 브릿지 계약 (다음 `.aab` 빌드에서 그대로 연결)**
+  - 페이지 로드 전 주입: `webView.evaluateJavascript("window.__UNMYEONG_APP__ = true;", null)` + `webView.addJavascriptInterface(billingBridge, "UnmyeongBilling")`.
+  - `window.UnmyeongBilling.getProductDetails('unmyeong_pro_lifetime')` → JSON 문자열 `{productId, formattedPrice, title}` (선택: 가격 동적 반영).
+  - `window.UnmyeongBilling.purchase('unmyeong_pro_lifetime')` → Play Billing 구매창(`launchBillingFlow`) 호출. (void)
+  - `window.UnmyeongBilling.restore()` → 기존 구매 조회(`queryPurchasesAsync`). (void)
+  - 네이티브 → 웹 콜백: `webView.evaluateJavascript("window.UnmyeongPro.onBillingResult(" + JSONObject(result).toString() + ")", null)` — JS 객체도 그대로 전달 가능(예: `window.UnmyeongPro.onBillingResult({ok:true,type:'purchase',productId:'unmyeong_pro_lifetime',purchaseToken:'...',formattedPrice:'₩3,900'})`).
+    - 성공 `{ok:true, type:'purchase'|'restore'}` / 취소 `{ok:false, cancelled:true, code:'USER_CANCELED'}` / 복원 없음 `{ok:false, restored:false, code:'NO_PURCHASE'}` / 실패 `{ok:false, code, message}`.
+  - JS 측: 성공 시 `localStorage.unmyeong_pro_v19='1'` 저장(평생 소장) → 잠금 DOM 전부 제거·새로고침 후에도 유지, `PRO가 열렸습니다` 토스트. 가격 갱신은 `UnmyeongPro.onPrice('₩3,900')`.
+  - 인앱 상품 ID: `unmyeong_pro_lifetime` (단건 · 평생 소장 · ₩3,900).
+- **⑥ `.well-known/assetlinks.json` 갱신** — 기존 업로드 키 SHA-256 에 더해 Play 앱 서명 키 인증서 SHA-256 `48:E2:9E:B4:EA:2E:55:23:F2:21:61:28:C6:AA:33:ED:B4:7C:7A:8F:64:43:EC:CE:95:5F:A3:A8:D3:B8:5C:03` 추가(2개).
+- **⑦ 100% 보존** — 성우 MP3 75개(1바이트 변경 0) · v18.1 통합 두루마리 · v18 시네마틱 4종 · v17 10초 신당 영상 · v16 · v15 · 4개국 · `PROMO_FREE_OPEN: true`.
+- 커밋: `sw.js` 캐시 `unmyeong-shell-v19`(pro.css v1 · pro.js v1 · app.js v14 추가), `index.html`(pro.css v1 · pro.js v1 · app.js v14), `js/app.js`(v14, UnmyeongPro 훅 3곳), `js/pro.js`·`pro.css` 신규, `.well-known/assetlinks.json`.
+- QA(로컬): v19 **107/107 PASS** (모바일 390×844 · 무료 웹 전 기능 회귀 · `?paywall=1` 잠금 16영역/베일 26 · 성우 첫 2클립 후 자동 정지 · 11대 총운·달력·대운·궁합·매운맛·포스터/사주함 가로채기 · 모달 KO/EN/JA/HI 한글 0 · Android 앱+결제/취소/복원/가격 치환 · 콘솔/외부요청 0).
+- 스크린샷: `/workspace/downloads/unmyeong_v19_teaser_blur.png` · `unmyeong_v19_paywall_modal.png` · `unmyeong_v19_en_paywall.png` (+ `unmyeong_v19_scroll_teaser.png`)
+
 ## v18.1 성우 음성 + 한지 두루마리 한 장 통합 (2026-12-28)
 
 - **피드백 연쇄** — 기영님 `"성우음성풀이하고 한지두루마리 합쳐줘 같은내용"` → `"그리고 성우음성안내지워쥐고"` → `"한지를 읽어주는타입"` → `"한지누르고 읽어주기 누르면 읽어주게"` → `"마이크표시만둬도 되겠다"`.

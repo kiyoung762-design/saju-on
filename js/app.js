@@ -326,6 +326,7 @@
     if (window.UnmyeongV16) window.UnmyeongV16.setTheme(lang);
     if (window.UnmyeongV17) window.UnmyeongV17.onLang(lang);
     if (window.UnmyeongV18) window.UnmyeongV18.onLang(lang);
+    if (window.UnmyeongPro) window.UnmyeongPro.onLang(lang);
     if (state.chart) {
       renderResult();
       if (state.view === 'result') stampSeal(true);
@@ -475,6 +476,7 @@
     state.view = 'input';
     if (window.UnmyeongV17) window.UnmyeongV17.onLeave();
     if (window.UnmyeongV18) window.UnmyeongV18.onLeave();
+    if (window.UnmyeongPro) window.UnmyeongPro.onLeave();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     window.scrollTo(0, 0);
@@ -526,6 +528,7 @@
     if (window.UnmyeongV16) window.UnmyeongV16.onRender();
     if (window.UnmyeongV17) window.UnmyeongV17.onRender(c, state.lang);
     if (window.UnmyeongV18) window.UnmyeongV18.onRender(c, state.lang);
+    if (window.UnmyeongPro) window.UnmyeongPro.onRender(c, state.lang);
   }
 
   function calText(c) {

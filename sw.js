@@ -4,15 +4,17 @@
    코드(HTML/CSS/JS)는 네트워크 우선, 이미지·아이콘은 캐시 우선.
    v17: 오프닝 실사 영상(약 10초·720×1280·약 3MB·+faststart)·4개국 도입 mp3·K사주 부제.
    v18.1: 성우 음성 + 한지 두루마리를 한 장(#v18ScrollCard)으로 통합 — 슬림 마이크 버튼 + ♀/♂ 토글, 문장 탭 선택.
+   v19: 맛보기(간략 요약·점수) + 블러 잠금(PRO) + 복채 3,900원 결제 모달 + Play 앱 서명 assetlinks 갱신.
    v18: 100% 성우 MP3 클립(로봇 TTS 0% · 4개국 75클립 24kHz 모노 64kbps -17 LUFS) 음성 풀이,
         한지 두루마리 붓글씨 · 오행 5기운 레이더 · 점괘 카드 3장 · 내 사주 포스터(1080×1920 PNG).
         영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다(성우 mp3 미캐시). */
-const CACHE = 'unmyeong-shell-v18-1';
+const CACHE = 'unmyeong-shell-v19';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
   './styles.css?v=17',
+  './pro.css?v=1',
   './manifest.json',
   './vendor/lunar.js',
   './js/saju.js?v=7',
@@ -59,7 +61,8 @@ const FILES = [
   './js/v18.ja.js?v=2',
   './js/v18.hi.js?v=2',
   './js/v18.js?v=2',
-  './js/app.js?v=13',
+  './js/app.js?v=14',
+  './js/pro.js?v=1',
   './assets/og-cover.jpg',
   './assets/splash-bg.jpg',
   './assets/splash-wide.jpg',

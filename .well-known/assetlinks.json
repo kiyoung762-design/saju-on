@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.daonsoft.unmyeong",
       "sha256_cert_fingerprints": [
-        "84:02:97:28:95:3A:9E:D7:0E:94:F2:7A:5B:50:2B:EA:E4:25:F7:BD:0D:F2:AB:11:01:8D:74:1B:8A:A0:A7:5E"
+        "84:02:97:28:95:3A:9E:D7:0E:94:F2:7A:5B:50:2B:EA:E4:25:F7:BD:0D:F2:AB:11:01:8D:74:1B:8A:A0:A7:5E",
+        "48:E2:9E:B4:EA:2E:55:23:F2:21:61:28:C6:AA:33:ED:B4:7C:7A:8F:64:43:EC:CE:95:5F:A3:A8:D3:B8:5C:03"
       ]
     }
   }
