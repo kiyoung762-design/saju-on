@@ -13,6 +13,17 @@
   var LS_GEO = 'unmyeong_geo_v1';
   var LS_GEO_SRC = 'unmyeong_geo_src_v1';
 
+  /* ============================================================
+     앱 설정 — 3개 앱(세모판·서식왕·운명) 통일 원칙
+     PROMO_FREE_OPEN : 홍보·테스트 기간 «전체 무료 오픈» 스위치
+       · true  → 지금처럼 모든 기능을 무료로 개방한다 (현재 상태)
+       · false → 출시 때 유료/구독 모드로 전환한다. 운명은 현재 별도 유료 잠금 기능이 없으므로,
+                 이후 구독·프리미엄 기능을 붙일 때 이 플래그로 잠금을 켜고 끈다.
+     ============================================================ */
+  var CONFIG = window.UNMYEONG_CONFIG = window.UNMYEONG_CONFIG || {
+    PROMO_FREE_OPEN: true
+  };
+
   var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input', roastMode: 'roast' };
   var geo = { region: 'global', src: 'lang', mode: 'auto', locating: false, lastErr: null, savedRegion: null, savedSrc: null };
 
@@ -313,6 +324,7 @@
     if (window.UnmyeongSound) syncSoundUi();
     if (V15 && V15.onLang) V15.onLang();
     if (window.UnmyeongV16) window.UnmyeongV16.setTheme(lang);
+    if (window.UnmyeongV17) window.UnmyeongV17.onLang(lang);
     if (state.chart) {
       renderResult();
       if (state.view === 'result') stampSeal(true);
@@ -460,6 +472,7 @@
   }
   function showInput() {
     state.view = 'input';
+    if (window.UnmyeongV17) window.UnmyeongV17.onLeave();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
     window.scrollTo(0, 0);
@@ -509,6 +522,7 @@
     bindFortunes();
     switchTab(state.tab);
     if (window.UnmyeongV16) window.UnmyeongV16.onRender();
+    if (window.UnmyeongV17) window.UnmyeongV17.onRender(c, state.lang);
   }
 
   function calText(c) {
@@ -3525,6 +3539,7 @@
 
   /* ======================= INIT ======================= */
   function init() {
+    try { document.documentElement.setAttribute('data-promo-free', CONFIG.PROMO_FREE_OPEN ? '1' : '0'); } catch (e) {}
     var savedLang = null;
     try { savedLang = localStorage.getItem(LS_LANG); } catch (e) {}
     if (LANGS.indexOf(savedLang) < 0) savedLang = null;
@@ -3733,6 +3748,7 @@
   else init();
 
   window.UnmyeongApp = {
+    config: CONFIG,
     getState: function () { return state; },
     lifeScores: lifeScores,
     switchTab: switchTab,

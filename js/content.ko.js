@@ -2,11 +2,11 @@
 window.UNMYEONG_DATA = window.UNMYEONG_DATA || {};
 window.UNMYEONG_DATA.ko = {
   meta: {
-    title: '운명 — 사주팔자', sub: '사주팔자 · 命', tagline: '네 기둥에 새겨진 운명을 읽다',
+    title: '운명 — K사주 · 사주팔자', sub: 'K사주 · 사주팔자 · 命', tagline: '네 기둥에 새겨진 운명을 읽다',
     htmlLang: 'ko'
   },
   ui: {
-    appName: '운명', appHanja: '運命',
+    appName: '운명', appHanja: '運命', brandSub: 'K사주', introKsub: 'K사주 · 사주팔자',
     introBtn: '운명 확인하기 →',
     introHint: '화면을 눌러도 시작합니다',
     introTitle: '운 명',

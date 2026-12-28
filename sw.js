@@ -1,13 +1,16 @@
 /* 운명(運命) 서비스 워커 — 앱 껍데기와 이미지·만세력 엔진을 캐시해 오프라인에서도 열린다.
    생년월일시와 저장한 사주는 이 기기의 브라우저(localStorage)에만 있고 서버로 보내지 않는다.
    새 버전은 즉시 활성화(skipWaiting + clients.claim)하고 구버전 캐시를 지운다.
-   코드(HTML/CSS/JS)는 네트워크 우선, 이미지·아이콘은 캐시 우선. */
-const CACHE = 'unmyeong-shell-v16';
+   코드(HTML/CSS/JS)는 네트워크 우선, 이미지·아이콘은 캐시 우선.
+   v17: 오프닝 실사 영상(약 10초·720×1280·약 3MB·+faststart)·4개국 점술인 도입 mp3·
+        음성 풀이(Web Speech)·K사주 부제.
+        영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다. */
+const CACHE = 'unmyeong-shell-v17';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
-  './styles.css?v=14',
+  './styles.css?v=15',
   './manifest.json',
   './vendor/lunar.js',
   './js/saju.js?v=7',
@@ -44,7 +47,12 @@ const FILES = [
   './js/v16.ja.js?v=1',
   './js/v16.hi.js?v=1',
   './js/v16.js?v=1',
-  './js/app.js?v=11',
+  './js/v17.ko.js?v=1',
+  './js/v17.en.js?v=1',
+  './js/v17.ja.js?v=1',
+  './js/v17.hi.js?v=1',
+  './js/v17.js?v=1',
+  './js/app.js?v=12',
   './assets/og-cover.jpg',
   './assets/splash-bg.jpg',
   './assets/splash-wide.jpg',
@@ -62,7 +70,8 @@ const FILES = [
   './assets/icon-512-maskable.png',
   './assets/apple-touch-icon.png',
   './assets/favicon.png',
-  './assets/favicon-32.png'
+  './assets/favicon-32.png',
+  './assets/opening/poster.jpg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -100,6 +109,12 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
+
+  /* v17: 영상·음성(media)과 Range(부분 요청)는 서비스 워커 캐시를 우회 — 스트리밍·구간 요청 보호 */
+  let hasRange = false;
+  try { hasRange = !!req.headers.get('range'); } catch (err) {}
+  if (hasRange || req.destination === 'video' || req.destination === 'audio' || /\.(mp4|webm|m4v|mov|mp3|ogg|wav)$/i.test(path)) return;
+
   const isCode = req.mode === 'navigate' || req.destination === 'document' || req.destination === 'script' ||
     req.destination === 'style' || req.destination === 'worker' ||
     /\.(html|css|js|json)$/.test(path) || path.endsWith('/');

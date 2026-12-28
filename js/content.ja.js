@@ -2,11 +2,11 @@
 window.UNMYEONG_DATA = window.UNMYEONG_DATA || {};
 window.UNMYEONG_DATA.ja = {
   meta: {
-    title: '運命 — 四柱推命', sub: '四柱推命 · 命', tagline: '四つの柱に刻まれた運命を読む',
+    title: '運命 — K四柱 · 四柱推命', sub: 'K四柱 · 四柱推命 · 命', tagline: '四つの柱に刻まれた運命を読む',
     htmlLang: 'ja'
   },
   ui: {
-    appName: '運命', appHanja: '運命',
+    appName: '運命', appHanja: '運命', brandSub: 'K四柱', introKsub: 'K四柱 · 四柱推命',
     introBtn: '運命を見る →',
     introHint: '画面をタップしても始まります',
     introTitle: '運 命',

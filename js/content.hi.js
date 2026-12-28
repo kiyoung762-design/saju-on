@@ -2,11 +2,11 @@
 window.UNMYEONG_DATA = window.UNMYEONG_DATA || {};
 window.UNMYEONG_DATA.hi = {
   meta: {
-    title: 'नियति — K-Four Pillars (भाग्य के चार स्तंभ)', sub: 'चार स्तंभ · भाग्य', tagline: 'अपने चार स्तंभों में लिखा भाग्य पढ़ें',
+    title: 'नियति — K-साजू · भाग्य के चार स्तंभ', sub: 'K-साजू · चार स्तंभ · भाग्य', tagline: 'अपने चार स्तंभों में लिखा भाग्य पढ़ें',
     htmlLang: 'hi'
   },
   ui: {
-    appName: 'नियति', appHanja: '運命',
+    appName: 'नियति', appHanja: '運命', brandSub: 'K-साजू', introKsub: 'K-साजू · चार स्तंभ',
     introBtn: 'अपना भाग्य देखें →',
     introHint: 'शुरू करने के लिए स्क्रीन पर टैप करें',
     introTitle: 'नियति',

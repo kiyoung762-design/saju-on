@@ -2,11 +2,11 @@
 window.UNMYEONG_DATA = window.UNMYEONG_DATA || {};
 window.UNMYEONG_DATA.en = {
   meta: {
-    title: 'Unmyeong — K-Four Pillars of Destiny', sub: 'K-Four Pillars · Destiny', tagline: 'Read the destiny carved in your four pillars',
+    title: 'Unmyeong — K-Saju · Four Pillars of Destiny', sub: 'K-Saju · Four Pillars · Destiny', tagline: 'Read the destiny carved in your four pillars',
     htmlLang: 'en'
   },
   ui: {
-    appName: 'Unmyeong', appHanja: '運命',
+    appName: 'Unmyeong', appHanja: '運命', brandSub: 'K-Saju', introKsub: 'K-Saju · Four Pillars',
     introBtn: 'Reveal My Destiny →',
     introHint: 'Tap anywhere to begin',
     introTitle: 'F A T E',

@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>운명 — 사주팔자</title>
-<meta name="description" content="운명(運命) — 생년월일시로 사주팔자 원국·오행·대운을 풀고 2027 정미년과 오늘의 기운까지 읽는 K-Four Pillars 사주 웹앱. 무료 · 가입 0 · 광고 0 · 서버 전송 0.">
+<title>운명 — K사주 · 사주팔자</title>
+<meta name="description" content="운명(運命) K사주 — 생년월일시로 사주팔자 원국·오행·대운을 풀고 2027 정미년과 오늘의 기운까지 읽는 K사주 사주 웹앱. 4개국 점술인 음성 풀이 · 무료 · 가입 0 · 광고 0 · 서버 전송 0.">
 <meta name="theme-color" content="#06040A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운명">
-<meta property="og:title" content="운명 — 사주팔자 · K-Four Pillars">
-<meta property="og:description" content="네 기둥에 새겨진 운명을 읽다. 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합.">
+<meta property="og:title" content="운명 — K사주 · 사주팔자">
+<meta property="og:description" content="네 기둥에 새겨진 운명을 읽다. K사주 · 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합 · 점술인 음성 풀이.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kiyoung762-design.github.io/saju-on/">
 <meta property="og:site_name" content="운명 運命">
@@ -22,15 +22,15 @@
 <meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="운명(運命) 영화 포스터 표지 — 남 좋은 일만 하다 내 몫 다 놓친다 · 사주팔자 · 2027 · 궁합">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="운명 — 사주팔자 · K-Four Pillars">
-<meta name="twitter:description" content="네 기둥에 새겨진 운명을 읽다. 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합.">
+<meta name="twitter:title" content="운명 — K사주 · 사주팔자">
+<meta name="twitter:description" content="네 기둥에 새겨진 운명을 읽다. K사주 · 사주 원국 · 오행 밸런스 · 대운 · 2027 정미년 · 오늘의 운세 · 궁합 · 점술인 음성 풀이.">
 <meta name="twitter:image" content="https://kiyoung762-design.github.io/saju-on/assets/og-cover.jpg">
 <meta name="twitter:image:alt" content="운명(運命) 영화 포스터 표지">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=14">
+<link rel="stylesheet" href="./styles.css?v=15">
 <link rel="preload" as="image" href="./assets/splash-bg.jpg" media="(orientation: portrait)">
 <link rel="preload" as="image" href="./assets/splash-wide.jpg" media="(orientation: landscape)">
 </head>
@@ -38,6 +38,19 @@
 <div class="aura-fx" aria-hidden="true"></div>
 <canvas id="v16Bg" class="v16-bg" aria-hidden="true"></canvas>
 <div id="v16RippleLayer" class="v16-ripple-layer" aria-hidden="true"></div>
+
+<!-- ================= v17 10초 실사 신당 오프닝 영상 (세션 1회 · ?opening=1 다시 보기) ================= -->
+<div id="v17Opening" class="v17-opening" role="dialog" aria-modal="true" aria-label="운명 — 신당 문이 열리는 오프닝 영상" hidden>
+  <video id="v17OpeningVideo" class="v17-opening-video" autoplay muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  <div class="v17-opening-shade" aria-hidden="true"></div>
+  <div class="v17-opening-title" id="v17OpeningTitle">
+    <span class="v17-ot-hanja" aria-hidden="true">運命</span>
+    <p class="v17-ot-main" id="v17OpeningTitleMain">운명 · K사주</p>
+    <i class="v17-ot-rule" aria-hidden="true"></i>
+    <p class="v17-ot-sub" id="v17OpeningTitleSub">신당의 문이 열린다 — K사주가 그대의 팔자를 읽는다</p>
+  </div>
+  <button type="button" class="v17-opening-skip" id="v17OpeningSkip" aria-label="건너뛰기">건너뛰기 <span aria-hidden="true">›</span></button>
+</div>
 
 <!-- ================= FULLSCREEN INTRO COVER ================= -->
 <div id="introCover" class="intro-cover" role="dialog" aria-modal="true" aria-label="운명 표지">
@@ -52,6 +65,7 @@
   <div class="intro-cover-inner">
     <p class="intro-hanja" aria-hidden="true"><i></i><span>運命</span><i></i></p>
     <div class="intro-bottom">
+      <p class="intro-ksub" data-i18n="introKsub">K사주 · 사주팔자</p>
       <p class="intro-title" data-i18n="introTitle">운 명</p>
       <p class="intro-tagline" data-i18n="introTagline">남 좋은 일만 하다 내 몫 다 놓친다.</p>
       <button type="button" class="intro-start" id="introStart"><span data-i18n="introBtn">운명 확인하기 →</span></button>
@@ -74,7 +88,10 @@
           <rect x="33.5" y="33.5" width="10.5" height="10.5" rx="2" fill="currentColor" fill-opacity=".92"/>
         </svg>
       </span>
-      <span class="brand-name" data-i18n="appName">운명</span>
+      <span class="brand-text">
+        <span class="brand-name" data-i18n="appName">운명</span>
+        <span class="brand-sub" data-i18n="brandSub">K사주</span>
+      </span>
       <span class="brand-hanja" aria-hidden="true">運命</span>
     </a>
     <div class="top-right">
@@ -273,6 +290,11 @@
 <script src="./js/v16.ja.js?v=1"></script>
 <script src="./js/v16.hi.js?v=1"></script>
 <script src="./js/v16.js?v=1"></script>
-<script src="./js/app.js?v=11"></script>
+<script src="./js/v17.ko.js?v=1"></script>
+<script src="./js/v17.en.js?v=1"></script>
+<script src="./js/v17.ja.js?v=1"></script>
+<script src="./js/v17.hi.js?v=1"></script>
+<script src="./js/v17.js?v=1"></script>
+<script src="./js/app.js?v=12"></script>
 </body>
 </html>
