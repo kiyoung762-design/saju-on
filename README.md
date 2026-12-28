@@ -136,10 +136,12 @@ js/v15.js            v15 만세력 정밀도·오늘의 일진/길일 달력·�
 js/v15.ko/en/ja/hi.js v15 4개국어 UI·콘텐츠 팩
 js/v16.js            v16 시네마틱 애니메이션 4종 (신당 문 열림 오프닝·8글자 리빌·그래프/붉은 실 IO 트리거·4개국 배경 Canvas·터치 파동)
 js/v16.ko/en/ja/hi.js v16 4개국어 오프닝 문구 팩
-js/v17.js            v17 10초 실사 신당 오프닝 영상·4개국 점술인 음성 풀이(이름 TTS→도입 mp3→결과 TTS)·K사주
-js/v17.ko/en/ja/hi.js v17 4개국어 오프닝/음성 문구·낭독 대본 템플릿 팩
+js/v17.js            v17→v18 10초 실사 신당 오프닝 영상·100% 성우 MP3 음성 풀이(클립 15종 체인·남→여/여→남 성우)·K사주
+js/v17.ko/en/ja/hi.js v17 4개국어 오프닝/성우 음성 문구·클립 15종 대본·태그 팩
+js/v18.js            v18 연출 4종 (한지 두루마리 붓글씨·오행 5기운 레이더·점괘 카드 3장·내 사주 포스터 1080×1920 PNG)
+js/v18.ko/en/ja/hi.js v18 4개국어 연출 팩 (두루마리·레이더·카드·포스터 문구)
 assets/opening/      10초 신당 오프닝 영상 shrine.mp4 (+faststart) · poster.jpg
-assets/voice/        4개국 성우급 도입 음성 intro-{ko,en,ja,hi}.mp3
+assets/voice/        성우 MP3 클립 75개 — ko-f·ko-m·en·ja·hi 각 15개 (24kHz 모노 64kbps · -17 LUFS)
 js/sound.js          Web Audio 엠비언트 사운드·낙관/공 효과음
 vendor/lunar.js      lunar-javascript v1.7.9 (MIT)
 assets/hero-*.jpg    언어별 히어로 이미지 (+아이콘)
