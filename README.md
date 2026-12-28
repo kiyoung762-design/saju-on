@@ -62,7 +62,7 @@
 - **⑥ `.well-known/assetlinks.json` 갱신** — 기존 업로드 키 SHA-256 에 더해 Play 앱 서명 키 인증서 SHA-256 `48:E2:9E:B4:EA:2E:55:23:F2:21:61:28:C6:AA:33:ED:B4:7C:7A:8F:64:43:EC:CE:95:5F:A3:A8:D3:B8:5C:03` 추가(2개).
 - **⑦ 100% 보존** — 성우 MP3 75개(1바이트 변경 0) · v18.1 통합 두루마리 · v18 시네마틱 4종 · v17 10초 신당 영상 · v16 · v15 · 4개국 · `PROMO_FREE_OPEN: true`.
 - 커밋: `sw.js` 캐시 `unmyeong-shell-v19`(pro.css v1 · pro.js v1 · app.js v14 추가), `index.html`(pro.css v1 · pro.js v1 · app.js v14), `js/app.js`(v14, UnmyeongPro 훅 3곳), `js/pro.js`·`pro.css` 신규, `.well-known/assetlinks.json`.
-- QA(로컬): v19 **107/107 PASS** (모바일 390×844 · 무료 웹 전 기능 회귀 · `?paywall=1` 잠금 16영역/베일 26 · 성우 첫 2클립 후 자동 정지 · 11대 총운·달력·대운·궁합·매운맛·포스터/사주함 가로채기 · 모달 KO/EN/JA/HI 한글 0 · Android 앱+결제/취소/복원/가격 치환 · 콘솔/외부요청 0).
+- QA(로컬): v19 **107/107 PASS** (모바일 390×844 · 무료 웹 전 기능 회귀 · `?paywall=1` 잠금 16영역/베일 26 · 성우 첫 2클립 후 자동 정지 · 11대 총운·달력·대운·궁합·매운맛·포스터/사주함 가로채기 · 모달 KO/EN/JA/HI 한글 0 · Android 앱+결제/취소/복원/가격 치환 · 콘솔/외부요청 0). QA(라이브): v19 **110/110 PASS** (라이브 HTTP 200 5종: `/` · `pro.css?v=1` · `js/pro.js?v=1` · `sw.js` `unmyeong-shell-v19` · `.well-known/assetlinks.json` Play 앱서명 키 포함).
 - 스크린샷: `/workspace/downloads/unmyeong_v19_teaser_blur.png` · `unmyeong_v19_paywall_modal.png` · `unmyeong_v19_en_paywall.png` (+ `unmyeong_v19_scroll_teaser.png`)
 
 ## v18.1 성우 음성 + 한지 두루마리 한 장 통합 (2026-12-28)
