@@ -1,5 +1,5 @@
 /* ============================================================
-   운명(運命) v19 — 맛보기 + 블러 잠금(PRO) + 복채 결제 모달
+   운명(運命) v20 — 건당 복채(₩3,900) + 프로필별 블러 잠금 + 궁합 1회 무료 보너스
    블랙 · 와인 · 로열골드 고급 톤 (4개국 공통)
    ============================================================ */
 
@@ -107,6 +107,15 @@
 }
 .pro-voice-k{font-size:11.5px;font-weight:800;color:#F3E2BE;line-height:1.4}
 
+/* ---------- 카드 전체 블라인드 (v20) — 자식 이동 없이 blur + 베일 오버레이 + 높이 제한 ---------- */
+.pro-blind{position:relative;overflow:hidden}
+.pro-blind > *:not(.pro-veil){
+  filter:blur(7px) saturate(.72);opacity:.5;
+  pointer-events:none;user-select:none;-webkit-user-select:none;
+}
+.pro-blind > .pro-veil{position:absolute;inset:0;z-index:6}
+.pro-blind > .pro-veil.pro-veil-card{background:linear-gradient(180deg,rgba(7,4,10,.06) 0%,rgba(24,8,16,.62) 46%,rgba(10,4,8,.95) 100%)}
+
 /* ---------- 잠금 클릭 안내 (클릭 시 모달) ---------- */
 .pro-click-lock{position:relative}
 
@@ -154,6 +163,16 @@
   font-size:clamp(20px,5.6vw,24px);font-weight:800;line-height:1.32;letter-spacing:-.01em;
   color:#FFF6E4;text-wrap:balance;
   text-shadow:0 2px 18px rgba(0,0,0,.6);
+}
+.pro-m-promo{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:12px auto 0;padding:11px 12px;border-radius:15px;
+  font-size:13.5px;font-weight:900;line-height:1.38;letter-spacing:-.01em;text-wrap:balance;
+  color:#FFF4D6;
+  background:linear-gradient(135deg,#9A182B 0%,#5E1022 46%,#2A0913 100%);
+  border:1.5px solid #F6C84C;
+  box-shadow:0 0 0 3px rgba(246,200,76,.14), 0 14px 32px -16px rgba(239,51,64,.95), inset 0 1px 0 rgba(255,236,180,.32);
+  text-shadow:0 1px 10px rgba(0,0,0,.5);
 }
 .pro-m-price{
   display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;
