@@ -38,7 +38,7 @@
 - **🃏 재물·연애·건강 점괘 카드 3장 (`#v18DeckCard`)** — 금박 문양(占 · 財/緣/康) 뒷면 → 탭하면 `rotateY(180deg)` 3D 플립 + 금빛 스파크 8개. 2027 정미년 재물운·연애/인연운·건강/컨디션운(실제 2027 영역 점수 38~96 · 레벨 64/50) + `groups.money/love` · `detail.y27.areas.health[level]` 한 줄 공개 · `모두 뒤집기/모두 덮기`.
 - **🎴 내 사주 포스터 1080×1920 PNG (`#v18PosterCard` + `#v18PosterModal`)** — 순수 Canvas API(서버 0원): 블랙·와인·로열골드·붉은 낙관 `命` 영화 포스터급. 상단 `운명 · K사주` · `{이름}님의 사주 원국` · 메타, 사주 8글자 카드, 일주 캐릭터, 오행 바, 2027 정미년 점수 + 한 줄 총평, 매운맛 한 줄, 우하단 낙관 命. 미리보기 모달 + `⬇ 이미지 저장 (PNG)` + `📤 공유하기`(Web Share files 지원 시 파일 공유, 미지원 시 다운로드 안내). 4개국 테마 색 · 외부 URL 0.
 - `prefers-reduced-motion` 존중(애니메이션 없이 즉시 완료). v17 오프닝 영상 · `PROMO_FREE_OPEN` · v16 시네마틱 4종 · v15 만세력·11대 총운·궁합 전부 보존.
-- 커밋: `sw.js` 캐시 `unmyeong-shell-v18`, `styles.css?v=16`, `v17.js?v=2`(+ v17.{ko,en,ja,hi}.js v2), `v18.js?v=1`(+ v18.{ko,en,ja,hi}.js v1), `app.js?v=13`. QA: v18 **142/142 PASS** · v16 회귀 **159/159 PASS** · v15 회귀 **308/308 PASS** (모바일 390×844 · KO/EN/JA/HI 본문 한글 0 · 남→여 / 여→남 성우 URL 실제 검증 · Canvas 포스터 PNG 실픽셀 검증).
+- 커밋: `sw.js` 캐시 `unmyeong-shell-v18`, `styles.css?v=16`, `v17.js?v=2`(+ v17.{ko,en,ja,hi}.js v2), `v18.js?v=1`(+ v18.{ko,en,ja,hi}.js v1), `app.js?v=13`. QA(라이브): v18 **144/144 PASS** · v16 회귀 **163/163 PASS** · v15 회귀 **312/312 PASS** / QA(로컬): v18 142/142 · v16 159/159 · v15 308/308 (모바일 390×844 · KO/EN/JA/HI 본문 한글 0 · 남→여 / 여→남 성우 URL 실제 검증 · Canvas 포스터 PNG 실픽셀 검증).
 
 ## v17 10초 신당 오프닝 영상 · 4개국 점술인 음성 풀이 · K사주 (2026-12-28)
 
