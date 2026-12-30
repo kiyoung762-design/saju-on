@@ -1,10 +1,14 @@
 /* ============================================================
-   운명(運命) v20.5.2 — 조선 천문도 · 금박 패철(風水羅經) 아우라
-   ① 결과 등장: 헤더/두루마리 카드 '뒤' 배경에서 극세 금박 헤어라인의
+   운명(運命) v20.5.3 — 조선 천문도 · 금박 패철(風水羅經) 아우라
+   ① 첫 화면(표지 · 입력 화면): 표지(#introCover) 배경(신당 이미지 · 어두운 비네팅) '위',
+      표지 타이틀·입력 카드·CTA 버튼 '뒤'(z-index 0 · pointer-events none)에서 같은 천문도가
+      바깥 21s 순회전 · 안쪽 29s 역회전으로 천천히 돌아간다.
+      → 표지가 걷히면 같은 자리·같은 회전 위상의 입력 화면 아우라(#v205InputAura)가 뒤에서 이어받는다(끊김 없는 교차).
+   ② 결과 등장: 헤더/두루마리 카드 '뒤' 배경에서 극세 금박 헤어라인의
       천문도(동심원 · 24절기 눈금 · 12지지 · 별자리 · 木火土金水)가 아주 느리게 살아 숨쉬며 떠오른다.
       → z-index 0 (본문 .app z-index 1 아래) · pointer-events none · 두루마리 5줄/헤더/원국 글자 위를 절대 덮지 않는다.
-   ② 회전: 바깥 링 21s 순회전 · 안쪽 링 29s 역회전 (천천히 · 묵직하게 · linear infinite)
-   ③ 중심: 전통 붉은 命 전각 코어 (과한 네온 발광 0 · 은은한 황금 후광만)
+   ③ 회전: 바깥 링 21s 순회전 · 안쪽 링 29s 역회전 (천천히 · 묵직하게 · linear infinite)
+   ④ 중심: 전통 붉은 命 전각 코어 (과한 네온 발광 0 · 은은한 황금 후광만)
    ④ 미세 금박 티끌 22개 (저투명도 · 아주 느리게 떠오름 · 약 2.6초)
    ⑤ 아래 상세 섹션(원국 8글자·오행 카드·11대 총운·매운맛·10년 대운…)은
       화면에 들어올 때 순차 스태거 페이드+상승 (IntersectionObserver — 보이는 것만 애니메이션)
@@ -41,7 +45,7 @@
     playing: false, phase: 'idle', plays: 0, skipped: 0, lastAt: 0,
     raf: 0, last: 0, dust: null, endT: 0, tSetup: 0,
     revealed: 0, lastDelays: [], io: null, ioCount: 0, ioBatches: 0,
-    ioSeen: {}, ioTimers: [], reduce: false
+    ioSeen: {}, ioTimers: [], reduce: false, coverMO: null
   };
 
   /* ---------- 조선 천문도 · 금박 패철 SVG (외부 이미지 0 · filter 0) ---------- */
@@ -137,6 +141,68 @@
       '<div class="v205-core"><span>命</span></div>';
     document.body.appendChild(el);
     return el;
+  }
+
+  /* ---------- v20.5.3 첫 화면(표지 · 입력) 천문도 아우라 — 결과 화면과 같은 SVG 재사용 ---------- */
+  function coverAuraInner() {
+    return '<div class="v205-glow"></div>' +
+      '<div class="v205-rot v205-rot-a">' + outerChartSvg() + '</div>' +
+      '<div class="v205-rot v205-rot-b">' + innerChartSvg() + '</div>' +
+      '<div class="v205-core"><span>命</span></div>';
+  }
+  /* 표지(#introCover) 안 — 배경·비네팅 위, 타이틀·버튼(.intro-cover-inner z1) 뒤 */
+  function buildCoverAura() {
+    var cover = document.getElementById('introCover');
+    if (!cover || cover.hidden || reduceMQ()) return null;
+    var old = document.getElementById('v205CoverAura');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'v205CoverAura';
+    el.className = 'v205-cover-aura';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = coverAuraInner();
+    var inner = cover.querySelector('.intro-cover-inner');
+    if (inner && inner.parentNode === cover) cover.insertBefore(el, inner);
+    else cover.appendChild(el);
+    return el;
+  }
+  /* 입력 화면 — body(z-index 0)에서 .app(z-index 1) 뒤. 표지와 같은 자리·크기·회전 위상으로 대기 */
+  function buildInputAura() {
+    if (reduceMQ()) return null;
+    var vr = document.getElementById('viewResult');
+    var vi = document.getElementById('viewInput');
+    if (!vi || vi.hidden) return null;
+    if (vr && !vr.hidden) return null;
+    var old = document.getElementById('v205InputAura');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'v205InputAura';
+    el.className = 'v205-rings v205-rings-input';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = coverAuraInner();
+    document.body.appendChild(el);
+    return el;
+  }
+  function removeInputAura() {
+    var a = document.getElementById('v205InputAura');
+    if (a && a.parentNode) a.parentNode.removeChild(a);
+  }
+  function initCoverAura() {
+    var cover = document.getElementById('introCover');
+    if (!cover) return;
+    if (reduceMQ()) return;
+    /* 표지 아우라와 입력 아우라를 같은 프레임에 세운다 → 같은 회전 위상 · 같은 자리에서 교차 페이드 */
+    buildCoverAura();
+    buildInputAura();
+    if (window.MutationObserver && !st.coverMO) {
+      st.coverMO = new MutationObserver(function () {
+        if (cover.hidden) {
+          var ca = document.getElementById('v205CoverAura');
+          if (ca && ca.parentNode) ca.parentNode.removeChild(ca);
+        }
+      });
+      st.coverMO.observe(cover, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
   }
 
   /* ---------- 미세 금박 티끌 (22개 · 저투명도 · 아주 느리게 떠오름) ---------- */
@@ -304,6 +370,7 @@
     st.last = 0;
     var rings = document.getElementById('v205Rings');
     if (rings && rings.parentNode) rings.parentNode.removeChild(rings);
+    removeInputAura();
     var vr = document.getElementById('viewResult');
     if (vr) vr.classList.remove('v205-enter');
     st.phase = 'done';
@@ -361,6 +428,8 @@
     disconnectScrollReveal();
     $$('[data-v205-played]').forEach(function (el) { el.removeAttribute('data-v205-played'); el.classList.remove('v205-in'); });
     st.phase = 'idle';
+    /* 결과 → 입력 화면으로 돌아오면 천문도 아우라가 다시 입력 화면 뒤에 자리 잡는다 */
+    setTimeout(buildInputAura, 30);
   }
 
   function spinDurations() {
@@ -369,7 +438,15 @@
       if (!e) return '';
       try { return getComputedStyle(e).animationDuration; } catch (err) { return ''; }
     }
-    return { a: dur('.v205-rot-a'), b: dur('.v205-rot-b') };
+    return { a: dur('#v205Rings .v205-rot-a'), b: dur('#v205Rings .v205-rot-b') };
+  }
+  function coverSpinDurations() {
+    function dur(sel) {
+      var e = document.querySelector(sel);
+      if (!e) return '';
+      try { return getComputedStyle(e).animationDuration; } catch (err) { return ''; }
+    }
+    return { a: dur('#v205CoverAura .v205-rot-a'), b: dur('#v205CoverAura .v205-rot-b') };
   }
 
   function state() {
@@ -387,7 +464,10 @@
       enter: !!(vr && vr.classList.contains('v205-enter')),
       plays: st.plays, skipped: st.skipped, lastAt: st.lastAt,
       revealed: st.revealed, ioBatches: st.ioBatches, ioWatching: st.io ? 1 : 0,
-      delays: st.lastDelays.slice(0, 8)
+      delays: st.lastDelays.slice(0, 8),
+      coverAura: !!document.getElementById('v205CoverAura'),
+      coverSpin: coverSpinDurations(),
+      inputAura: !!document.getElementById('v205InputAura')
     };
   }
 
@@ -397,7 +477,13 @@
     skip: skip,
     rearm: rearm,
     replay: function () { onReveal(); },
+    coverAura: buildCoverAura,
+    inputAura: buildInputAura,
     state: state,
     isReduce: reduceMQ
   };
+
+  /* 첫 화면(표지 · 입력) 천문도 아우라 — 스크립트는 body 끝에서 실행되므로 표지는 이미 DOM에 있다 */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCoverAura);
+  else initCoverAura();
 })();

@@ -24,16 +24,18 @@
         (극세 금박 헤어라인 · 24절기/12지지 눈금 · 별자리 · 木火土金水 · 붉은 命 전각 · 바깥 21s/안쪽 29s 느린 회전 · 미세 금박 티끌 22개)
         → 두루마리 5줄·헤더·원국 글자를 절대 덮지 않음. 두루마리 본문 가독성 상향(15px·굵게·#1e140c)
         · 해금 상세 카드(.pro-wood) 흰 한지 → 짙은 옛 나무(고재 흑단·옻칠) + 아이보리/금빛 글자(명암비 ≥ 9:1) + 옻칠 서브 패널. · SW unmyeong-shell-v20-5-2
+   v20.5.3: 첫 화면(표지·입력)에도 같은 조선 천문도·금박 패철 회전 고리 — 표지 배경·비네팅 위, 타이틀·입력 카드·CTA 뒤(z-index 0 · pointer-events none),
+        바깥 21s 순회전·안쪽 29s 역회전, 표지가 걷히면 같은 자리·위상의 입력 아우라가 끊김 없이 이어받아 결과 화면 아우라로 자연스럽게 넘어간다. · SW unmyeong-shell-v20-5-3
    v18: 100% 성우 MP3 클립(로봇 TTS 0% · 4개국 75클립 24kHz 모노 64kbps -17 LUFS) 음성 풀이,
         한지 두루마리 붓글씨 · 오행 5기운 레이더 · 점괘 카드 3장 · 내 사주 포스터(1080×1920 PNG).
         영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다(성우 mp3 미캐시). */
-const CACHE = 'unmyeong-shell-v20-5-2';
+const CACHE = 'unmyeong-shell-v20-5-3';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
   './styles.css?v=18',
-  './pro.css?v=7',
+  './pro.css?v=8',
   './manifest.json',
   './vendor/lunar.js',
   './js/saju.js?v=7',
@@ -80,7 +82,7 @@ const FILES = [
   './js/v18.ja.js?v=2',
   './js/v18.hi.js?v=2',
   './js/v18.js?v=2',
-  './js/v205.js?v=3',
+  './js/v205.js?v=4',
   './js/app.js?v=17',
   './js/pro.js?v=7',
   './assets/og-cover.jpg',

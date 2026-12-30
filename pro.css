@@ -298,9 +298,18 @@
    극세 금박 헤어라인 · 24절기/12지지 눈금 · 별자리 · 木火土金水 · 붉은 命 전각
    → 본문 .app(z-index 1) '뒤' 배경(z-index 0)에서만 그려져 두루마리·헤더·원국 글자를 절대 덮지 않는다
    회전: 바깥 21s 순회전 · 안쪽 29s 역회전 (천천히 · 묵직하게)
+   v20.5.3 — 같은 천문도를 첫 화면(표지 · 입력)에도: 표지 배경·비네팅 위, 타이틀·입력 카드·CTA 뒤(z-index 0 · pointer-events none)
    ============================================================ */
 .v205-rings{position:fixed;left:50%;top:28vh;width:min(170vw,680px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;contain:layout style;opacity:0;animation:v205AuraIn 1.15s ease-out both}
 @keyframes v205AuraIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}100%{opacity:.8;transform:translate(-50%,-50%) scale(1)}}
+/* v20.5.3 — 표지 천문도 아우라: #introCover 안(z-index 0) · 배경 이미지·비네팅 위, .intro-cover-inner(z1)·geoSplash(z3) 뒤 */
+.v205-cover-aura{position:absolute;left:50%;top:42.6%;width:min(66.4vh,560px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;contain:layout style;opacity:0;animation:v205CoverIn 1.3s ease-out both}
+@keyframes v205CoverIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}100%{opacity:.8;transform:translate(-50%,-50%) scale(1)}}
+/* v20.5.3 — 표지 → 입력 화면 인계: 표지와 같은 자리·크기·회전 위상으로 .app 뒤에서 미리 돌고 있다가 표지가 걷히면 그대로 드러난다 (vw 대신 vh 기준 → 스크롤바 유무와 무관하게 같은 크기) */
+.v205-rings-input{top:42.6vh;width:min(66.4vh,560px)}
+@media (orientation:landscape){
+  .v205-cover-aura,.v205-rings-input{width:min(106vh,560px)}
+}
 .v205-glow{position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(circle,rgba(243,207,122,.30) 0%,rgba(217,166,90,.11) 46%,rgba(217,166,90,0) 70%);animation:v205Breath 7.5s ease-in-out infinite alternate}
 @keyframes v205Breath{0%{opacity:.45}100%{opacity:1}}
 .v205-flash{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(246,216,150,.34) 0%,rgba(246,200,110,.12) 40%,rgba(246,200,76,0) 68%);animation:v205Flash 1s ease-out both}
@@ -616,7 +625,7 @@
 .pro-dl-invite:empty{display:none}
 
 @media (prefers-reduced-motion:reduce){
-  .v205-rings,.v205-dust{display:none !important}
+  .v205-rings,.v205-cover-aura,.v205-dust{display:none !important}
   #viewResult.v205-enter > .result-head,
   #viewResult.v205-enter > #proDlBar,
   #viewResult .v205-in{animation:none !important}
