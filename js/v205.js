@@ -186,6 +186,7 @@
   }
   function disconnectScrollReveal() {
     if (st.io) { try { st.io.disconnect(); } catch (e) {} st.io = null; }
+    st.ioTargets = null;
     for (var i = 0; i < st.ioTimers.length; i++) clearTimeout(st.ioTimers[i]);
     st.ioTimers = [];
   }
@@ -211,7 +212,22 @@
         })(el, d);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    st.ioTargets = targets;
     targets.forEach(function (el) { st.io.observe(el); });
+  }
+
+  /* 해금·재잠금·언어 전환 등으로 DOM 이 바뀌거나 블라인드가 걷힌 뒤 다시 관찰 (pro.apply/refreshWood 에서 호출) */
+  function rearm() {
+    var vr = document.getElementById('viewResult');
+    if (!vr || vr.hidden) return;
+    if (reduceMQ()) return;
+    if (st.playing) return; /* 연출 중이면 tSetup 타이머가 현재 DOM 으로 다시 건다 */
+    var targets = $$(REVEAL_SEL, vr).filter(function (el) { return !el.closest('.pro-blind'); });
+    if (!targets.length) return;
+    if (st.io && st.ioTargets && st.ioTargets.length === targets.length && st.ioTargets[0] === targets[0] && st.ioTargets[st.ioTargets.length - 1] === targets[targets.length - 1]) return;
+    /* 해금·재잠금·재렌더 — 새로 나타난 카드가 다시 한 번 스태거로 떠오르도록 관찰 기록 초기화 */
+    $$('[data-v205-played]', vr).forEach(function (el) { el.removeAttribute('data-v205-played'); el.classList.remove('v205-in'); });
+    setupScrollReveal();
   }
 
   /* ---------- 정리 ---------- */
@@ -312,6 +328,7 @@
     onReveal: onReveal,
     onLeave: onLeave,
     skip: skip,
+    rearm: rearm,
     replay: function () { onReveal(); },
     state: state,
     isReduce: reduceMQ

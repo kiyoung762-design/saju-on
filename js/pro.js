@@ -1957,6 +1957,7 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     var view = document.getElementById('viewResult');
     var viewOpen = !!(st.chart && view && !view.hidden);
     applyWood(viewOpen && !mainLocked(), viewOpen && !compatLocked());
+    if (window.UnmyeongV205 && window.UnmyeongV205.rearm) window.UnmyeongV205.rearm();
   }
 
   /* ---------- 전체 잠금 적용 ---------- */
@@ -1992,6 +1993,8 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
       }
       /* v20.5 — 해금된 상세 풀이 카드에 옛 나무·한지 테마 입히기 + 친구 초대 카드 채우기 */
       applyWood(viewOpen && !mlock, viewOpen && !clock);
+      /* 해금·재잠금·언어 전환으로 DOM·블라인드가 바뀌면 스크롤 등장 연출 재장전 */
+      if (window.UnmyeongV205 && window.UnmyeongV205.rearm) window.UnmyeongV205.rearm();
     } finally {
       st.applying = false;
       st.lastApplyEnd = Date.now();
