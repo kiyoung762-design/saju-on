@@ -53,6 +53,28 @@
 - **스크린샷** — `downloads/unmyeong_v20_5_2_clear_ko_390.png`(두루마리·핵심 풀이 100% 선명 + 천문도 아우라) · `unmyeong_v20_5_2_darkwood_ko_390.png`(짙은 옻칠 흑단 매운맛 카드) · `unmyeong_v20_5_2_darkwood_{en,ja,hi}_390.png` · `unmyeong_v20_5_2_clear_live_ko_390.png` · `unmyeong_v20_5_2_darkwood_live_ko_390.png` · `unmyeong_v20_5_2_invite_ko_390.png` · `unmyeong_v20_5_2_report_p1_ko.png`.
 - **커밋** — `main f390771`(v20.5.2).
 
+## v20.5.3 첫 화면(표지·입력) 조선 천문도·금박 패철 회전 고리 (2026-12-30)
+
+- **확정 지시** — 기영님 `"운명 표지도. 고리가 돌아가게 만들어줘"`
+- **① 첫 화면(표지 · 입력 화면)에 천문도 회전 고리 추가 (`js/v205.js?v=4` · `pro.css?v=8`)**
+  - v20.5.2 의 **조선 천문도 · 금박 패철** 2겹 SVG(동심원 · 24절기/12지지 눈금 · 12지지 · 별자리 · 木火土金水 세리프 · 중심 붉은 `命` 전각)를 **그대로 재사용** — `outerChartSvg()`/`innerChartSvg()` 공유.
+  - **표지(`#introCover`) 안 `#v205CoverAura`** — 배경(신당 이미지)·어두운 비네팅 **위**, 표지 타이틀·태그라인·CTA 버튼(`.intro-cover-inner` z-index 1)·현위치 칩(z3) **뒤**(`z-index:0` · `pointer-events:none` · `position:absolute` · 은은한 `opacity .8`). 중심 命 전각이 표지의 혼천의 구체 한가운데에 찍히고, 금박 호(弧)·지지·오행 글자가 혼천의를 감싸며 천천히 돈다.
+  - **속도** — 결과 화면과 동일: 바깥 링 `v205Spin 21s linear infinite`(순회전) · 안쪽 링 `v205SpinRev 29s linear infinite`(역회전). `filter` 0 · flash 없음(잔잔히 1.3s 페이드·스케일 인).
+  - **크기·위치** — `left:50%; top:42.6%` (표지 혼천의 중심) · `width:min(66.4vh,560px)` — 390×844 에서 560px. 가로(landscape)에서는 `min(106vh,560px)` 로 높이에 맞춤.
+- **② 표지 → 입력 화면 → 결과 화면 끊김 없는 인계**
+  - 표지가 떠 있는 동안 **입력 화면용 `#v205InputAura`(`.v205-rings.v205-rings-input`)가 같은 프레임에 함께 생성**되어 `.app`(z-index 1) **뒤** `position:fixed; z-index:0` 에서 같은 자리(42.6vh)·같은 크기·**같은 회전 위상**으로 돌고 있다 → 표지가 0.55s 페이드로 걷히면 같은 위상의 천문도가 그대로 드러난다(교차 페이드 끊김 0). QA 실측: 커버→입력 회전 위상 오차 −0.16° / +0.12°.
+  - 입력 화면에서 사주를 보면 `#v205Rings`(결과 아우라)가 인계받고 입력 아우라는 정리(단일 `.v205-rings`). 「다시 입력」으로 돌아오면 입력 아우라가 다시 자리 잡는다(등장 1.15s 페이드·스케일).
+  - 표지가 완전히 사라지면(`hidden`) 커버 아우라는 DOM에서 정리(MutationObserver).
+- **③ 가림 0 · 클릭 100% 보존** — `pointer-events:none` + 콘텐츠 뒤 z-index. `document.elementFromPoint()` 실측: 표지 타이틀·태그라인·시작 버튼·힌트·運命 한자·현위치 칩 모두 실제 콘텐츠가 잡힘. 입력 화면 이름 입력창·년/월/일·시/분 셀렉트·성별 라디오·사주 보기 버튼 모두 정상 히트.
+- **④ `prefers-reduced-motion: reduce`** — 표지·입력 아우라 모두 생성하지 않고 CSS 로도 `display:none !important` (결과 아우라와 동일하게 무동작).
+- **⑤ 기존 기능 보존** — `PROMO_FREE_OPEN:false` · 깔끔 블라인드 · 다크 고재 목판 · A4 4장 리포트 · 친구 초대 UI · `assetlinks.json` · `privacy.html` · Play Console 불간섭. `styles.css` 변경 없음(v18 유지).
+- **파일** — `js/v205.js?v=4` · `pro.css?v=8` · `index.html` · `sw.js` 캐시 **`unmyeong-shell-v20-5-3`**.
+- **QA(로컬 · Playwright 390×844 · `sajuon-work/qa_v20_5_3.py`)** — **39/39 PASS**: 표지 아우라 설계(2겹 SVG · 12지지/오행/별자리/命 · z0<inner z1 · pe none · opacity .8) · 회전 실측 1.21초 바깥 +20.29° · 안쪽 −14.69° · 표지 6점 히트 테스트 전부 content · 커버→입력 위상 연속(−0.16°/+0.12°) · 입력 아우라 동일 기하(560px)·z0<app z1 · 입력 5점 히트 테스트 content · 결과 인계 단일 `.v205-rings` · 다시 입력 시 입력 아우라 재생성 · 4개국 표지(운 명/F A T E/運 命/नियति · 비한국어 한글 0) · reduced-motion 무동작 · 가로 844×390 · SW 캐시/버전 · 에러 0.
+- **QA(v20.5.2 회귀 · `qa_v20_5_2.py`)** — **108/108 PASS**. **v20.4 회귀(`qa_v20_4.py`)** — **189/189 PASS**.
+- **QA(라이브 · GitHub Pages · `sajuon-work/live_v20_5_3.py`)** — **24/24 PASS**: 전파(`unmyeong-shell-v20-5-3` · `pro.css?v=8` · `v205.js?v=4` · `styles.css?v=18`) · 라이브 표지 회전 실측(1.21초 +21.14° / −15.31°) · 표지·입력 히트 테스트 · 커버→입력 위상 연속(−0.51°/+0.37°) · 결과 인계 · 4개국 · reduced-motion · 에러 0.
+- **스크린샷** — `downloads/unmyeong_v20_5_3_cover_ko_390.png`(표지 천문도 회전 고리) · `unmyeong_v20_5_3_cover_{en,ja,hi}_390.png` · `unmyeong_v20_5_3_input_ko_390.png` · `unmyeong_v20_5_3_cover_live_ko_390.png`.
+- **커밋** — `main c077dc4`(v20.5.3).
+
 ## v20.5 화려한 등장 연출 · 옛 나무(고재 목판)+한지 풀이 카드 · 친구 초대 코드 UI (2026-12-30)
 
 - **확정 지시** — 기영님 `"사주나올때 약간 네모세모 그러는데 화려한 에니메이션해주고"` · `"아래 글볼때도 밋밋하게 말고 내가 3900원 낸 보람이 있구나 하게 만들어줘 옛 나무질감"` · `"3900원이면 그정도 대우는받아야지. 돈 안아깝게"` · `"초대하면 1회무료 하자"` · `"초대할때는영상링크까지 바로가게 만들어줘"` · `"오류나면 안되"`. YouTube `@kiyoung762` 「운명」 아는 언니 숏츠 **4개국 URL 확정**(ko `https://youtube.com/shorts/EmpOg-nyO5k` · en `https://youtube.com/shorts/1nXAXTTQ6PA` · ja `https://youtube.com/shorts/YQ1tzXoeewk` · hi `https://youtube.com/shorts/o0xkHV4j8BQ` — 비공개 장전, Play 승인 직후 공개 전환 예정).
