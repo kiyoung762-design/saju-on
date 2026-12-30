@@ -21,6 +21,15 @@
     hi: 'Google Play पर नियति देखें'
   };
 
+  /* v20.5 — 친구 초대 공유 메시지에 들어가는 62초 홍보 영상(아는 언니 숏츠) 링크 자리 (언어별 1줄).
+     현재는 Play 승인 직후 공개 전환 예정인 «비공개» 숏츠 4개국 URL — 공개되면 그대로 노출된다. */
+  var PROMO_VIDEO_URL = {
+    ko: 'https://youtube.com/shorts/EmpOg-nyO5k',
+    en: 'https://youtube.com/shorts/1nXAXTTQ6PA',
+    ja: 'https://youtube.com/shorts/YQ1tzXoeewk',
+    hi: 'https://youtube.com/shorts/o0xkHV4j8BQ'
+  };
+
   /* ============================================================
      앱 설정 — 3개 앱(세모판·서식왕·운명) 통일 원칙
      PROMO_FREE_OPEN : «전체 무료 오픈» 스위치
@@ -30,8 +39,10 @@
                  (건당 ₩3,900 · unmyeong_reading_once). 웹·Android 앱 모두 동일.
      ============================================================ */
   var CONFIG = window.UNMYEONG_CONFIG = window.UNMYEONG_CONFIG || {
-    PROMO_FREE_OPEN: false
+    PROMO_FREE_OPEN: false,
+    PROMO_VIDEO_URL: PROMO_VIDEO_URL
   };
+  if (!CONFIG.PROMO_VIDEO_URL) CONFIG.PROMO_VIDEO_URL = PROMO_VIDEO_URL;
 
   var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input', roastMode: 'roast' };
   var geo = { region: 'global', src: 'lang', mode: 'auto', locating: false, lastErr: null, savedRegion: null, savedSrc: null };
@@ -485,6 +496,7 @@
     state.view = 'input';
     if (window.UnmyeongV17) window.UnmyeongV17.onLeave();
     if (window.UnmyeongV18) window.UnmyeongV18.onLeave();
+    if (window.UnmyeongV205) window.UnmyeongV205.onLeave();
     if (window.UnmyeongPro) window.UnmyeongPro.onLeave();
     $('#viewResult').hidden = true;
     $('#viewInput').hidden = false;
@@ -504,7 +516,7 @@
       panel.hidden = k !== tab;
     });
     if (tab === 'share') drawSharePreview();
-    if (tab === 'compat' && state.chart && !state.compat) { $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender(); }
+    if (tab === 'compat' && state.chart && !state.compat) { $('#tab-compat').innerHTML = compatTabHtml(state.chart); bindCompatForm(); if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender(); if (window.UnmyeongPro && window.UnmyeongPro.refreshWood) window.UnmyeongPro.refreshWood(); }
   }
 
   function renderResult() {
@@ -2524,6 +2536,7 @@
         $('#tab-compat').innerHTML = compatTabHtml(state.chart);
         bindCompatForm();
         if (window.UnmyeongV16) window.UnmyeongV16.onCompatRender();
+        if (window.UnmyeongPro && window.UnmyeongPro.refreshWood) window.UnmyeongPro.refreshWood();
       } catch (err) {
         errEl.textContent = errText(err); errEl.hidden = false;
       }
@@ -2533,7 +2546,9 @@
   /* ---------- TAB 4: 저장 · 공유 ---------- */
   function shareTabHtml(c) {
     var u = ui();
-    return (V15 && V15.vaultHtml ? V15.vaultHtml(c) : '') +
+    /* v20.5 — 친구 초대 카드(#inviteCard)를 저장·공유 탭 맨 앞에 — pro.js 가 4개국어로 채운다 */
+    return '<section class="card invite-card" id="inviteCard" data-invite-card></section>' +
+      (V15 && V15.vaultHtml ? V15.vaultHtml(c) : '') +
       '<section class="card" id="saveCard">' +
         '<div class="card-head"><h2 class="card-title">' + esc(u.saveTitle) + '</h2></div>' +
         '<div class="save-row"><button type="button" class="btn-sm primary" id="saveBtn">＋ ' + esc(u.saveBtn) + '</button></div>' +
@@ -3766,6 +3781,7 @@
 
   window.UnmyeongApp = {
     config: CONFIG,
+    PROMO_VIDEO_URL: CONFIG.PROMO_VIDEO_URL,
     getState: function () { return state; },
     lifeScores: lifeScores,
     switchTab: switchTab,

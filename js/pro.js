@@ -256,6 +256,79 @@
     ja: 'Google Playで「運命」を見る',
     hi: 'Google Play पर नियति देखें'
   };
+
+  /* ---------- v20.5 친구 초대 코드 · 초대 공유 · 62초 홍보 영상 자리 (4개국) ----------
+     PROMO_VIDEO_URL : app.js CONFIG.PROMO_VIDEO_URL (언어별 1줄 · 아는 언니 숏츠) —
+     초대 공유 메시지에 ① 초대 코드 ② Google Play 링크 ③ (URL이 있을 때) 62초 홍보 영상 링크 자동 포함.
+     초대 코드는 이 브라우저 localStorage 에만 보관(UM-XXXXXX) · 자동 지급/적립 표시 없음(투명 안내만). */
+  var LS_INVITE = 'unmyeong_invite_code_v205';
+  var INV_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var INV = {
+    ko: {
+      eyebrow: '운명 · 친구 초대',
+      title: '🎁 친구 초대하고 1회 무료 받기',
+      codeLabel: '내 초대 코드',
+      copy: '복사',
+      copyAria: '초대 코드 복사',
+      copied: '초대 코드를 복사했습니다.',
+      share: '📤 초대 메시지 보내기',
+      shareAria: '친구에게 초대 메시지 보내기',
+      shared: '초대 메시지를 복사했습니다. 친구에게 보내 보세요.',
+      note: '친구가 초대 코드로 첫 결제하면 1회 무료 이용권이 지급돼요 (정식 출시 후 자동 적립 활성화)',
+      msgTitle: '🎁 운명 — 친구 초대 코드',
+      msgCode: '초대 코드: {code}',
+      msgBody: '이 코드로 첫 결제하면 1회 무료 이용권이 지급돼요 (정식 출시 후 자동 적립 활성화).',
+      msgVideo: '62초 홍보 영상 보기'
+    },
+    en: {
+      eyebrow: 'UNMYEONG · INVITE A FRIEND',
+      title: '🎁 Invite a friend, get 1 free reading',
+      codeLabel: 'My invite code',
+      copy: 'Copy',
+      copyAria: 'Copy invite code',
+      copied: 'Invite code copied.',
+      share: '📤 Send invite message',
+      shareAria: 'Send an invite message to a friend',
+      shared: 'Invite message copied — send it to a friend.',
+      note: 'When a friend makes their first purchase with your invite code, you get 1 free reading (auto-credit activates after the official launch)',
+      msgTitle: '🎁 UNMYEONG — Friend Invite Code',
+      msgCode: 'Invite code: {code}',
+      msgBody: 'Use this code on your first purchase to get 1 free reading (auto-credit activates after the official launch).',
+      msgVideo: 'Watch the 62-second promo video'
+    },
+    ja: {
+      eyebrow: '運命 · 友達を招待',
+      title: '🎁 友達を招待して1回無料で読む',
+      codeLabel: 'あなたの招待コード',
+      copy: 'コピー',
+      copyAria: '招待コードをコピー',
+      copied: '招待コードをコピーしました。',
+      share: '📤 招待メッセージを送る',
+      shareAria: '友達に招待メッセージを送る',
+      shared: '招待メッセージをコピーしました。友達に送ってみてください。',
+      note: '友達が招待コードで初回決済すると、1回無料利用券が付与されます（正式リリース後に自動付与が有効になります）',
+      msgTitle: '🎁 運命 — 友達招待コード',
+      msgCode: '招待コード: {code}',
+      msgBody: 'このコードで初回決済すると、1回無料利用券が付与されます（正式リリース後に自動付与が有効になります）。',
+      msgVideo: '62秒 PR映像を見る'
+    },
+    hi: {
+      eyebrow: 'नियति · दोस्त को बुलाएँ',
+      title: '🎁 दोस्त को बुलाएँ, 1 मुफ़्त फल पाएँ',
+      codeLabel: 'मेरा निमंत्रण कोड',
+      copy: 'कॉपी',
+      copyAria: 'निमंत्रण कोड कॉपी करें',
+      copied: 'निमंत्रण कोड कॉपी हो गया।',
+      share: '📤 निमंत्रण संदेश भेजें',
+      shareAria: 'दोस्त को निमंत्रण संदेश भेजें',
+      shared: 'निमंत्रण संदेश कॉपी हो गया — दोस्त को भेजें।',
+      note: 'जब कोई दोस्त आपके निमंत्रण कोड से पहली खरीदारी करता है, तो आपको 1 मुफ़्त फल मिलता है (आधिकारिक रिलीज़ के बाद स्वतः क्रेडिट चालू होगा)',
+      msgTitle: '🎁 नियति — दोस्त निमंत्रण कोड',
+      msgCode: 'निमंत्रण कोड: {code}',
+      msgBody: 'पहली खरीदारी पर इस कोड से 1 मुफ़्त फल पाएँ (आधिकारिक रिलीज़ के बाद स्वतः क्रेडिट चालू होगा)।',
+      msgVideo: '62 सेकंड का प्रोमो वीडियो देखें'
+    }
+  };
   var RPT = {
     ko: {
       dlBtn: '전체 풀이 소장 다운로드',
@@ -459,6 +532,109 @@
       var n = parseInt(localStorage.getItem(LS_CREDITS) || '0', 10);
       return (isNaN(n) || n < 0) ? 0 : n;
     } catch (e) { return 0; }
+  }
+
+  /* ---------- v20.5 친구 초대 코드 (로컬 전용 · UM-XXXXXX · localStorage 보존) ---------- */
+  function genInviteCode() {
+    var out = 'UM-';
+    var rnd = [];
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint8Array(6);
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < 6; i++) rnd.push(buf[i]);
+      }
+    } catch (e) {}
+    for (var j = 0; j < 6; j++) {
+      var v = rnd[j];
+      if (v == null) v = Math.floor(Math.random() * 256);
+      out += INV_ALPHABET.charAt(v % INV_ALPHABET.length);
+    }
+    return out;
+  }
+  function inviteCode() {
+    var c = '';
+    try { c = localStorage.getItem(LS_INVITE) || ''; } catch (e) {}
+    if (!/^UM-[A-HJ-NP-Z2-9]{6}$/.test(c)) {
+      c = genInviteCode();
+      try { localStorage.setItem(LS_INVITE, c); } catch (e) {}
+    }
+    return c;
+  }
+  function promoVideoUrl(lang) {
+    var cfg = window.UNMYEONG_CONFIG || {};
+    var src = cfg.PROMO_VIDEO_URL;
+    if (!src && window.UnmyeongApp) src = window.UnmyeongApp.PROMO_VIDEO_URL;
+    if (!src) return '';
+    if (typeof src === 'string') return src.trim();
+    var v = src[lang] || src.en || src.ko || '';
+    return String(v || '').trim();
+  }
+  function inviteMessage() {
+    var lang = normLang(st.lang || langNow());
+    var iv = INV[lang] || INV.ko;
+    var code = inviteCode();
+    var lines = [];
+    lines.push(iv.msgTitle);
+    lines.push(iv.msgCode.replace('{code}', code));
+    lines.push(iv.msgBody);
+    lines.push('');
+    lines.push('▶ ' + (PLAY_PHRASE[lang] || PLAY_PHRASE.ko) + ': ' + PLAY_URL);
+    var vurl = promoVideoUrl(lang);
+    if (vurl) lines.push('▶ ' + iv.msgVideo + ': ' + vurl);
+    return lines.join('\n');
+  }
+  function inviteInnerHtml(lang) {
+    var iv = INV[lang] || INV.ko;
+    var code = inviteCode();
+    return '<div class="inv-box">' +
+      '<p class="inv-eyebrow">' + esc(iv.eyebrow) + '</p>' +
+      '<h3 class="inv-title">' + esc(iv.title) + '</h3>' +
+      '<div class="inv-code-row">' +
+        '<span class="inv-code-k">' + esc(iv.codeLabel) + '</span>' +
+        '<b class="inv-code" data-inv-code>' + esc(code) + '</b>' +
+        '<button type="button" class="inv-copy" data-inv-act="copy" aria-label="' + esc(iv.copyAria) + '">' + esc(iv.copy) + '</button>' +
+      '</div>' +
+      '<button type="button" class="inv-share" data-inv-act="share" aria-label="' + esc(iv.shareAria) + '">' + esc(iv.share) + '</button>' +
+      '<p class="inv-note" role="note">' + esc(iv.note) + '</p>' +
+      '</div>';
+  }
+  function fillInviteCards() {
+    var lang = normLang(st.lang || langNow());
+    var code = inviteCode();
+    var sig = lang + '|' + code;
+    ['inviteCard', 'proDlInvite'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.getAttribute('data-inv-sig') === sig && el.firstChild) return;
+      el.setAttribute('data-lang', lang);
+      el.setAttribute('data-inv-sig', sig);
+      el.innerHTML = inviteInnerHtml(lang);
+    });
+  }
+  function copyInviteCode() {
+    var iv = INV[normLang(st.lang || langNow())] || INV.ko;
+    var code = inviteCode();
+    var done = function () { toast(iv.copied); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { legacyCopyR(code); done(); });
+    } else { legacyCopyR(code); done(); }
+  }
+  function shareInvite() {
+    var lang = normLang(st.lang || langNow());
+    var iv = INV[lang] || INV.ko;
+    var msg = inviteMessage();
+    if (navigator.share) {
+      try {
+        var p = navigator.share({ title: iv.msgTitle, text: msg });
+        if (p && p.then) p.then(function () {}, function () {});
+        return;
+      } catch (e) {}
+    }
+    var ok = function () { toast(iv.shared); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(ok, function () { legacyCopyR(msg); ok(); });
+    } else { legacyCopyR(msg); ok(); }
   }
   function setCompatCredits(n) {
     n = Math.max(0, parseInt(n, 10) || 0);
@@ -1154,6 +1330,7 @@
         '<button type="button" class="pro-dl-opt" id="proDlPrintBtn"><span class="pro-dl-opt-ico" aria-hidden="true">🖨</span><span class="pro-dl-opt-tx"><b></b><small></small></span></button>' +
         '<button type="button" class="pro-dl-opt" id="proDlShareBtn"><span class="pro-dl-opt-ico" aria-hidden="true">📤</span><span class="pro-dl-opt-tx"><b></b><small></small></span></button>' +
       '</div>' +
+      '<div class="pro-dl-invite" id="proDlInvite"></div>' +
       '<button type="button" class="pro-m-close" id="proDlCloseBtn"></button>' +
       '</div>';
     document.body.appendChild(el);
@@ -1178,6 +1355,7 @@
       var bt = b.querySelector('b'), sm = b.querySelector('small');
       if (bt) bt.textContent = o[1]; if (sm) sm.textContent = o[2];
     });
+    fillInviteCards();
   }
   function dlSheetOpen() { var el = document.getElementById('proDlSheet'); return !!(el && !el.hidden); }
   function openDlSheet() {
@@ -1208,6 +1386,9 @@
     var inp = (c && c.input) || {};
     var root = document.getElementById('viewResult') || document;
     var d = { lang: lang, r: r, name: inp.name || r.anonName, date: todayDot(), meta: rpText(root, '#resultMeta') };
+    /* v20.5 오타 수정 — resultMeta 알약들을 구분자 ' · ' 로 이어 «남 · 양력 1980.03.12 12:00 · 만 46세» 처럼 선명하게 */
+    var metaPills = $$('#resultMeta .meta-pill', root).map(function (el) { return rpText(el); }).filter(Boolean);
+    if (metaPills.length) d.meta = metaPills.join(' · ');
     d.prec = $$('#precBar .pb-badge').map(function (el) { return rpText(el); }).filter(Boolean);
     /* 사주 원국 8글자 */
     d.chartSub = rpText('#chartCard .card-sub');
@@ -1733,6 +1914,51 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     } else { legacyCopyR(msg); ok(); }
   }
 
+  /* ============================================================
+     v20.5 — 옛 나무(고재 목판) + 한지 인셋 프리미엄 풀이 카드 테마
+     · 해금된 상세 풀이 카드에만 입힌다 (잠금 상태의 깔끔 블라인드는 그대로 유지)
+     · 순수 CSS/SVG — 외부 이미지 0 · 금박 이중 헤어라인 · 모서리 전통 문양 · 붉은 전각 낙관(命)
+     ============================================================ */
+  var WOOD_SELECTORS = [
+    '#myeongriCard', '#traitCard', '#g60Card', '#sinsalCard', '#elemDeepCard', '#energyCard',
+    '#tenGodCard', '#careerLeakCard', '.advice-grid > .read-card',
+    '#fortunesWrap', '#roastBlock', '#v18DeckCard', '#v18PosterCard',
+    '#y27ReportCard', '#dayunDeepCard', '#dayunCard', '#daeunGraphCard', '#year2027Card', '#todayCard',
+    '#todayV15Card', '#luckyCalCard'
+  ];
+  var WOOD_SELECTOR = WOOD_SELECTORS.join(', ');
+  var WOOD_SEAL_HTML = '<span class="wood-seal" aria-hidden="true"><span>命</span></span>';
+
+  function stripWood(el) {
+    if (!el) return;
+    el.classList.remove('pro-wood');
+    el.removeAttribute('data-pro-wood');
+    var s = el.querySelector(':scope > .wood-seal');
+    if (s && s.parentNode) s.parentNode.removeChild(s);
+  }
+  function dressWood(el) {
+    if (!el || el.classList.contains('pro-wood')) return;
+    if (el.classList.contains('pro-blind') || el.classList.contains('pro-zone') || el.closest('.pro-blind') || el.closest('.pro-zone')) return;
+    el.classList.add('pro-wood');
+    el.setAttribute('data-pro-wood', '1');
+    if (!el.querySelector(':scope > .wood-seal')) el.insertAdjacentHTML('beforeend', WOOD_SEAL_HTML);
+  }
+  function applyWood(mainOn, compatOn) {
+    var root = document.getElementById('viewResult');
+    if (!root) return;
+    $$(WOOD_SELECTOR, root).forEach(function (el) {
+      if (mainOn) dressWood(el); else stripWood(el);
+    });
+    var cc = document.getElementById('compatResultCard');
+    if (cc) { if (compatOn) dressWood(cc); else stripWood(cc); }
+    fillInviteCards();
+  }
+  function refreshWood() {
+    var view = document.getElementById('viewResult');
+    var viewOpen = !!(st.chart && view && !view.hidden);
+    applyWood(viewOpen && !mainLocked(), viewOpen && !compatLocked());
+  }
+
   /* ---------- 전체 잠금 적용 ---------- */
   function apply() {
     if (st.applying) return;
@@ -1749,21 +1975,23 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
       var viewOpen = !!(st.chart && view && !view.hidden);
       updateCtaBar(forced && viewOpen && (mlock || clock));
       updateDownloadBar(viewOpen);
-      if (!forced) return;
-      if (!viewOpen) return;
-      if (mlock) {
-        lockFortunes();
-        lockRoast();
-        lockCal12();
-        lockDaeun();
-        lockYear2027();
-        lockChartExtra();
-        lockV18Extra();
-        lockToday();
-        lockAsk();
-        lockShare();
+      if (forced && viewOpen) {
+        if (mlock) {
+          lockFortunes();
+          lockRoast();
+          lockCal12();
+          lockDaeun();
+          lockYear2027();
+          lockChartExtra();
+          lockV18Extra();
+          lockToday();
+          lockAsk();
+          lockShare();
+        }
+        if (clock) lockCompat();
       }
-      if (clock) lockCompat();
+      /* v20.5 — 해금된 상세 풀이 카드에 옛 나무·한지 테마 입히기 + 친구 초대 카드 채우기 */
+      applyWood(viewOpen && !mlock, viewOpen && !clock);
     } finally {
       st.applying = false;
       st.lastApplyEnd = Date.now();
@@ -1852,6 +2080,16 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     }
   }
 
+  /* v20.5 — 친구 초대 코드 복사 · 초대 메시지 공유 */
+  function onInviteClick(e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var btn = t.closest('[data-inv-act]'); if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    var act = btn.getAttribute('data-inv-act');
+    if (act === 'copy') copyInviteCode();
+    else if (act === 'share') shareInvite();
+  }
+
   function onDocKey(e) {
     if (e.key === 'Escape') {
       if (dlSheetOpen()) { e.preventDefault(); closeDlSheet(); return; }
@@ -1884,6 +2122,7 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     var view = document.getElementById('viewResult');
     if (view && !view.hidden) updateDownloadBar(true);
     if (dlSheetOpen()) fillDlSheet();
+    fillInviteCards();
   }
   function onLeave() {
     closeModal();
@@ -1903,6 +2142,7 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     document.addEventListener('click', onDocClick, true);
     document.addEventListener('submit', onDocSubmit, true);
     document.addEventListener('keydown', onDocKey, true);
+    document.addEventListener('click', onInviteClick, false);
     startObserver();
     ensureBanner();
     setTimeout(function () {
@@ -1954,6 +2194,15 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
     shareFriend: shareFriend,
     reportData: collectReportData,
     PLAY_URL: PLAY_URL,
+    /* v20.5 — 친구 초대 코드 · 초대 메시지 · 62초 홍보 영상 자리 · 옛 나무 테마 */
+    LS_INVITE: LS_INVITE,
+    PROMO_VIDEO_URL: (window.UNMYEONG_CONFIG && window.UNMYEONG_CONFIG.PROMO_VIDEO_URL) || (window.UnmyeongApp && window.UnmyeongApp.PROMO_VIDEO_URL) || { ko: '', en: '', ja: '', hi: '' },
+    inviteCode: inviteCode,
+    inviteMessage: inviteMessage,
+    inviteShare: shareInvite,
+    copyInviteCode: copyInviteCode,
+    promoVideoUrl: promoVideoUrl,
+    refreshWood: refreshWood,
     texts: function () { return T(); },
     profileKey: chartInputKey,
     compatKey: function (a, b) { return compatPairKey(chartInputKey(a), chartInputKey(b)); },
@@ -1989,7 +2238,14 @@ body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070
         compatKey: compatKeyNow(),
         compatUnlocked: hasCompatUnlock(),
         compatCredits: compatCredits(),
-        buyKey: st.buyKey
+        buyKey: st.buyKey,
+        /* v20.5 */
+        wood: $$('.pro-wood').length,
+        woodSeals: $$('.wood-seal').length,
+        inviteCode: inviteCode(),
+        promoVideoUrl: promoVideoUrl(st.lang),
+        inviteTab: !!document.querySelector('#inviteCard .inv-code'),
+        inviteSheet: !!document.querySelector('#proDlInvite .inv-code')
       };
     }
   };

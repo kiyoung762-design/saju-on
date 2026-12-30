@@ -276,6 +276,8 @@
       }, 2400);
     }
     bindReveals();
+    /* v20.5 — 오행 원형 파동·금빛 회전 링 → 한지 두루마리 → 카드 스태거 (화려한 결과 등장 연출) */
+    if (window.UnmyeongV205 && window.UnmyeongV205.onReveal) { try { window.UnmyeongV205.onReveal(); } catch (e) {} }
   }
 
   function bindReveals() {
