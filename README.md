@@ -44,7 +44,9 @@
 - **④ 4개국어(ko·en·ja·hi) 완역** — 다운로드 버튼 `전체 풀이 소장 다운로드` / `Download Full Report` / `全文を保存・ダウンロード` / `पूरी रिपोर्ट डाउनलोड करें`, Play 문구 `Google Play에서 「운명」 보기` / `Get UNMYEONG on Google Play` / `Google Playで「運命」を見る` / `Google Play पर नियति देखें`. EN/JA/HI 리포트 본문·시트·모달 한글 0글자.
 - **파일** — `js/pro.js?v=5`(블라인드 정리 · 다운로드/시트 · 리포트 빌더 47KB · 공유) · `js/app.js?v=16`(공유 텍스트 Play 링크) · `pro.css?v=5` · `sw.js` 캐시 `unmyeong-shell-v20-4`. `PROMO_FREE_OPEN:false` · 무료 영역 · 해금 로직 · `assetlinks.json` · `privacy.html` · Play Console 불간섭.
 - **QA(로컬 · Playwright 390×844 · `sajuon-work/qa_v20_4.py`)** — **189/189 PASS**: 베일 52개 가격 문구 0 · 화면 내 가격 1곳(CTA 바) · 잠금 다운로드 차단(모달 + `reportHtml()` 빈 값 + 다운로드 0건) · 결제 스텁 해금 → 다운로드 바 활성 → 시트 3옵션 → `expect_download` 실제 파일 저장 → 리포트 4장·PDF 4장·오버플로 0 → ko/en/ja/hi 각각 잠금/해금/다운로드/리포트(한글 0 · Play href 정확) · 인쇄 iframe 4장 · 공유 텍스트/클립보드 Play 링크 · 궁합 크레딧 보존 · `?paywall=0`.
-- **스크린샷** — `/workspace/downloads/unmyeong_clean_blind_ko_390.png` · `unmyeong_clean_blind_en_390.png`(개별 카드 자물쇠만 + 하단 고정 CTA 바 1개) · `unmyeong_unlocked_download_ko_390.png`(해금 후 다운로드 버튼) · `unmyeong_report_p1_ko.png` · `unmyeong_report_p3_ko.png`(A4 감정서 1·3면).
+- **QA(라이브 · GitHub Pages · `sajuon-work/live_v20_4.py`)** — **121/121 PASS**: `sw.js` 캐시 `unmyeong-shell-v20-4` · `pro.js?v=5`/`app.js?v=16`/`pro.css?v=5` 서빙 확인 · 라이브 잠금(베일 52 자물쇠만 · 가격 1곳) · 잠금 다운로드 → 모달 · Android 빌링 스텁 결제 → 해금 → `expect_download` 리포트 저장 → 4장·PDF 4장·내용·Play href 검증 · ko/en/ja/hi 각각 잠금→해금→다운로드→리포트(한글 0 · href 정확 · PDF 4장)→재잠금.
+- **스크린샷** — `/workspace/downloads/unmyeong_clean_blind_ko_390.png` · `unmyeong_clean_blind_en_390.png`(개별 카드 자물쇠만 + 하단 고정 CTA 바 1개) · `unmyeong_unlocked_download_ko_390.png`(해금 후 다운로드 버튼) · `unmyeong_report_p1_ko.png` · `unmyeong_report_p3_ko.png`(A4 감정서 1·3면) · `*_live_*` 라이브 확인본.
+- **커밋** — `main 0ee516a` (GitHub Pages 라이브 반영 확인).
 
 ## v20.3 무료 = 한지 두루마리 기본 풀이 / 나머지 전부 유료 블라인드 (2026-12-30)
 
