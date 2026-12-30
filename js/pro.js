@@ -16,8 +16,12 @@
        10년 대운 그래프·해설 · 2인 궁합 전체 · 매운맛 전체 · 점괘 카드 3장 ·
        사주 해석 카드 전부 · 포스터 PNG 저장 · 사주함 2명째 추가
    · v20.3 — 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 + 두루마리 텍스트·성우 재생)만
-       나머지 심화·상세 섹션은 전부 블라인드(블러 + 금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼)
-       + 하단 고정 «전체 풀이 열기» 버튼 바. 웹·Android 앱 모두 동일(PROMO_FREE_OPEN: false).
+       나머지 심화·상세 섹션은 전부 블라인드(블러 + 금빛 자물쇠 배지)
+       + 하단 고정 «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼 바. 웹·Android 앱 모두 동일(PROMO_FREE_OPEN: false).
+   · v20.4 — 개별 블라인드 카드의 반복 가격 버튼 제거(깔끔한 금빛 자물쇠 아이콘만, 탭 → #proModal) ·
+       가격·결제 버튼은 하단 고정 CTA 바 단 1곳 ·
+       결제(해금) 후 «📥 전체 풀이 소장 다운로드» — A4 4장 프리미엄 사주 감정서 HTML(오프라인·인쇄/PDF, 한지+고재 목판+금박+낙관)
+       + 친구 공유(Google Play 스토어 링크 포함). 잠금 상태에선 다운로드 차단(탭 → #proModal).
    · 동작 모드
        - 기본 웹(PROMO_FREE_OPEN: false) → 무료 두루마리 / 나머지 유료 블라인드
        - 웹 미리보기 ?paywall=1 → 실제 건당 복채 잠금 화면 그대로 체험
@@ -65,7 +69,7 @@
       modalTitle: '이 사주 전체 풀이 열기',
       modalEyebrowC: '운명 · 궁합 1쌍 복채',
       modalTitleC: '이 궁합 전체 풀이 열기',
-      promo: '한 번 결제 시 나머지 사주풀이 전체 + 💞 궁합 1회 무료!',
+      promo: '1회 결제로 이 사주 전체 풀이 + 💞 궁합 1회 무료 해금!',
       badgeFmt: '{price} · 이 사주 1건 (저장 후 재열람 가능)',
       badgeFmtC: '{price} · 이 궁합 1쌍 (저장 후 재열람 가능)',
       benefits: [
@@ -244,6 +248,165 @@
     }
   };
 
+  /* ---------- v20.4 다운로드 · A4 4장 감정서 리포트 · 친구 공유 (4개국) ---------- */
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.daonsoft.unmyeong';
+  var PLAY_PHRASE = {
+    ko: 'Google Play에서 「운명」 보기',
+    en: 'Get UNMYEONG on Google Play',
+    ja: 'Google Playで「運命」を見る',
+    hi: 'Google Play पर नियति देखें'
+  };
+  var RPT = {
+    ko: {
+      dlBtn: '전체 풀이 소장 다운로드',
+      dlBtnLocked: '결제 후 리포트 다운로드',
+      dlAria: '전체 풀이 소장 다운로드 — A4 4장 리포트 · 인쇄/PDF',
+      dlAriaLocked: '잠금 — 결제 후 전체 풀이 리포트 다운로드',
+      sheetEyebrow: '운명 · 평생 소장',
+      sheetTitle: '전체 풀이 소장 다운로드',
+      sheetSub: '결제하신 사주 전체 풀이를 A4 4장 프리미엄 감정서로 평생 소장하세요.',
+      optHtmlTitle: '소장용 리포트 파일 (A4 4장 · HTML)',
+      optHtmlDesc: '오프라인에서도 폰·PC 브라우저로 열고 PDF로 인쇄할 수 있어요.',
+      optPrintTitle: '인쇄 / PDF로 저장',
+      optPrintDesc: '브라우저 인쇄 창에서 「PDF로 저장」을 고르세요.',
+      optShareTitle: '친구에게 공유',
+      optShareDesc: 'Google Play 스토어 링크와 함께 공유해요.',
+      sheetClose: '닫기',
+      dlToast: '리포트 파일을 내려받았습니다.',
+      shareToast: '공유 문구를 복사했습니다. 친구에게 보내 보세요.',
+      shareTitle: '운명 — K사주 · 사주팔자',
+      docEyebrow: '運命 · 四柱 鑑定書',
+      docTitle: '사주 감정 리포트',
+      docSub: 'K사주 · 사주팔자 종합 풀이',
+      rName: '이름', rBirth: '생년월일시', rBasis: '만세력 기준', rDate: '감정일',
+      p1Label: '표지 · 원국과 기질',
+      p1Chart: '사주 원국 8글자', p1Elems: '오행 5기운', p1Scroll: '한지 두루마리 핵심 풀이',
+      p2Label: '11대 인생 총운 · 매운맛',
+      p2Fortunes: '11대 인생 총운', p2Roast: '매운맛 직언 요약', p2RoastOne: '가장 뼈아픈 한 문장',
+      p3Label: '2027 정미년 · 12개월 흐름',
+      p3Year: '2027 정미년 한 해 핵심 총운', p3Months: '1월~12월 월별 운세', p3Warn: '조심할 달', p3Good: '기운이 트이는 달',
+      p4Label: '10년 대운 · 개운과 마무리',
+      p4Daewun: '10년 대운 흐름', p4Now: '현재',
+      p4Lucky: '보완 기운 · 개운 팁', p4ClosingTitle: '마무리 헌사',
+      p4Closing: '운명은 정해진 길이 아니라, 흐름을 아는 사람이 스스로 가다듬어 가는 것입니다. 이 감정서가 앞날의 등불이 되기를 바랍니다.',
+      footerBrand: '다온소프트 · 운명',
+      footerNote: '본 리포트는 사주 원국 간지·오행·십신에 근거한 참고용 풀이입니다.',
+      anonName: '이름 없음',
+      sealBig: '運命'
+    },
+    en: {
+      dlBtn: 'Download Full Report',
+      dlBtnLocked: 'Unlock to download report',
+      dlAria: 'Download Full Report — 4-page A4 report · Print/PDF',
+      dlAriaLocked: 'Locked — download the full report after purchase',
+      sheetEyebrow: 'UNMYEONG · KEEP FOREVER',
+      sheetTitle: 'Download Full Report',
+      sheetSub: 'Keep your full reading as a 4-page A4 premium report — yours forever.',
+      optHtmlTitle: 'Keepsake report file (4 A4 pages · HTML)',
+      optHtmlDesc: 'Opens offline in any phone or PC browser and prints to PDF.',
+      optPrintTitle: 'Print / Save as PDF',
+      optPrintDesc: 'Choose “Save as PDF” in the browser print dialog.',
+      optShareTitle: 'Share with a friend',
+      optShareDesc: 'Shares with the Google Play Store link.',
+      sheetClose: 'Close',
+      dlToast: 'Report file downloaded.',
+      shareToast: 'Share text copied — send it to a friend.',
+      shareTitle: 'UNMYEONG — K-Saju · Four Pillars',
+      docEyebrow: '運命 · 四柱 鑑定書',
+      docTitle: 'Four Pillars Reading Report',
+      docSub: 'K-Saju · Complete Four Pillars Reading',
+      rName: 'Name', rBirth: 'Birth date & time', rBasis: 'Calendar basis', rDate: 'Date of reading',
+      p1Label: 'Cover · Chart & Nature',
+      p1Chart: 'Four Pillars · 8 Characters', p1Elems: 'Five Elements', p1Scroll: 'Core Reading · Silk Scroll',
+      p2Label: '11 Life Readings · Hard Roast',
+      p2Fortunes: 'The 11 Life Readings', p2Roast: 'Hard Roast Summary', p2RoastOne: 'The sharpest line',
+      p3Label: '2027 Dingwei · 12-Month Flow',
+      p3Year: '2027 Dingwei · Core Year Reading', p3Months: 'Month-by-Month · January to December', p3Warn: 'Caution months', p3Good: 'Favorable months',
+      p4Label: '10-Year Luck · Remedy & Closing',
+      p4Daewun: '10-Year Luck Flow', p4Now: 'Now',
+      p4Lucky: 'Supporting Energy · Remedy Tips', p4ClosingTitle: 'Closing Words',
+      p4Closing: 'Destiny is not a fixed road — those who know the flow shape it themselves. May this report light the road ahead.',
+      footerBrand: 'Daonsoft · Unmyeong',
+      footerNote: 'This report is a reference reading based on the four pillars, five elements and ten gods.',
+      anonName: 'Unnamed',
+      sealBig: '運命'
+    },
+    ja: {
+      dlBtn: '全文を保存・ダウンロード',
+      dlBtnLocked: 'ご購入後にレポートをダウンロード',
+      dlAria: '全文を保存・ダウンロード — A4 4ページ鑑定書 · 印刷/PDF',
+      dlAriaLocked: 'ロック中 — ご購入後に全文レポートをダウンロード',
+      sheetEyebrow: '運命 · 永久保存',
+      sheetTitle: '全文を保存・ダウンロード',
+      sheetSub: 'ご購入いただいた四柱の全文を、A4 4ページのプレミアム鑑定書として永久保存できます。',
+      optHtmlTitle: '保存用レポートファイル（A4 4ページ · HTML）',
+      optHtmlDesc: 'オフラインでもスマホ・PCのブラウザで開け、PDF印刷もできます。',
+      optPrintTitle: '印刷 / PDFで保存',
+      optPrintDesc: 'ブラウザの印刷ダイアログで「PDFに保存」を選んでください。',
+      optShareTitle: '友達にシェア',
+      optShareDesc: 'Google Play ストアのリンクと一緒にシェアします。',
+      sheetClose: '閉じる',
+      dlToast: 'レポートファイルをダウンロードしました。',
+      shareToast: 'シェア文をコピーしました。友達に送ってみてください。',
+      shareTitle: '運命 — K四柱 · 四柱推命',
+      docEyebrow: '運命 · 四柱 鑑定書',
+      docTitle: '四柱鑑定レポート',
+      docSub: 'K四柱 · 四柱推命 総合鑑定',
+      rName: 'お名前', rBirth: '生年月日時', rBasis: '暦の基準', rDate: '鑑定日',
+      p1Label: '表紙 · 原局と気質',
+      p1Chart: '四柱原局（八字）', p1Elems: '五行の五気', p1Scroll: '巻物の核心鑑定',
+      p2Label: '十一大運勢 · 辛口診断',
+      p2Fortunes: '十一大人生運', p2Roast: '辛口直言まとめ', p2RoastOne: '最も痛い一言',
+      p3Label: '2027丁未年 · 十二ヶ月の流れ',
+      p3Year: '2027丁未年 一年の核心運', p3Months: '1月〜12月 月別運勢', p3Warn: '注意する月', p3Good: '運気の開ける月',
+      p4Label: '十年大運 · 開運と結び',
+      p4Daewun: '十年大運の流れ', p4Now: '現在',
+      p4Lucky: '補完の気 · 開運のヒント', p4ClosingTitle: '結びの言葉',
+      p4Closing: '運命は決められた道ではなく、流れを知る者が自ら整えていくものです。この鑑定書がこれからの道の灯りとなりますように。',
+      footerBrand: 'Daonsoft · 運命',
+      footerNote: '本レポートは四柱原局・五行・十神に基づく参考鑑定です。',
+      anonName: 'お名前なし',
+      sealBig: '運命'
+    },
+    hi: {
+      dlBtn: 'पूरी रिपोर्ट डाउनलोड करें',
+      dlBtnLocked: 'भुगतान के बाद रिपोर्ट डाउनलोड करें',
+      dlAria: 'पूरी रिपोर्ट डाउनलोड करें — A4 4-पेज रिपोर्ट · प्रिंट/PDF',
+      dlAriaLocked: 'लॉक — भुगतान के बाद पूरी रिपोर्ट डाउनलोड करें',
+      sheetEyebrow: 'नियति · सदा के लिए सहेजें',
+      sheetTitle: 'पूरी रिपोर्ट डाउनलोड करें',
+      sheetSub: 'अपनी पूरी साजू रिपोर्ट को A4 4-पेज की प्रीमियम रिपोर्ट के रूप में हमेशा के लिए सहेजें।',
+      optHtmlTitle: 'सहेजने योग्य रिपोर्ट फ़ाइल (A4 4 पेज · HTML)',
+      optHtmlDesc: 'ऑफ़लाइन भी फ़ोन या PC ब्राउज़र में खुले और PDF में प्रिंट हो।',
+      optPrintTitle: 'प्रिंट / PDF में सहेजें',
+      optPrintDesc: 'ब्राउज़र के प्रिंट डायलॉग में “PDF में सहेजें” चुनें।',
+      optShareTitle: 'दोस्त को शेयर करें',
+      optShareDesc: 'Google Play Store लिंक के साथ शेयर करें।',
+      sheetClose: 'बंद करें',
+      dlToast: 'रिपोर्ट फ़ाइल डाउनलोड हो गई।',
+      shareToast: 'शेयर संदेश कॉपी हो गया — दोस्त को भेजें।',
+      shareTitle: 'नियति — K-साजू · कुंडली',
+      docEyebrow: '運命 · 四柱 鑑定書',
+      docTitle: 'साजू विश्लेषण रिपोर्ट',
+      docSub: 'K-साजू · संपूर्ण कुंडली विश्लेषण',
+      rName: 'नाम', rBirth: 'जन्म तिथि व समय', rBasis: 'पंचांग आधार', rDate: 'विश्लेषण तिथि',
+      p1Label: 'आवरण · कुंडली व स्वभाव',
+      p1Chart: 'साजू कुंडली (आठ अक्षर)', p1Elems: 'पाँच तत्व', p1Scroll: 'मुख्य फल · हान्जी पट',
+      p2Label: '11 जीवन फल · कड़वा सच',
+      p2Fortunes: '11 जीवन फल', p2Roast: 'कड़वा सच सारांश', p2RoastOne: 'सबसे तीखी बात',
+      p3Label: '2027 दिंगवेई · 12 महीने',
+      p3Year: '2027 दिंगवेई · वर्ष का मुख्य फल', p3Months: 'महीने-दर-महीने · जनवरी से दिसंबर', p3Warn: 'सावधानी के महीने', p3Good: 'अनुकूल महीने',
+      p4Label: '10-वर्षीय दशा · उपाय व समापन',
+      p4Daewun: '10-वर्षीय दशा प्रवाह', p4Now: 'वर्तमान',
+      p4Lucky: 'पूरक ऊर्जा · उपाय', p4ClosingTitle: 'समापन संदेश',
+      p4Closing: 'नियति कोई तय रास्ता नहीं — प्रवाह को जानने वाला उसे स्वयं संवारता है। यह रिपोर्ट आपके आगे के मार्ग की दीपक बने।',
+      footerBrand: 'Daonsoft · Unmyeong',
+      footerNote: 'यह रिपोर्ट चार स्तंभ, पाँच तत्व और दस देवताओं पर आधारित संदर्भ फल है।',
+      anonName: 'अनाम',
+      sealBig: '運命'
+    }
+  };
+
   var st = {
     lang: 'ko', chart: null, applying: false, lastApplyEnd: 0, tick: 0, toastT: 0,
     modalReason: '', modalKind: 'main', buyKey: '', busy: false, obs: null, voiceMo: null, voiceBar: null,
@@ -419,11 +582,10 @@
     }
     var buy = document.getElementById('proBuyBtn');
     if (buy && !st.busy) buy.textContent = buyText();
-    /* 베일 · 하단 고정 바의 «전체 풀이 열기» 문구도 가격에 맞춰 갱신 */
+    /* 하단 고정 바의 «전체 풀이 열기» 문구도 가격에 맞춰 갱신 (가격·버튼은 이 1곳뿐) */
     var cta = unlockCtaText();
-    $$('.pro-cta-pill, #proCtaTxt').forEach(function (e) {
-      if (e.textContent !== cta) e.textContent = cta;
-    });
+    var ctaTxt = document.getElementById('proCtaTxt');
+    if (ctaTxt && ctaTxt.textContent !== cta) ctaTxt.textContent = cta;
     var barBtn = document.getElementById('proCtaBtn');
     if (barBtn) barBtn.setAttribute('aria-label', T().unlockBarAria);
   }
@@ -657,8 +819,8 @@
     '<rect x="11.1" y="15.8" width="1.8" height="3.4" rx=".9"/>' +
     '</svg>';
 
-  /* v20.3 블라인드 베일 — 금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 금빛 버튼.
-     베일 어디를 눌러도 #proModal 이 열린다. */
+  /* v20.4 블라인드 베일 — 깔끔한 금빛 자물쇠 아이콘만(가격·버튼 문구 0).
+     베일 어디를 눌러도 #proModal 이 열린다. 가격·결제 버튼은 하단 고정 CTA 바 딱 1곳뿐. */
   function makeVeil(sm, kind) {
     var t = T();
     var v = document.createElement('div');
@@ -671,7 +833,6 @@
     v.setAttribute('aria-label', k === 'compat' ? t.ariaLockC : t.ariaLock);
     v.innerHTML = '<span class="pro-veil-in">' +
       '<span class="pro-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>' +
-      '<span class="pro-cta-pill">' + esc(unlockCtaText()) + '</span>' +
       '</span>';
     return v;
   }
@@ -910,6 +1071,668 @@
     if (document.documentElement) document.documentElement.classList.toggle('pro-cta-on', !!show);
   }
 
+  /* ============================================================
+     v20.4 — 결제(해금) 후 «📥 전체 풀이 소장 다운로드»
+     · 잠금 상태: 버튼 블라인드 + 탭 → #proModal (유출 0)
+     · 해금 상태: A4 4장 프리미엄 감정서 HTML 다운로드 · 인쇄/PDF · 친구 공유(Play 링크)
+     ============================================================ */
+  function rptT() { return RPT[st.lang] || RPT.ko; }
+  function pad2r(n) { return (n < 10 ? '0' : '') + n; }
+  function todayDot() { var dt = new Date(); return dt.getFullYear() + '.' + pad2r(dt.getMonth() + 1) + '.' + pad2r(dt.getDate()); }
+  function rpText(root, sel) {
+    if (typeof root === 'string') { sel = root; root = document; }
+    var el = !sel ? root : (root ? root.querySelector(sel) : null);
+    return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+  function elemCls(k) { return ({ '목': 'wood', '화': 'fire', '토': 'earth', '금': 'metal', '수': 'water' })[k] || 'none'; }
+
+  /* ---------- 다운로드 바 (결과 상단, 헤더 바로 아래) ---------- */
+  function buildDownloadBar() {
+    var view = document.getElementById('viewResult');
+    if (!view) return null;
+    var bar = document.getElementById('proDlBar');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'proDlBar';
+    bar.className = 'pro-dl-bar';
+    bar.hidden = true;
+    bar.innerHTML = '<button type="button" class="pro-dl-btn" id="proDlBtn">' +
+      '<span class="pro-dl-ico" aria-hidden="true">📥</span>' +
+      '<span class="pro-dl-txt" id="proDlTxt"></span>' +
+      '<span class="pro-dl-lock" aria-hidden="true">' + LOCK_SVG + '</span></button>';
+    var head = view.querySelector('.result-head');
+    if (head && head.parentNode === view) view.insertBefore(bar, head.nextSibling);
+    else view.insertBefore(bar, view.firstChild);
+    var btn = bar.querySelector('#proDlBtn');
+    btn.addEventListener('click', function (e) {
+      if (mainLocked()) return;
+      e.preventDefault(); e.stopPropagation();
+      openDlSheet();
+    });
+    return bar;
+  }
+  function updateDownloadBar(show) {
+    var bar = buildDownloadBar();
+    if (!bar) return;
+    if (!show) { bar.hidden = true; return; }
+    var r = rptT(), locked = mainLocked();
+    var txt = document.getElementById('proDlTxt'), btn = document.getElementById('proDlBtn');
+    /* 결과 헤더 바로 아래에 항상 고정 — v18 두루마리 카드가 중간에 끼어도 다시 앞으로 */
+    var view = document.getElementById('viewResult'), head = view ? view.querySelector('.result-head') : null;
+    if (view && head && head.nextSibling !== bar) view.insertBefore(bar, head.nextSibling);
+    bar.hidden = false;
+    bar.setAttribute('data-lang', st.lang);
+    bar.classList.toggle('is-locked', locked);
+    if (txt) txt.textContent = locked ? r.dlBtnLocked : r.dlBtn;
+    if (btn) {
+      btn.classList.toggle('is-locked', locked);
+      btn.setAttribute('aria-label', locked ? r.dlAriaLocked : r.dlAria);
+      if (locked) { btn.setAttribute('data-pro-open', '1'); btn.setAttribute('data-pro-kind', 'cta'); }
+      else { btn.removeAttribute('data-pro-open'); btn.removeAttribute('data-pro-kind'); }
+    }
+    if (locked && dlSheetOpen()) closeDlSheet();
+  }
+
+  /* ---------- 다운로드 선택 시트 (HTML · 인쇄/PDF · 친구 공유) ---------- */
+  function buildDlSheet() {
+    var el = document.getElementById('proDlSheet');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'proDlSheet';
+    el.className = 'pro-modal pro-dl-sheet';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'proDlTitle');
+    el.innerHTML = '<div class="pro-modal-card pro-dl-card" role="document">' +
+      '<div class="pro-m-seal" aria-hidden="true">命</div>' +
+      '<p class="pro-m-eyebrow" id="proDlEyebrow"></p>' +
+      '<h2 class="pro-m-title" id="proDlTitle"></h2>' +
+      '<p class="pro-dl-sub" id="proDlSub"></p>' +
+      '<div class="pro-dl-opts">' +
+        '<button type="button" class="pro-dl-opt" id="proDlHtmlBtn"><span class="pro-dl-opt-ico" aria-hidden="true">📄</span><span class="pro-dl-opt-tx"><b></b><small></small></span></button>' +
+        '<button type="button" class="pro-dl-opt" id="proDlPrintBtn"><span class="pro-dl-opt-ico" aria-hidden="true">🖨</span><span class="pro-dl-opt-tx"><b></b><small></small></span></button>' +
+        '<button type="button" class="pro-dl-opt" id="proDlShareBtn"><span class="pro-dl-opt-ico" aria-hidden="true">📤</span><span class="pro-dl-opt-tx"><b></b><small></small></span></button>' +
+      '</div>' +
+      '<button type="button" class="pro-m-close" id="proDlCloseBtn"></button>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) { if (e.target === el) closeDlSheet(); });
+    document.getElementById('proDlHtmlBtn').addEventListener('click', function (e) { e.preventDefault(); downloadReportHtml(); });
+    document.getElementById('proDlPrintBtn').addEventListener('click', function (e) { e.preventDefault(); printReport(); });
+    document.getElementById('proDlShareBtn').addEventListener('click', function (e) { e.preventDefault(); shareFriend(); });
+    document.getElementById('proDlCloseBtn').addEventListener('click', closeDlSheet);
+    return el;
+  }
+  function fillDlSheet() {
+    var el = document.getElementById('proDlSheet');
+    if (!el) return;
+    var r = rptT();
+    el.setAttribute('data-lang', st.lang);
+    var set = function (id, v) { var n = document.getElementById(id); if (n) n.textContent = v; };
+    set('proDlEyebrow', r.sheetEyebrow); set('proDlTitle', '📥 ' + r.sheetTitle); set('proDlSub', r.sheetSub);
+    set('proDlCloseBtn', r.sheetClose);
+    var opt = [['proDlHtmlBtn', r.optHtmlTitle, r.optHtmlDesc], ['proDlPrintBtn', r.optPrintTitle, r.optPrintDesc], ['proDlShareBtn', r.optShareTitle, r.optShareDesc]];
+    opt.forEach(function (o) {
+      var b = document.getElementById(o[0]); if (!b) return;
+      var bt = b.querySelector('b'), sm = b.querySelector('small');
+      if (bt) bt.textContent = o[1]; if (sm) sm.textContent = o[2];
+    });
+  }
+  function dlSheetOpen() { var el = document.getElementById('proDlSheet'); return !!(el && !el.hidden); }
+  function openDlSheet() {
+    if (mainLocked()) { openModal('cta'); return; }
+    var el = buildDlSheet();
+    st.lang = st.lang || langNow();
+    fillDlSheet();
+    el.hidden = false;
+    document.documentElement.classList.add('pro-modal-open');
+    requestAnimationFrame(function () { el.classList.add('is-open'); });
+  }
+  function closeDlSheet() {
+    var el = document.getElementById('proDlSheet');
+    if (!el || el.hidden) return;
+    el.classList.remove('is-open');
+    el.hidden = true;
+    if (!(document.getElementById('proModal') && !document.getElementById('proModal').hidden)) {
+      document.documentElement.classList.remove('pro-modal-open');
+    }
+  }
+
+  /* ---------- 리포트 데이터 수집 (현재 언어 DOM 그대로 → 4개국 동일 품질) ---------- */
+  function collectReportData() {
+    var lang = normLang(st.lang || langNow());
+    var r = RPT[lang] || RPT.ko;
+    var app = appState();
+    var c = (app && app.chart) || st.chart || null;
+    var inp = (c && c.input) || {};
+    var root = document.getElementById('viewResult') || document;
+    var d = { lang: lang, r: r, name: inp.name || r.anonName, date: todayDot(), meta: rpText(root, '#resultMeta') };
+    d.prec = $$('#precBar .pb-badge').map(function (el) { return rpText(el); }).filter(Boolean);
+    /* 사주 원국 8글자 */
+    d.chartSub = rpText('#chartCard .card-sub');
+    d.pillars = $$('#chartCard .pillar').map(function (p) {
+      return {
+        name: rpText(p, '.pillar-name'), hanja: rpText(p, '.pillar-hanja'), isDay: p.classList.contains('is-day'),
+        cells: $$('.pillar-cell', p).map(function (cell) {
+          var chEl = cell.querySelector('.pillar-char');
+          return { god: rpText(cell, '.pillar-god'), ch: rpText(cell, '.pillar-char .ch'), ko: rpText(cell, '.pillar-ko'), chip: rpText(cell, '.elem-chip'), elem: (chEl && chEl.getAttribute('data-elem')) || '' };
+        }),
+        stageLabel: rpText(p, '.pillar-stage span'), stage: rpText(p, '.pillar-stage b'),
+        hiddenLabel: rpText(p, '.pillar-hidden span'),
+        hidden: $$('.pillar-hidden i', p).map(function (i) { return String(i.textContent || '').trim(); })
+      };
+    });
+    /* 오행 5기운 막대 */
+    d.elems = $$('#balanceCard .bal-row').map(function (row) {
+      var fill = row.querySelector('.bal-fill');
+      var w = fill && fill.style ? parseFloat(fill.style.width) : 0;
+      return { name: rpText(row, '.bal-name'), key: rpText(row, '.bal-key'), num: rpText(row, '.bal-num'), pct: isNaN(w) ? 0 : w, elem: row.getAttribute('data-elem') || '' };
+    });
+    /* 한지 두루마리 5줄 */
+    d.scroll = $$('#v18ScrollLines .v18-line').map(function (li) {
+      return { num: rpText(li, '.v18-ln'), tag: rpText(li, '.v18-lt-tag'), text: rpText(li, '.v18-lt') };
+    });
+    /* 11대 인생 총운 */
+    d.fortunes = $$('#fortunesWrap .fortune-card').map(function (fc) {
+      return { ico: rpText(fc, '.fc-ico'), name: rpText(fc, '.fc-name'), score: parseInt(fc.getAttribute('data-score'), 10) || 0, insight: rpText(fc, '.fc-insight'), advice: rpText(fc, '.fc-advice p') };
+    });
+    /* 매운맛 직언 요약 */
+    d.roast = {
+      persona: $$('#roastPersona .roast-item').map(function (it) {
+        return { num: rpText(it, '.ri-num'), title: rpText(it, '.ri-title'), boom: rpText(it, '.ri-boom p') };
+      }).filter(function (x) { return x.title && x.boom; }),
+      summary: rpText('#roastFinal .rf-summary'),
+      top5: $$('#roastTop5 .rt5-item').map(function (it) {
+        return { rank: rpText(it, '.rt5-rank'), tag: rpText(it, '.rt5-tag'), text: rpText(it, '.rt5-text') };
+      }).filter(function (x) { return x.tag || x.text; }),
+      oneLabel: rpText('#roastFinal .rf-sent-k'), sentence: rpText('#roastFinal .rf-sent')
+    };
+    /* 2027 정미년 */
+    var yc = document.getElementById('year2027Card');
+    if (yc) {
+      var gzEl = yc.querySelector('.gz-big');
+      var gzMain = gzEl && gzEl.childNodes[0] ? String(gzEl.childNodes[0].textContent || '').trim() : '';
+      var advEl = yc.querySelector('.advice-strip');
+      var advLabel = rpText(advEl, 'b');
+      var advTxt = advEl ? String(advEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (advLabel && advTxt.indexOf(advLabel) === 0) advTxt = advTxt.slice(advLabel.length).trim();
+      var rows = $$('#year2027Card .months-row');
+      var chipsOf = function (row) {
+        return row ? $$('.month-chip', row).map(function (ch) {
+          var b = ch.querySelector('b'), s = ch.querySelector('small');
+          return { main: b ? String(b.textContent || '').replace(/\s+/g, ' ').trim() : '', sub: s ? String(s.textContent || '').trim() : '' };
+        }) : [];
+      };
+      d.y2027 = {
+        score: rpText(yc, '.ring-center b'), unit: rpText(yc, '.ring-center small'),
+        gz: gzMain, gzSub: rpText(yc, '.gz-big small'),
+        chips: $$('.year-chip', yc).map(function (x) { return rpText(x); }),
+        four: $$('.four-item', yc).map(function (fi) { return { k: rpText(fi, '.fi-k'), v: rpText(fi, '.fi-v') }; }),
+        adviceLabel: advLabel, advice: advTxt, clash: rpText(yc, '.clash-note'),
+        warn: chipsOf(rows[0]), good: chipsOf(rows[1])
+      };
+      /* 2027 상·하반기 (상세 리포트) */
+      var orig = document.getElementById('y27ReportCard');
+      d.y2027.halves = orig ? $$('.half-card', orig).map(function (h) {
+        return { head: rpText(h, '.hc-head b'), tone: rpText(h, '.hc-tone'), score: rpText(h, '.hc-score b'), unit: rpText(h, '.hc-score small'), text: rpText(h, '.hc-text'), cls: h.className };
+      }) : [];
+      d.y2027.halfCompare = orig ? rpText(orig, '.half-compare') : '';
+    }
+    /* 2027 12개월 달력 */
+    d.months = $$('#cal12 .m12-item').map(function (it) {
+      var bEl = it.querySelector('.m12-num b'), rEl = it.querySelector('.m12-num i');
+      return {
+        m: parseInt(it.getAttribute('data-month'), 10) || 0, gz: it.getAttribute('data-gz') || '',
+        tone: it.getAttribute('data-tone') || '', score: parseInt(it.getAttribute('data-score'), 10) || 0,
+        monthLbl: bEl ? String(bEl.textContent || '').trim() : '', range: rEl ? String(rEl.textContent || '').trim() : '',
+        ss: rpText(it, '.m12-gz small'), badge: rpText(it, '.m12-badge'), act: rpText(it, '.m12-act p'),
+        detail: rpText(it, '.m12-detail'), caut: rpText(it, '.m12-caut p')
+      };
+    });
+    /* 10년 대운 */
+    d.daeun = $$('#dayunCard .dy-item').map(function (x) {
+      return { now: x.classList.contains('is-now'), gz: rpText(x, '.dy-gz'), ko: rpText(x, '.dy-ko'), ss: rpText(x, '.dy-ss'), age: rpText(x, '.dy-age'), year: rpText(x, '.dy-year') };
+    });
+    d.daeunMeta = { dir: rpText('#dayunCard .dir-chip'), start: rpText('#dayunCard .dayun-start') };
+    d.daeunDeep = {
+      gz: rpText('#dayunDeepCard .dd-gz'),
+      pills: $$('#dayunDeepCard .dd-pill').map(function (x) { return rpText(x); }),
+      favor: rpText('#dayunDeepCard .dd-favor'),
+      blocks: $$('#dayunDeepCard .dd-grid .dd-block').map(function (b) {
+        return { k: rpText(b, '.dd-k'), text: rpText(b, '.dd-text'), next: b.classList.contains('dd-next') };
+      }).filter(function (x) { return x.k && x.text; })
+    };
+    /* 보완 기운 · 개운 */
+    d.energy = {
+      glyph: rpText('#energyCard .energy-glyph'), label: rpText('#energyCard .mini-label'),
+      name: rpText('#energyCard .energy-name'), key: rpText('#energyCard .energy-key'),
+      badge: rpText('#energyCard .badge-strength'), strength: rpText('#energyCard .strength-line p'),
+      tri: $$('#energyCard .tri-chip').map(function (x) { return { label: rpText(x, '.tri-label'), val: rpText(x, '.tri-val') }; }),
+      lucky: $$('#energyCard .lucky-item').map(function (x) { return { k: rpText(x, '.lk'), v: rpText(x, '.lv') }; }),
+      remedyLabel: rpText('#energyCard .remedy-box b'), remedy: rpText('#energyCard .remedy-box p')
+    };
+    return d;
+  }
+
+  /* ---------- 감정서 전용 CSS (한지 · 고재 목판 · 금박 헤어라인 · 전각 낙관 · 순수 CSS/SVG 패턴) ---------- */
+  var REPORT_CSS = `
+@page{size:A4 portrait;margin:14mm}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:radial-gradient(120% 80% at 50% 0%,#1b2338 0%,#0b0f1a 55%,#05070c 100%);color:#1b2338;font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Noto Sans JP','Noto Sans Devanagari',system-ui,sans-serif;font-size:9pt;line-height:1.45}
+.rp-deck{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 10px 40px}
+.report-page{position:relative;width:182mm;height:268mm;flex:none;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;overflow:hidden;background:#f6eedb;box-shadow:0 24px 70px -20px rgba(0,0,0,.88),0 0 0 1px rgba(246,200,76,.28)}
+.report-page:last-child{page-break-after:auto;break-after:auto}
+.rp-frame{position:absolute;inset:0;padding:2.8mm;background:repeating-linear-gradient(91deg,rgba(20,8,2,.28) 0 1px,transparent 1px 4px,rgba(255,214,160,.05) 4px 5px,transparent 5px 11px),repeating-linear-gradient(88.5deg,transparent 0 13px,rgba(25,10,3,.32) 13px 14.5px,transparent 14.5px 27px),repeating-linear-gradient(93deg,transparent 0 31px,rgba(255,200,130,.05) 31px 32px,transparent 32px 55px),linear-gradient(135deg,#7a4d25 0%,#4f2f15 22%,#6d4320 46%,#3f2410 68%,#5e3a1c 86%,#4a2c14 100%);box-shadow:inset 0 0 0 1px rgba(20,8,2,.9),inset 0 0 8mm rgba(0,0,0,.58)}
+.rp-frame::before{content:'';position:absolute;inset:1.1mm;border:1px solid rgba(246,200,76,.6);box-shadow:inset 0 0 0 1px rgba(60,32,10,.85);pointer-events:none}
+.rp-paper{position:relative;width:100%;height:100%;padding:6.4mm 6.6mm 5.6mm;overflow:hidden;background:radial-gradient(120% 90% at 18% 0%,rgba(255,252,240,.95) 0%,rgba(255,250,235,0) 58%),radial-gradient(90% 70% at 100% 100%,rgba(180,140,70,.16) 0%,rgba(180,140,70,0) 62%),repeating-linear-gradient(0deg,rgba(120,90,40,.032) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,40,.026) 0 1px,transparent 1px 4px),linear-gradient(180deg,#fbf6e8 0%,#f5ecd6 52%,#efe3c4 100%);box-shadow:inset 0 0 10mm rgba(90,55,18,.22),inset 0 0 0 2px rgba(246,200,76,.5)}
+.rp-paper::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 0.09 0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+.rp-goldline{position:absolute;inset:2.2mm;border:1px solid rgba(170,122,26,.6);pointer-events:none}
+.rp-goldline::before{content:'';position:absolute;inset:1.2mm;border:1px solid rgba(214,168,52,.36)}
+.rp-corner{position:absolute;width:8.4mm;height:8.4mm;pointer-events:none;opacity:.96;z-index:5}
+.rp-corner.tl{top:.7mm;left:.7mm}.rp-corner.tr{top:.7mm;right:.7mm;transform:scaleX(-1)}.rp-corner.bl{bottom:.7mm;left:.7mm;transform:scaleY(-1)}.rp-corner.br{bottom:.7mm;right:.7mm;transform:scale(-1,-1)}
+.rp-seal{position:absolute;top:4.2mm;right:4.6mm;width:9.6mm;height:9.6mm;display:grid;place-items:center;border-radius:1.4mm;background:linear-gradient(145deg,#c3262f 0%,#8e1626 62%,#6d0f1c 100%);border:1.4px solid rgba(255,236,214,.88);color:#fff4e2;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-weight:900;font-size:13pt;line-height:1;transform:rotate(-6deg);box-shadow:0 1.4mm 3mm -1.2mm rgba(142,22,38,.75),inset 0 0 0 1px rgba(0,0,0,.22);z-index:3}
+.rp-top{display:flex;align-items:baseline;gap:2.4mm;padding-right:11mm;padding-bottom:1.4mm;margin-bottom:2.8mm;border-bottom:1px solid rgba(170,122,26,.48);font-size:6.8pt;letter-spacing:.14em;color:#8a6416;font-weight:800}
+.rp-label{flex:1;color:#6b5230;letter-spacing:.04em;font-weight:700}
+.rp-pg{font-family:'Noto Serif KR',serif;font-size:9pt;color:#8e1626;letter-spacing:.08em}
+.rp-h2{display:flex;align-items:baseline;gap:1.8mm;margin:2.6mm 0 1.5mm;padding-bottom:.9mm;border-bottom:1px solid rgba(170,122,26,.5);font-family:'Noto Serif KR','Noto Serif CJK KR','Noto Serif JP',serif;font-size:12pt;font-weight:900;color:#131a2e;line-height:1.25}
+.rp-h2 i{flex:none;width:2mm;height:2mm;background:linear-gradient(135deg,#c3262f,#8e1626);transform:rotate(45deg);margin-right:.4mm}
+.rp-h2 small{margin-left:auto;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;font-size:7pt;font-weight:700;color:#7a5a2a;letter-spacing:0}
+/* ---- 1면 ---- */
+.cover{display:flex;align-items:center;gap:4mm;padding:.4mm 0 2.2mm}
+.cover-seal{flex:none;width:15mm;height:15mm;display:grid;place-items:center;border-radius:2.2mm;background:linear-gradient(145deg,#c3262f 0%,#8e1626 58%,#5c0d18 100%);border:1.6px solid #f6d98a;color:#fff4e2;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-weight:900;font-size:12pt;line-height:1.05;letter-spacing:.02em;text-align:center;transform:rotate(-4deg);box-shadow:0 2mm 5mm -1.6mm rgba(142,22,38,.7),inset 0 0 0 1px rgba(255,236,180,.35)}
+.cover-eyebrow{margin:0;font-size:7pt;letter-spacing:.2em;color:#8a6416;font-weight:800}
+.cover-title{margin:.6mm 0 .4mm;font-family:'Noto Serif KR','Noto Serif CJK KR','Noto Serif JP',serif;font-size:22pt;font-weight:900;color:#131a2e;letter-spacing:-.01em;line-height:1.15}
+.cover-name{margin:0;font-size:10pt;font-weight:800;color:#5a4423}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 2.6mm;margin:1.4mm 0 .6mm}
+.meta-cell{display:flex;flex-direction:column;gap:.3mm;padding:1.1mm 2.2mm;background:rgba(255,252,242,.74);border:1px solid rgba(170,122,26,.36);border-left:2.4px solid #b8860b;border-radius:1.2mm}
+.meta-k{font-size:6.4pt;font-weight:800;color:#8a6416;letter-spacing:.08em}
+.meta-v{font-size:8pt;font-weight:800;color:#1b2338;line-height:1.34}
+.pil-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.2mm}
+.pil{border:1px solid rgba(170,122,26,.6);border-radius:1.8mm;overflow:hidden;background:rgba(255,252,242,.76);box-shadow:0 1mm 2.4mm -1.2mm rgba(60,35,10,.38)}
+.pil-head{display:flex;justify-content:space-between;align-items:baseline;padding:.8mm 1.8mm;background:linear-gradient(135deg,#18203a,#0e1526);color:#f6d98a;font-size:7.6pt;font-weight:800}
+.pil.is-day .pil-head{background:linear-gradient(135deg,#8e1626,#5c0f1c);color:#fff1d0}
+.pil-cell{display:flex;flex-direction:column;align-items:center;gap:.2mm;padding:1.2mm 1mm 1mm;border-bottom:1px dashed rgba(170,122,26,.4);text-align:center}
+.pil-god{min-height:2.6mm;font-size:6.4pt;font-weight:800;color:#7a5a2a}
+.pil-ch{font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-size:23pt;font-weight:900;line-height:1.05;color:#131a2e}
+.pil-ko{font-size:7pt;color:#5a4423;font-weight:700}
+.pil-chip{display:inline-block;padding:.15mm 1.5mm;border-radius:999px;background:#8a6a2a;color:#fff;font-size:6.2pt;font-weight:800}
+.el-wood .pil-ch{color:#2e7d32}.el-wood .pil-chip{background:#2e7d32}
+.el-fire .pil-ch{color:#c62828}.el-fire .pil-chip{background:#c62828}
+.el-earth .pil-ch{color:#8d6a2f}.el-earth .pil-chip{background:#8d6a2f}
+.el-metal .pil-ch{color:#a8821a}.el-metal .pil-chip{background:#a8821a}
+.el-water .pil-ch{color:#1f5fa8}.el-water .pil-chip{background:#1f5fa8}
+.pil-foot{display:flex;justify-content:space-between;gap:1mm;padding:.8mm 1.6mm;background:rgba(170,122,26,.09);font-size:6.2pt;color:#6b5230;font-weight:700}
+.pil-hid i{font-style:normal;margin-left:.8mm;font-family:'Noto Serif KR',serif;font-weight:900;color:#8e1626}
+.el-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 4mm}
+.el-top{display:flex;align-items:baseline;gap:1.2mm;font-size:7.2pt;line-height:1.3}
+.el-name{flex:none;min-width:11mm;font-weight:900;color:#131a2e;font-size:7.6pt}
+.el-key{flex:1;font-size:6.4pt;color:#7a5a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-num{flex:none;font-weight:800;font-size:6.8pt;color:#1b2338}
+.el-track{height:1.9mm;margin-top:.5mm;border-radius:999px;background:rgba(120,90,40,.15);overflow:hidden}
+.el-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#b8860b,#e7c25a)}
+.el-row.el-wood .el-track i{background:linear-gradient(90deg,#2e7d32,#6bbf70)}
+.el-row.el-fire .el-track i{background:linear-gradient(90deg,#c62828,#f08a6a)}
+.el-row.el-earth .el-track i{background:linear-gradient(90deg,#8d6a2f,#d4a95a)}
+.el-row.el-metal .el-track i{background:linear-gradient(90deg,#a8821a,#f0d27a)}
+.el-row.el-water .el-track i{background:linear-gradient(90deg,#1f5fa8,#6aa8e8)}
+.el-row.el-wood .el-name{color:#2e7d32}.el-row.el-fire .el-name{color:#c62828}.el-row.el-earth .el-name{color:#8d6a2f}.el-row.el-metal .el-name{color:#a8821a}.el-row.el-water .el-name{color:#1f5fa8}
+.sc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.2mm}
+.sc-line{display:flex;gap:1.8mm;padding:1.2mm 2mm;background:linear-gradient(90deg,rgba(255,252,244,.94),rgba(250,242,222,.72));border:1px solid rgba(170,122,26,.35);border-left:2.4px solid #b8860b;border-radius:1.2mm}
+.sc-num{flex:none;width:4.6mm;text-align:center;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-size:10.5pt;font-weight:900;color:#8e1626;line-height:1.3}
+.sc-body{margin:0;font-size:7.8pt;line-height:1.5;color:#1b2338;font-weight:600}
+.sc-body b{font-size:6.6pt;font-weight:900;color:#8a6416;letter-spacing:.04em;margin-right:1.4mm}
+/* ---- 2면 ---- */
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.3mm 2.2mm}
+.fc{border:1px solid rgba(170,122,26,.45);border-radius:1.4mm;padding:1mm 1.8mm 1.1mm;background:rgba(255,252,243,.76)}
+.fc-top{display:flex;align-items:center;gap:1.1mm;font-size:7.6pt;font-weight:900;color:#131a2e}
+.fc-ico{font-size:8.4pt;line-height:1}
+.fc-name{flex:1}
+.fc-score b{font-family:'Noto Serif KR',serif;font-size:10.5pt;color:#8e1626}
+.fc-score small{font-size:5.8pt;color:#8a6416;font-weight:800}
+.fc-bar{height:1.2mm;margin:.6mm 0 .8mm;border-radius:999px;background:rgba(120,90,40,.15);overflow:hidden}
+.fc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#b8860b,#f0c552)}
+.fc-ins{margin:0;font-size:6.7pt;line-height:1.36;color:#2a3145;font-weight:600}
+.roast-box{margin-top:1.2mm;border:1px solid rgba(142,22,38,.32);border-radius:1.8mm;background:linear-gradient(180deg,rgba(255,247,235,.86),rgba(250,235,220,.7));padding:1.3mm 2.2mm}
+.roast-item{display:flex;gap:1.6mm;padding:.65mm 0;border-bottom:1px dashed rgba(142,22,38,.2)}
+.roast-item:last-of-type{border-bottom:0}
+.roast-num{flex:none;font-family:'Noto Serif KR',serif;color:#8e1626;font-weight:900;font-size:8pt;line-height:1.35}
+.roast-t{font-weight:800;color:#131a2e;margin-right:1.4mm;font-size:6.9pt}
+.roast-b{color:#4a1a22;font-weight:700;font-size:6.9pt;line-height:1.4}
+.roast-one{display:flex;gap:1.8mm;align-items:baseline;margin-top:1.1mm;padding:1.1mm 2mm;border-radius:1.4mm;background:linear-gradient(135deg,#8e1626,#4a0c18);color:#ffe9bc;font-size:7.2pt;font-weight:800;line-height:1.42}
+.roast-one b{flex:none;color:#f6c84c;font-size:6pt;letter-spacing:.06em}
+.roast-sum{margin:0 0 .8mm;padding-bottom:.7mm;border-bottom:1px solid rgba(142,22,38,.25);font-size:7.2pt;font-weight:800;color:#5a1420;line-height:1.42}
+.rt5-list{margin-top:.7mm}
+.rt5{display:flex;gap:1.6mm;padding:.45mm 0;border-bottom:1px dashed rgba(142,22,38,.18);font-size:6.5pt;line-height:1.38}
+.rt5:last-child{border-bottom:0}
+.rt5-n{flex:none;width:3.2mm;font-family:'Noto Serif KR',serif;font-weight:900;color:#8e1626;font-size:7.4pt}
+.rt5-t{font-weight:800;color:#131a2e;margin-right:1.2mm}
+.rt5-x{color:#4a2830;font-weight:600}
+/* ---- 3면 ---- */
+.y27-card{border:1px solid rgba(170,122,26,.5);border-radius:1.8mm;padding:1.8mm 2.4mm;background:rgba(255,252,243,.78);display:flex;flex-direction:column;gap:1.3mm}
+.y27-head{display:flex;align-items:center;gap:2.6mm}
+.y27-gz{font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-size:19pt;font-weight:900;color:#131a2e;line-height:1}
+.y27-gz small{display:block;margin-top:.5mm;font-family:'Noto Sans KR',sans-serif;font-size:6.4pt;color:#7a5a2a;font-weight:700}
+.y27-score{font-family:'Noto Serif KR',serif;font-size:17pt;font-weight:900;color:#8e1626;line-height:1}
+.y27-score small{font-size:6.6pt;color:#8a6416;font-weight:800}
+.y27-chips{display:flex;flex-wrap:wrap;gap:1mm;margin-left:auto;justify-content:flex-end}
+.y27-chip{padding:.3mm 1.6mm;border-radius:999px;background:rgba(170,122,26,.14);border:1px solid rgba(170,122,26,.35);font-size:6.2pt;font-weight:800;color:#6b4a14}
+.four-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 2.2mm}
+.four-item{padding:.9mm 1.7mm;border:1px solid rgba(170,122,26,.28);border-radius:1.1mm;background:rgba(255,255,250,.66)}
+.fi-k{font-size:6.6pt;font-weight:900;color:#8a6416}
+.fi-v{font-size:7.2pt;font-weight:600;color:#1b2338;line-height:1.42}
+.advice-strip{padding:.9mm 1.8mm;border-left:2.4px solid #8e1626;border-radius:1mm;background:rgba(142,22,38,.07);font-size:7.2pt;font-weight:700;color:#3a1a20;line-height:1.42}
+.advice-strip b{color:#8e1626;margin-right:1.4mm}
+.clash-note{margin:0;font-size:6.6pt;color:#6b5230;line-height:1.4}
+.m12-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm}
+.m12{display:flex;flex-direction:column;gap:.35mm;padding:.9mm 1.3mm 1mm;border:1px solid rgba(170,122,26,.42);border-radius:1.2mm;background:rgba(255,252,243,.72)}
+.m12.is-caution{border-color:rgba(142,22,38,.5);background:rgba(142,22,38,.055)}
+.m12.is-chance{border-color:rgba(46,125,50,.42);background:rgba(46,125,50,.05)}
+.m12-top{display:flex;align-items:baseline;gap:.8mm;font-size:7.2pt;font-weight:900;color:#131a2e}
+.m12-gz{font-size:6.2pt;color:#6b4a14;font-weight:800}
+.m12-sc{margin-left:auto;font-family:'Noto Serif KR',serif;font-size:9.4pt;color:#8e1626;font-weight:900;line-height:1}
+.m12-badge{align-self:flex-start;padding:.1mm 1.4mm;border-radius:999px;font-size:5.6pt;font-weight:900;color:#fff;background:#8a6a2a}
+.m12-badge.is-chance{background:#2e7d32}.m12-badge.is-caution{background:#8e1626}.m12-badge.is-balance{background:#5a5f78}
+.m12-act{margin:.3mm 0 0;font-size:6.4pt;line-height:1.36;color:#2a3145;font-weight:600}
+.m12-det{margin:.3mm 0 0;font-size:6pt;line-height:1.36;color:#46506a;font-weight:600}
+.half-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm;margin-top:.8mm}
+.half{border:1px solid rgba(170,122,26,.45);border-radius:1.4mm;padding:1.1mm 1.8mm;background:rgba(255,252,243,.74)}
+.half-warn{border-color:rgba(142,22,38,.45);background:rgba(142,22,38,.045)}
+.half-head{display:flex;align-items:baseline;gap:1.4mm;font-size:7.8pt;font-weight:900;color:#131a2e}
+.half-tone{padding:.1mm 1.4mm;border-radius:999px;background:#2e7d32;color:#fff;font-size:5.8pt;font-weight:900}
+.half-warn .half-tone{background:#8e1626}.half-mid .half-tone{background:#5a5f78}
+.half-sc{margin-left:auto;font-family:'Noto Serif KR',serif;font-size:9.6pt;color:#8e1626;font-weight:900}
+.half-p{margin:.6mm 0 0;font-size:6.9pt;line-height:1.45;color:#2a3145;font-weight:600}
+.half-cmp{margin:.9mm 0 0;padding-left:1.8mm;border-left:2.4px solid #b8860b;font-size:6.8pt;line-height:1.42;color:#5a4423;font-weight:700}
+.hl-row{display:flex;gap:1.4mm;align-items:baseline;margin-top:1mm;font-size:6.8pt}
+.hl-row b{flex:none;min-width:21mm;color:#8a6416;font-weight:900;font-size:6.6pt}
+.hl-chips{display:flex;flex-wrap:wrap;gap:1mm}
+.hl-chip{padding:.3mm 1.7mm;border-radius:999px;font-weight:800;font-size:6.4pt;border:1px solid rgba(170,122,26,.35);background:rgba(170,122,26,.1);color:#5a4423}
+.hl-chip i{font-style:normal;font-weight:600;opacity:.8;margin-left:.8mm}
+.hl-chip.warn{background:rgba(142,22,38,.1);border-color:rgba(142,22,38,.42);color:#8e1626}
+.hl-chip.good{background:rgba(46,125,50,.1);border-color:rgba(46,125,50,.42);color:#1f5f27}
+/* ---- 4면 ---- */
+.dy-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm}
+.dy{display:flex;flex-direction:column;gap:.25mm;padding:1mm 1.4mm;border:1px solid rgba(170,122,26,.42);border-radius:1.2mm;background:rgba(255,252,243,.72)}
+.dy.is-now{border-color:#b8860b;background:linear-gradient(135deg,rgba(246,200,76,.3),rgba(255,250,235,.82));box-shadow:0 0 0 1px rgba(184,134,11,.45)}
+.dy-now{align-self:flex-start;padding:.1mm 1.4mm;border-radius:999px;background:#8e1626;color:#fff;font-size:5.6pt;font-weight:900}
+.dy-gz{font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-size:12pt;font-weight:900;color:#131a2e;line-height:1.15}
+.dy-ss{font-size:6.4pt;color:#8a6416;font-weight:800}
+.dy-meta{font-size:6.2pt;color:#4a3a22;line-height:1.35}
+.dd-note{margin:1.3mm 0 0;font-size:7.1pt;line-height:1.45;color:#4a3a22;font-weight:600}
+.dd-note b{color:#8e1626;margin-right:1.2mm}
+.dy-start{margin:0 0 .9mm;font-size:6.8pt;color:#5a4423;font-weight:700}
+.dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1mm 2.2mm;margin-top:1.2mm}
+.dd-b{border:1px solid rgba(170,122,26,.35);border-radius:1.2mm;padding:.9mm 1.5mm;background:rgba(255,252,243,.68)}
+.dd-b.is-next{border-color:rgba(142,22,38,.35);background:rgba(142,22,38,.045)}
+.dd-k{font-size:6.6pt;font-weight:900;color:#8a6416}
+.dd-t{margin:.3mm 0 0;font-size:6.7pt;line-height:1.42;color:#2a3145;font-weight:600}
+.lucky-card{margin-top:1.4mm;border:1px solid rgba(170,122,26,.5);border-radius:1.8mm;padding:1.8mm 2.4mm;background:rgba(255,252,243,.78)}
+.en-hero{display:flex;align-items:center;gap:2.2mm}
+.en-glyph{flex:none;width:12.5mm;height:12.5mm;display:grid;place-items:center;border-radius:2mm;background:radial-gradient(120% 120% at 30% 20%,#3a7ec4,#14345e);border:1px solid #b8860b;color:#fff;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-size:21pt;font-weight:900;box-shadow:inset 0 0 0 1px rgba(255,236,180,.3)}
+.en-label{font-size:6.4pt;font-weight:900;color:#8a6416;letter-spacing:.08em}
+.en-name{font-family:'Noto Serif KR',serif;font-size:12pt;font-weight:900;color:#131a2e;line-height:1.2}
+.en-key{font-size:6.8pt;color:#7a5a2a;font-weight:700}
+.en-badge{display:inline-block;margin-left:1.4mm;padding:.15mm 1.5mm;border-radius:999px;background:#8e1626;color:#fff;font-size:6.2pt;font-weight:900}
+.en-strength{margin-left:auto;max-width:72mm;font-size:6.8pt;line-height:1.4;color:#4a3a22;font-weight:600}
+.tri-row{display:flex;gap:1.2mm;margin-top:1.3mm}
+.tri{flex:1;padding:.7mm 1mm;text-align:center;border:1px solid rgba(170,122,26,.4);border-radius:1.1mm;background:rgba(255,255,250,.62)}
+.tri span{display:block;font-size:5.8pt;color:#8a6416;font-weight:800}
+.tri b{font-size:8.6pt;color:#131a2e}
+.lucky-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4mm 3mm;margin-top:1.3mm}
+.lk-item{display:flex;align-items:baseline;gap:1.4mm;padding:.5mm 0;border-bottom:1px dashed rgba(170,122,26,.35)}
+.lk-item span{flex:none;min-width:17mm;font-size:6.4pt;font-weight:800;color:#8a6416}
+.lk-item b{font-size:7.4pt;color:#1b2338}
+.remedy{margin-top:1.3mm;padding:1.3mm 1.9mm;border:1px solid rgba(142,22,38,.28);border-radius:1.3mm;background:linear-gradient(135deg,rgba(142,22,38,.08),rgba(255,250,235,.72));font-size:7.4pt;line-height:1.45;color:#2a1a1e;font-weight:600}
+.remedy b{color:#8e1626;margin-right:1.4mm}
+.closing{display:flex;gap:2.4mm;align-items:center;margin-top:2mm;padding:1.8mm 2.4mm;border:1px solid rgba(170,122,26,.55);border-radius:1.8mm;background:linear-gradient(135deg,rgba(255,251,240,.92),rgba(246,232,200,.72))}
+.closing-seal{flex:none;width:9.6mm;height:9.6mm;display:grid;place-items:center;border-radius:1.4mm;background:linear-gradient(145deg,#c3262f,#8e1626);border:1.3px solid rgba(255,236,214,.88);color:#fff4e2;font-family:'Noto Serif KR',serif;font-size:12pt;font-weight:900;transform:rotate(-5deg)}
+.closing-t{margin:0 0 .4mm;font-family:'Noto Serif KR','Noto Serif CJK KR','Noto Serif JP',serif;font-size:9.6pt;font-weight:900;color:#131a2e}
+.closing-p{margin:0;font-size:7.8pt;line-height:1.55;color:#2a3145;font-weight:600}
+.rp-footer{position:absolute;left:6.6mm;right:6.6mm;bottom:4.4mm;display:flex;flex-wrap:wrap;align-items:center;gap:.6mm 3mm;padding-top:1.1mm;border-top:1px solid rgba(170,122,26,.45);font-size:6pt;color:#7a6644;line-height:1.4}
+.rp-fb{font-weight:900;color:#8e1626;letter-spacing:.05em;font-size:6.6pt}
+.rp-play{color:#8a6416;font-weight:800;text-decoration:none;border-bottom:1px solid rgba(170,122,26,.6)}
+.rp-fn{flex-basis:100%;font-size:5.6pt;color:#8a7a5a}
+@media print{body{background:#fff !important}.rp-deck{display:block;padding:0;gap:0}.report-page{width:182mm;height:268mm;margin:0;box-shadow:none}.report-page:last-child{page-break-after:auto}}
+`;
+
+  /* ---------- A4 4장 프리미엄 감정서 HTML 빌더 ---------- */
+  function buildReportHtml() {
+    if (mainLocked()) return '';
+    var d = collectReportData(), r = d.r, lang = d.lang, e = esc;
+    var playUrl = e(PLAY_URL), playPhrase = e(PLAY_PHRASE[lang] || PLAY_PHRASE.ko);
+    var corner = '<svg class="rp-corner tl" viewBox="0 0 64 64" aria-hidden="true"><path d="M3 61V17C3 9 9 3 17 3h44" fill="none" stroke="#b8860b" stroke-width="2.4"/><path d="M8 61V20C8 13 13 8 20 8h41" fill="none" stroke="#d9a72c" stroke-width="1"/><path d="M14 48c0-13 5-19 13-24 5-3 4-9-1-9s-6 4-2 7" fill="none" stroke="#a9771a" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="14" r="2.6" fill="#b8860b"/></svg>';
+    var frame = function (inner) {
+      return '<div class="rp-frame">' + corner + corner.replace('tl', 'tr') + corner.replace('tl', 'bl') + corner.replace('tl', 'br') +
+        '<div class="rp-paper"><div class="rp-goldline"></div>' + inner + '</div></div>';
+    };
+    var firstSent = function (s) {
+      s = String(s || '').trim();
+      if (!s) return '';
+      var m = s.match(/^[^.。।!?！？]{1,160}[.。।!?！？]?/);
+      return (m ? m[0] : s).trim();
+    };
+    var top = function (n, label) {
+      return '<header class="rp-top"><span class="rp-kicker">' + e(r.docEyebrow) + '</span><span class="rp-label">' + e(label) + '</span><span class="rp-pg">0' + n + ' / 04</span></header><div class="rp-seal" aria-hidden="true">命</div>';
+    };
+
+    /* ----- PAGE 1 : 표지 & 원국·기질 ----- */
+    var metaHtml = '<div class="meta-grid">' +
+      '<div class="meta-cell"><span class="meta-k">' + e(r.rName) + '</span><span class="meta-v">' + e(d.name) + '</span></div>' +
+      '<div class="meta-cell"><span class="meta-k">' + e(r.rDate) + '</span><span class="meta-v">' + e(d.date) + '</span></div>' +
+      '<div class="meta-cell"><span class="meta-k">' + e(r.rBirth) + '</span><span class="meta-v">' + e(d.meta) + '</span></div>' +
+      '<div class="meta-cell"><span class="meta-k">' + e(r.rBasis) + '</span><span class="meta-v">' + e(d.prec.join(' · ')) + '</span></div>' +
+      '</div>';
+    var pilHtml = d.pillars.map(function (p) {
+      return '<div class="pil' + (p.isDay ? ' is-day' : '') + '">' +
+        '<div class="pil-head"><b>' + e(p.name) + '</b><span>' + e(p.hanja) + '</span></div>' +
+        p.cells.map(function (c) {
+          return '<div class="pil-cell el-' + elemCls(c.elem) + '">' +
+            '<span class="pil-god">' + e(c.god) + '</span>' +
+            '<span class="pil-ch">' + e(c.ch) + '</span>' +
+            '<span class="pil-ko">' + e(c.ko) + '</span>' +
+            '<span class="pil-chip">' + e(c.chip) + '</span></div>';
+        }).join('') +
+        '<div class="pil-foot"><span>' + e(p.stageLabel) + ' ' + e(p.stage) + '</span><span class="pil-hid">' + e(p.hiddenLabel) + ' ' + p.hidden.map(function (h) { return '<i>' + e(h) + '</i>'; }).join('') + '</span></div>' +
+        '</div>';
+    }).join('');
+    var elHtml = d.elems.map(function (x) {
+      return '<div class="el-row el-' + elemCls(x.elem) + '"><div class="el-top"><b class="el-name">' + e(x.name) + '</b><span class="el-key">' + e(x.key) + '</span><span class="el-num">' + e(x.num) + '</span></div>' +
+        '<div class="el-track"><i style="width:' + Math.max(0, Math.min(100, x.pct)) + '%"></i></div></div>';
+    }).join('');
+    var scHtml = d.scroll.map(function (ln) {
+      return '<li class="sc-line"><span class="sc-num">' + e(ln.num) + '</span><p class="sc-body"><b>' + e(ln.tag) + '</b>' + e(ln.text) + '</p></li>';
+    }).join('');
+    var page1 = frame(top(1, r.p1Label) +
+      '<div class="cover"><div class="cover-seal" aria-hidden="true">' + e(r.sealBig) + '</div>' +
+        '<div><p class="cover-eyebrow">' + e(r.docSub) + '</p><h1 class="cover-title">' + e(r.docTitle) + '</h1><p class="cover-name">' + e(d.name) + '</p></div></div>' +
+      metaHtml +
+      '<h2 class="rp-h2"><i></i>' + e(r.p1Chart) + (d.chartSub ? '<small>' + e(d.chartSub) + '</small>' : '') + '</h2>' +
+      '<div class="pil-grid">' + pilHtml + '</div>' +
+      '<h2 class="rp-h2"><i></i>' + e(r.p1Elems) + '</h2>' +
+      '<div class="el-grid">' + elHtml + '</div>' +
+      '<h2 class="rp-h2"><i></i>' + e(r.p1Scroll) + '</h2>' +
+      '<ol class="sc-list">' + scHtml + '</ol>');
+
+    /* ----- PAGE 2 : 11대 인생 총운 & 매운맛 ----- */
+    var fcHtml = d.fortunes.map(function (f) {
+      return '<div class="fc"><div class="fc-top"><span class="fc-ico">' + e(f.ico) + '</span><span class="fc-name">' + e(f.name) + '</span><span class="fc-score"><b>' + f.score + '</b><small>/100</small></span></div>' +
+        '<div class="fc-bar"><i style="width:' + Math.max(0, Math.min(100, f.score)) + '%"></i></div>' +
+        '<p class="fc-ins">' + e(f.insight) + '</p></div>';
+    }).join('');
+    var roastHtml = d.roast.persona.map(function (x) {
+      return '<div class="roast-item"><span class="roast-num">' + e(x.num) + '</span><div><b class="roast-t">' + e(x.title) + '</b><span class="roast-b">' + e(x.boom) + '</span></div></div>';
+    }).join('');
+    var rt5Html = (d.roast.top5 || []).map(function (x) {
+      return '<div class="rt5"><span class="rt5-n">' + e(x.rank) + '</span><div><b class="rt5-t">' + e(x.tag) + '</b><span class="rt5-x">' + e(x.text) + '</span></div></div>';
+    }).join('');
+    var page2 = frame(top(2, r.p2Label) +
+      '<h2 class="rp-h2"><i></i>' + e(r.p2Fortunes) + '</h2>' +
+      '<div class="fc-grid">' + fcHtml + '</div>' +
+      '<h2 class="rp-h2"><i></i>' + e(r.p2Roast) + '</h2>' +
+      '<div class="roast-box">' +
+        (d.roast.summary ? '<p class="roast-sum">' + e(d.roast.summary) + '</p>' : '') +
+        roastHtml +
+        (rt5Html ? '<div class="rt5-list">' + rt5Html + '</div>' : '') +
+        (d.roast.sentence ? '<div class="roast-one"><b>' + e(d.roast.oneLabel || '🔥') + '</b><span>' + e(d.roast.sentence) + '</span></div>' : '') +
+      '</div>');
+
+    /* ----- PAGE 3 : 2027 정미년 & 12개월 흐름 ----- */
+    var y = d.y2027 || { four: [], chips: [], warn: [], good: [] };
+    var fourHtml = (y.four || []).map(function (x) {
+      return '<div class="four-item"><div class="fi-k">' + e(x.k) + '</div><div class="fi-v">' + e(x.v) + '</div></div>';
+    }).join('');
+    var yChips = (y.chips || []).map(function (t) { return '<span class="y27-chip">' + e(t) + '</span>'; }).join('');
+    var mHtml = d.months.map(function (m) {
+      var det = firstSent(m.detail);
+      return '<div class="m12 is-' + e(m.tone) + '">' +
+        '<div class="m12-top"><b>' + e(m.monthLbl) + '</b><span class="m12-gz">' + e(m.gz) + (m.ss ? ' · ' + e(m.ss) : '') + '</span><span class="m12-sc">' + m.score + '</span></div>' +
+        '<span class="m12-badge is-' + e(m.tone) + '">' + e(m.badge) + '</span>' +
+        (det ? '<p class="m12-det">' + e(det) + '</p>' : '') +
+        '<p class="m12-act">' + e(m.act) + '</p></div>';
+    }).join('');
+    var halvesHtml = (y.halves && y.halves.length) ? '<div class="half-grid">' + y.halves.map(function (h) {
+      var cls = /warn/.test(h.cls) ? ' half-warn' : (/mid/.test(h.cls) ? ' half-mid' : '');
+      return '<div class="half' + cls + '"><div class="half-head"><b>' + e(h.head) + '</b><span class="half-tone">' + e(h.tone) + '</span><span class="half-sc">' + e(h.score) + e(h.unit) + '</span></div><p class="half-p">' + e(h.text) + '</p></div>';
+    }).join('') + '</div>' + (y.halfCompare ? '<p class="half-cmp">' + e(y.halfCompare) + '</p>' : '') : '';
+    var hlChips = function (arr, cls) {
+      return (arr || []).map(function (ch) {
+        return '<span class="hl-chip ' + cls + '">' + e(ch.main) + (ch.sub ? '<i>' + e(ch.sub) + '</i>' : '') + '</span>';
+      }).join('');
+    };
+    var page3 = frame(top(3, r.p3Label) +
+      '<h2 class="rp-h2"><i></i>' + e(r.p3Year) + '</h2>' +
+      '<div class="y27-card">' +
+        '<div class="y27-head"><div class="y27-gz">' + e(y.gz || '') + (y.gzSub ? '<small>' + e(y.gzSub) + '</small>' : '') + '</div>' +
+          '<div class="y27-score">' + e(y.score || '') + '<small>' + e(y.unit || '') + '</small></div>' +
+          '<div class="y27-chips">' + yChips + '</div></div>' +
+        '<div class="four-grid">' + fourHtml + '</div>' +
+        (y.advice ? '<div class="advice-strip"><b>' + e(y.adviceLabel || '') + '</b>' + e(y.advice) + '</div>' : '') +
+        (y.clash ? '<p class="clash-note">' + e(y.clash) + '</p>' : '') +
+      '</div>' +
+      halvesHtml +
+      '<h2 class="rp-h2"><i></i>' + e(r.p3Months) + '</h2>' +
+      '<div class="m12-grid">' + mHtml + '</div>' +
+      ((y.warn && y.warn.length) || (y.good && y.good.length) ?
+        '<div class="hl-row"><b>⚠ ' + e(r.p3Warn) + '</b><div class="hl-chips">' + hlChips(y.warn, 'warn') + '</div></div>' +
+        '<div class="hl-row"><b>✦ ' + e(r.p3Good) + '</b><div class="hl-chips">' + hlChips(y.good, 'good') + '</div></div>' : ''));
+
+    /* ----- PAGE 4 : 10년 대운 & 개운·마무리 ----- */
+    var dyHtml = d.daeun.map(function (x) {
+      return '<div class="dy' + (x.now ? ' is-now' : '') + '">' + (x.now ? '<span class="dy-now">' + e(r.p4Now) + '</span>' : '') +
+        '<span class="dy-gz">' + e(x.gz) + '</span><span class="dy-ss">' + e(x.ss) + '</span>' +
+        '<span class="dy-meta">' + e(x.ko) + '</span><span class="dy-meta">' + e(x.age) + '</span><span class="dy-meta">' + e(x.year) + '</span></div>';
+    }).join('');
+    var en = d.energy || { tri: [], lucky: [] };
+    var triHtml = (en.tri || []).map(function (t) { return '<div class="tri"><span>' + e(t.label) + '</span><b>' + e(t.val) + '</b></div>'; }).join('');
+    var luckHtml = (en.lucky || []).map(function (x) { return '<div class="lk-item"><span>' + e(x.k) + '</span><b>' + e(x.v) + '</b></div>'; }).join('');
+    var dd = d.daeunDeep || {};
+    var ddBlocks = (dd.blocks && dd.blocks.length) ? '<div class="dd-grid">' + dd.blocks.map(function (b) {
+      return '<div class="dd-b' + (b.next ? ' is-next' : '') + '"><div class="dd-k">' + e(b.k) + '</div><p class="dd-t">' + e(b.text) + '</p></div>';
+    }).join('') + '</div>' : '';
+    var page4 = frame(top(4, r.p4Label) +
+      '<h2 class="rp-h2"><i></i>' + e(r.p4Daewun) + (d.daeunMeta.dir ? '<small>' + e(d.daeunMeta.dir) + '</small>' : '') + '</h2>' +
+      (d.daeunMeta.start ? '<p class="dy-start">' + e(d.daeunMeta.start) + '</p>' : '') +
+      '<div class="dy-grid">' + dyHtml + '</div>' +
+      (dd.favor || (dd.pills && dd.pills.length) ? '<p class="dd-note">' + (dd.pills && dd.pills.length ? '<b>' + e(dd.pills.join(' · ')) + '</b>' : '') + e(dd.favor || '') + '</p>' : '') +
+      ddBlocks +
+      '<h2 class="rp-h2"><i></i>' + e(r.p4Lucky) + '</h2>' +
+      '<div class="lucky-card">' +
+        '<div class="en-hero"><div class="en-glyph">' + e(en.glyph || '') + '</div>' +
+          '<div><span class="en-label">' + e(en.label || '') + '</span> <span class="en-badge">' + e(en.badge || '') + '</span>' +
+            '<div class="en-name">' + e(en.name || '') + '</div><div class="en-key">' + e(en.key || '') + '</div></div>' +
+          (en.strength ? '<div class="en-strength">' + e(en.strength) + '</div>' : '') + '</div>' +
+        '<div class="tri-row">' + triHtml + '</div>' +
+        '<div class="lucky-grid">' + luckHtml + '</div>' +
+        (en.remedy ? '<div class="remedy"><b>' + e(en.remedyLabel || '') + '</b>' + e(en.remedy) + '</div>' : '') +
+      '</div>' +
+      '<div class="closing"><div class="closing-seal" aria-hidden="true">命</div><div><h3 class="closing-t">' + e(r.p4ClosingTitle) + '</h3><p class="closing-p">' + e(r.p4Closing) + '</p></div></div>' +
+      '<footer class="rp-footer"><span class="rp-fb">' + e(r.footerBrand) + '</span>' +
+        '<a class="rp-play" href="' + playUrl + '" target="_blank" rel="noopener">▶ ' + playPhrase + '</a>' +
+        '<span class="rp-fn">' + e(r.footerNote) + '</span></footer>');
+
+    return '<!DOCTYPE html>\n<html lang="' + e(lang) + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + e(r.docTitle) + ' — ' + e(d.name) + '</title>\n<style>' + REPORT_CSS + '</style>\n</head>\n<body>\n<div class="rp-deck">\n' +
+      '<section class="report-page" data-page="1">' + page1 + '</section>\n' +
+      '<section class="report-page" data-page="2">' + page2 + '</section>\n' +
+      '<section class="report-page" data-page="3">' + page3 + '</section>\n' +
+      '<section class="report-page" data-page="4">' + page4 + '</section>\n' +
+      '</div>\n</body>\n</html>';
+  }
+
+  function reportFileName() {
+    var dt = new Date(), lang = normLang(st.lang || langNow());
+    return 'unmyeong-report-' + dt.getFullYear() + '-' + pad2r(dt.getMonth() + 1) + '-' + pad2r(dt.getDate()) + '-' + lang + '.html';
+  }
+  function downloadReportHtml() {
+    if (mainLocked()) { openModal('cta'); return false; }
+    var html = buildReportHtml();
+    if (!html) return false;
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = reportFileName(); a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+      toast(rptT().dlToast);
+      closeDlSheet();
+      return true;
+    } catch (e) { return false; }
+  }
+  function printReport() {
+    if (mainLocked()) { openModal('cta'); return false; }
+    var html = buildReportHtml();
+    if (!html) return false;
+    var old = document.getElementById('proPrintFrame');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var fr = document.createElement('iframe');
+    fr.id = 'proPrintFrame'; fr.setAttribute('aria-hidden', 'true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(fr);
+    try {
+      var doc = fr.contentWindow.document;
+      doc.open(); doc.write(html); doc.close();
+      closeDlSheet();
+      setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {} }, 450);
+      return true;
+    } catch (e) { return false; }
+  }
+  function shareMessage() {
+    var lang = normLang(st.lang || langNow());
+    var chart = (appState() && appState().chart) || st.chart;
+    var msg = '';
+    try { if (chart && window.UnmyeongApp && window.UnmyeongApp.buildShareText) msg = window.UnmyeongApp.buildShareText(chart); } catch (e) {}
+    if (!msg || msg.indexOf(PLAY_URL) < 0) {
+      var rr = RPT[lang] || RPT.ko;
+      msg = (msg ? msg + '\n\n' : rr.shareTitle + '\n') + (PLAY_PHRASE[lang] || PLAY_PHRASE.ko) + '\n' + PLAY_URL;
+    }
+    return msg;
+  }
+  function legacyCopyR(text) {
+    try {
+      var ta = document.createElement('textarea'); ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) {}
+  }
+  function shareFriend() {
+    var lang = normLang(st.lang || langNow());
+    var rr = RPT[lang] || RPT.ko;
+    var msg = shareMessage();
+    if (navigator.share) {
+      try {
+        var p = navigator.share({ title: rr.shareTitle, text: msg, url: PLAY_URL });
+        if (p && p.then) p.then(function () { closeDlSheet(); }, function () {});
+        return;
+      } catch (e) {}
+    }
+    var ok = function () { toast(rr.shareToast); closeDlSheet(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(ok, function () { legacyCopyR(msg); ok(); });
+    } else { legacyCopyR(msg); ok(); }
+  }
+
   /* ---------- 전체 잠금 적용 ---------- */
   function apply() {
     if (st.applying) return;
@@ -925,6 +1748,7 @@
       var view = document.getElementById('viewResult');
       var viewOpen = !!(st.chart && view && !view.hidden);
       updateCtaBar(forced && viewOpen && (mlock || clock));
+      updateDownloadBar(viewOpen);
       if (!forced) return;
       if (!viewOpen) return;
       if (mlock) {
@@ -1030,6 +1854,7 @@
 
   function onDocKey(e) {
     if (e.key === 'Escape') {
+      if (dlSheetOpen()) { e.preventDefault(); closeDlSheet(); return; }
       var m = document.getElementById('proModal');
       if (m && !m.hidden) { e.preventDefault(); closeModal(); }
       return;
@@ -1056,10 +1881,15 @@
     if (m && !m.hidden) fillModalTexts();
     var bar = document.getElementById('proCtaBar');
     if (bar && !bar.hidden) updateCtaBar(true);
+    var view = document.getElementById('viewResult');
+    if (view && !view.hidden) updateDownloadBar(true);
+    if (dlSheetOpen()) fillDlSheet();
   }
   function onLeave() {
     closeModal();
+    closeDlSheet();
     updateCtaBar(false);
+    updateDownloadBar(false);
     document.documentElement.classList.remove('pro-lock-on');
     if (document.body) document.body.classList.remove('pro-lock-on');
   }
@@ -1114,6 +1944,16 @@
     onRender: onRender,
     onLang: onLang,
     onLeave: onLeave,
+    /* v20.4 — 소장 다운로드 · A4 4장 감정서 · 친구 공유 */
+    reportHtml: buildReportHtml,
+    downloadReport: downloadReportHtml,
+    printReport: printReport,
+    openDownloadSheet: openDlSheet,
+    closeDownloadSheet: closeDlSheet,
+    shareMessage: shareMessage,
+    shareFriend: shareFriend,
+    reportData: collectReportData,
+    PLAY_URL: PLAY_URL,
     texts: function () { return T(); },
     profileKey: chartInputKey,
     compatKey: function (a, b) { return compatPairKey(chartInputKey(a), chartInputKey(b)); },

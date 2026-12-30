@@ -12,12 +12,20 @@
   var LS_LANGMODE = 'unmyeong_langmode_v1';
   var LS_GEO = 'unmyeong_geo_v1';
   var LS_GEO_SRC = 'unmyeong_geo_src_v1';
+  /* v20.4 — 「운명」 공식 구글 플레이 스토어 링크 (공유 텍스트 · 감정서 푸터 공통) */
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.daonsoft.unmyeong';
+  var PLAY_PHRASE = {
+    ko: 'Google Play에서 「운명」 보기',
+    en: 'Get UNMYEONG on Google Play',
+    ja: 'Google Playで「運命」を見る',
+    hi: 'Google Play पर नियति देखें'
+  };
 
   /* ============================================================
      앱 설정 — 3개 앱(세모판·서식왕·운명) 통일 원칙
      PROMO_FREE_OPEN : «전체 무료 오픈» 스위치
        · true  → 모든 기능을 무료로 개방한다
-       · false → (현재 상태 · v20.3) 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 +
+       · false → (현재 상태 · v20.4) 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 +
                  두루마리 텍스트·성우 재생)만 열고, 나머지 심화·상세 섹션은 전부 블라인드 잠금
                  (건당 ₩3,900 · unmyeong_reading_once). 웹·Android 앱 모두 동일.
      ============================================================ */
@@ -2897,6 +2905,8 @@
     lines.push('[' + u.year2027Title + '] ' + f.score + u.scoreUnit + ' — ' + d.ss[f.ganSS].year);
     var tf = S.todayFortune(c, new Date());
     lines.push('[' + u.todayTitle + '] ' + tf.score + u.scoreUnit + ' — ' + d.ss[tf.ganSS].today);
+    lines.push('');
+    lines.push('▶ ' + (PLAY_PHRASE[state.lang] || PLAY_PHRASE.ko) + ': ' + PLAY_URL);
     lines.push('');
     lines.push(u.disclaimer);
     return lines.filter(function (l) { return l !== null; }).join('\n');
