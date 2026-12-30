@@ -10,16 +10,19 @@
         결제 시 궁합 1회 무료 크레딧(unmyeong_compat_free_credits) 보너스.
    v20.1: 성우 한지 두루마리(5줄·성우 5클립) 전체 무료 공개 · 블라인드 베일은 가격 문구 0개 + 작은 금빛 자물쇠 아이콘만(탭 → #proModal).
    v20.2: 신당 문 열림 효과음(assets/opening/door-open.mp3 · 10초 · 영상 동기 · 건너뛰기 페이드아웃 · v16용 door-open-short.mp3) 추가.
+   v20.3: 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 + 두루마리 텍스트·성우 재생)만,
+        나머지 심화·상세 섹션 전부 블라인드(금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼 + 하단 고정 바).
+        웹도 PROMO_FREE_OPEN=false 로 유료 블라인드 활성화.
    v18: 100% 성우 MP3 클립(로봇 TTS 0% · 4개국 75클립 24kHz 모노 64kbps -17 LUFS) 음성 풀이,
         한지 두루마리 붓글씨 · 오행 5기운 레이더 · 점괘 카드 3장 · 내 사주 포스터(1080×1920 PNG).
         영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다(성우 mp3 미캐시). */
-const CACHE = 'unmyeong-shell-v20-2';
+const CACHE = 'unmyeong-shell-v20-3';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
   './styles.css?v=17',
-  './pro.css?v=3',
+  './pro.css?v=4',
   './manifest.json',
   './vendor/lunar.js',
   './js/saju.js?v=7',
@@ -66,8 +69,8 @@ const FILES = [
   './js/v18.ja.js?v=2',
   './js/v18.hi.js?v=2',
   './js/v18.js?v=2',
-  './js/app.js?v=14',
-  './js/pro.js?v=3',
+  './js/app.js?v=15',
+  './js/pro.js?v=4',
   './assets/og-cover.jpg',
   './assets/splash-bg.jpg',
   './assets/splash-wide.jpg',

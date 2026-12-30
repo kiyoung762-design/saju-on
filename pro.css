@@ -210,3 +210,56 @@
 /* ---------- v20.1 성우 한지 두루마리 전체 공개 — 5줄이 내부 스크롤 없이 한눈에 다 보이게 ---------- */
 .v18-lines{max-height:none !important;overflow-y:visible !important}
 .v18-lines.is-fade-b{-webkit-mask-image:none !important;mask-image:none !important}
+
+/* ============================================================
+   v20.3 — 무료는 한지 두루마리 기본 풀이만 / 나머지 전부 블라인드
+   베일 안: 금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼
+   하단: 항상 보이는 고정 «전체 풀이 열기» 버튼 바
+   ============================================================ */
+.pro-veil-in{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  max-width:100%;
+}
+.pro-cta-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  max-width:100%;padding:8px 16px;border-radius:999px;
+  font-size:clamp(10.5px,3.05vw,12px);font-weight:900;letter-spacing:-.01em;line-height:1.28;
+  color:#1A0E04;text-align:center;text-wrap:balance;
+  background:linear-gradient(135deg,#FFE9A8 0%,#F6C84C 44%,#DE9F24 100%);
+  border:1px solid rgba(255,240,196,.85);
+  box-shadow:0 10px 24px -12px rgba(246,200,76,.9), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.pro-veil.pro-veil-sm .pro-veil-in{gap:6px}
+.pro-veil.pro-veil-sm .pro-cta-pill{font-size:10px;padding:5px 10px;line-height:1.22}
+
+.pro-cta-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:9000;
+  padding:14px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,3,8,0) 0%,rgba(8,4,10,.84) 36%,rgba(6,3,8,.97) 100%);
+  pointer-events:none;
+}
+.pro-cta-bar[hidden]{display:none}
+.pro-cta-btn{
+  pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;max-width:460px;min-height:52px;margin:0 auto;padding:10px 18px;border-radius:16px;
+  border:1px solid rgba(255,240,196,.85);
+  background:linear-gradient(135deg,#FFE9A8 0%,#F6C84C 44%,#DE9F24 100%);
+  color:#1A0E04;font-weight:900;font-size:clamp(12.5px,3.6vw,14.5px);letter-spacing:-.01em;line-height:1.25;
+  box-shadow:0 14px 34px -12px rgba(246,200,76,.85), inset 0 1px 0 rgba(255,255,255,.55);
+  cursor:pointer;font-family:inherit;
+}
+.pro-cta-btn:active{transform:scale(.985)}
+.pro-cta-ico{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:26px;height:26px;border-radius:50%;color:#FFE7A0;
+  background:linear-gradient(135deg,#8E1626 0%,#3A0C16 100%);
+  border:1px solid rgba(246,200,76,.7);
+}
+.pro-cta-ico .pro-lock-svg{width:14px;height:14px}
+.pro-cta-txt{text-wrap:balance;text-align:center}
+.pro-cta-on .view-result{padding-bottom:104px !important}
+.pro-cta-on .toast{bottom:92px}
+
+@media (prefers-reduced-motion:reduce){
+  .pro-cta-btn:active{transform:none}
+}

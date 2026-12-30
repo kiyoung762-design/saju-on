@@ -15,8 +15,11 @@
    · 나머지 전부 블라인드 : 11대 총운(한 줄·상세 전부) · 2027 열두 달 전체 ·
        10년 대운 그래프·해설 · 2인 궁합 전체 · 매운맛 전체 · 점괘 카드 3장 ·
        사주 해석 카드 전부 · 포스터 PNG 저장 · 사주함 2명째 추가
+   · v20.3 — 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 + 두루마리 텍스트·성우 재생)만
+       나머지 심화·상세 섹션은 전부 블라인드(블러 + 금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼)
+       + 하단 고정 «전체 풀이 열기» 버튼 바. 웹·Android 앱 모두 동일(PROMO_FREE_OPEN: false).
    · 동작 모드
-       - 기본 웹(PROMO_FREE_OPEN: true) → 전체 무료 + «무료 체험 중» 슬림 배너
+       - 기본 웹(PROMO_FREE_OPEN: false) → 무료 두루마리 / 나머지 유료 블라인드
        - 웹 미리보기 ?paywall=1 → 실제 건당 복채 잠금 화면 그대로 체험
        - Android 앱(window.__UNMYEONG_APP__ === true · window.UnmyeongBilling ·
          UA UnmyeongAndroid/19+ ) → 자동 페이월 ON + 네이티브 Play Billing(consumeAsync) 호출
@@ -93,7 +96,10 @@
       ariaLockC: '잠금 — 눌러서 궁합 전체 보기',
       ariaOpen: '이 사주 전체 풀이 열기 — 복채 3,900원',
       ariaOpenC: '이 궁합 전체 풀이 열기 — 복채 3,900원',
-      ariaClose: '결제 창 닫기'
+      ariaClose: '결제 창 닫기',
+      unlockCta: '전체 풀이 열기 (₩3,900 · 궁합 1회 무료)',
+      unlockCtaFmt: '전체 풀이 열기 ({price} · 궁합 1회 무료)',
+      unlockBarAria: '전체 풀이 열기 — 복채 3,900원, 궁합 1회 무료'
     },
     en: {
       banner: '✨ Free trial — every reading is unlocked',
@@ -137,7 +143,10 @@
       ariaLockC: 'Locked — tap to view the full compatibility',
       ariaOpen: 'Unlock this full reading — ₩3,900',
       ariaOpenC: 'Unlock this full compatibility — ₩3,900',
-      ariaClose: 'Close checkout'
+      ariaClose: 'Close checkout',
+      unlockCta: 'Unlock the full reading (₩3,900 · 1 free compatibility)',
+      unlockCtaFmt: 'Unlock the full reading ({price} · 1 free compatibility)',
+      unlockBarAria: 'Unlock the full reading — ₩3,900, 1 free compatibility'
     },
     ja: {
       banner: '✨ 無料体験中 — すべての鑑定が解放中',
@@ -181,7 +190,10 @@
       ariaLockC: 'ロック中 — タップして相性の全文を見る',
       ariaOpen: 'この鑑定の全文を開く — ₩3,900',
       ariaOpenC: 'この相性の全文を開く — ₩3,900',
-      ariaClose: '決済ウィンドウを閉じる'
+      ariaClose: '決済ウィンドウを閉じる',
+      unlockCta: '全文を開く（₩3,900 · 相性1回無料）',
+      unlockCtaFmt: '全文を開く（{price} · 相性1回無料）',
+      unlockBarAria: '全文を開く — ₩3,900、相性1回無料'
     },
     hi: {
       banner: '✨ मुफ़्त परीक्षण — सभी फल खुले हैं',
@@ -225,7 +237,10 @@
       ariaLockC: 'लॉक — पूरा मिलान देखने के लिए टैप करें',
       ariaOpen: 'यह पूरा फल खोलें — ₩3,900',
       ariaOpenC: 'यह पूरा मिलान खोलें — ₩3,900',
-      ariaClose: 'भुगतान विंडो बंद करें'
+      ariaClose: 'भुगतान विंडो बंद करें',
+      unlockCta: 'पूरा फल खोलें (₩3,900 · 1 मिलान मुफ़्त)',
+      unlockCtaFmt: 'पूरा फल खोलें ({price} · 1 मिलान मुफ़्त)',
+      unlockBarAria: 'पूरा फल खोलें — ₩3,900, 1 मिलान मुफ़्त'
     }
   };
 
@@ -385,6 +400,12 @@
     if (!c) return isC ? t.compatCta : t.cta;
     return String(isC ? t.compatCtaFmt : t.ctaFmt).replace('{price}', c);
   }
+  /* v20.3 — 블라인드 베일과 하단 고정 바에 늘 보이는 «전체 풀이 열기» 버튼 문구 */
+  function unlockCtaText() {
+    var t = T(), c = currentPrice();
+    if (!c) return t.unlockCta;
+    return String(t.unlockCtaFmt).replace('{price}', c);
+  }
   function badgeText() {
     var t = T();
     return String(st.modalKind === 'compat' ? t.badgeFmtC : t.badgeFmt).replace('{price}', priceText());
@@ -398,6 +419,13 @@
     }
     var buy = document.getElementById('proBuyBtn');
     if (buy && !st.busy) buy.textContent = buyText();
+    /* 베일 · 하단 고정 바의 «전체 풀이 열기» 문구도 가격에 맞춰 갱신 */
+    var cta = unlockCtaText();
+    $$('.pro-cta-pill, #proCtaTxt').forEach(function (e) {
+      if (e.textContent !== cta) e.textContent = cta;
+    });
+    var barBtn = document.getElementById('proCtaBtn');
+    if (barBtn) barBtn.setAttribute('aria-label', T().unlockBarAria);
   }
 
   /* ---------- 토스트 ---------- */
@@ -629,7 +657,8 @@
     '<rect x="11.1" y="15.8" width="1.8" height="3.4" rx=".9"/>' +
     '</svg>';
 
-  /* 블라인드 베일 — 가격·판매 문구 없이 작은 금빛 자물쇠 아이콘만. 어디를 눌러도 #proModal 이 열린다. */
+  /* v20.3 블라인드 베일 — 금빛 자물쇠 배지 + «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 금빛 버튼.
+     베일 어디를 눌러도 #proModal 이 열린다. */
   function makeVeil(sm, kind) {
     var t = T();
     var v = document.createElement('div');
@@ -640,7 +669,10 @@
     v.setAttribute('role', 'button');
     v.setAttribute('tabindex', '-1');
     v.setAttribute('aria-label', k === 'compat' ? t.ariaLockC : t.ariaLock);
-    v.innerHTML = '<span class="pro-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>';
+    v.innerHTML = '<span class="pro-veil-in">' +
+      '<span class="pro-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>' +
+      '<span class="pro-cta-pill">' + esc(unlockCtaText()) + '</span>' +
+      '</span>';
     return v;
   }
 
@@ -774,7 +806,7 @@
     blindCard(card, { h: 430, minH: 240, kind: 'compat' });
   }
 
-  /* ⑧ 사주 해석 카드 전부 (명리 지표·성향·60갑자·신살·오행 균형·기운·십신·직업·깊은 풀이) */
+  /* ⑧ 사주 해석 카드 전부 (명리 지표·성향·60갑자·신살·오행 균형·기운·십신·직업·깊은 풀이) — 무료는 사주 원국 8글자·오행 레이더까지 */
   var CHART_BLIND_IDS = ['myeongriCard', 'traitCard', 'g60Card', 'sinsalCard', 'balanceCard', 'elemDeepCard', 'energyCard', 'tenGodCard', 'careerLeakCard'];
   function lockChartExtra() {
     CHART_BLIND_IDS.forEach(function (id) {
@@ -785,12 +817,33 @@
     if (grid) blindCard(grid, { h: 300, minH: 170, kind: 'locked' });
   }
 
-  /* ⑨ 오늘의 일진 — 기본 1줄까지만 무료, 관계·행운(색/숫자/방위/시간)과 이달 길일 달력은 블라인드 */
+  /* ⑧-1 v18 연출 카드 중 심화 2종 — 점괘 카드 3장 · 내 사주 포스터 카드 (오행 레이더는 기본이라 열어 둠) */
+  function lockV18Extra() {
+    var deck = document.getElementById('v18DeckCard');
+    if (deck) blindCard(deck, { h: 320, minH: 190, kind: 'deck' });
+    var poster = document.getElementById('v18PosterCard');
+    if (poster) blindCard(poster, { h: 260, minH: 170, kind: 'poster' });
+  }
+
+  /* ⑨ 오늘의 일진·이달 길일 달력 — 전부 블라인드 (무료는 두루마리 기본 풀이까지) */
   function lockToday() {
     var hero = document.getElementById('todayV15Card');
-    if (hero) lockCardExcept(hero, ['.card-head', '.th-main', '.th-pills', '.th-line'], { h: 250, minH: 150, kind: 'locked' });
+    if (hero) blindCard(hero, { h: 320, minH: 190, kind: 'locked' });
     var cal = document.getElementById('luckyCalCard');
-    if (cal) blindCard(cal, { h: 380, minH: 200, kind: 'locked' });
+    if (cal) blindCard(cal, { h: 380, minH: 210, kind: 'locked' });
+    /* 대운·2027 탭 안의 «오늘» 카드도 빠짐없이 */
+    var tcard = document.getElementById('todayCard');
+    if (tcard) blindCard(tcard, { h: 260, minH: 150, kind: 'locked' });
+    var pcta = document.querySelector('#tab-yun .poster-cta');
+    if (pcta) blindCard(pcta, { h: 92, minH: 92, kind: 'poster', sm: true });
+  }
+
+  /* ⑨-1 저장·공유 탭 (사주함·저장·포스터 PNG 저장) — 전부 블라인드 */
+  function lockShare() {
+    ['vaultCard', 'saveCard', 'shareCard'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) blindCard(el, { h: 280, minH: 170, kind: 'locked' });
+    });
   }
 
   /* ⑩ 질문 탭 — 블라인드 (탭 패널은 innerHTML 만 바뀌므로 자식을 zone 으로 묶는다) */
@@ -825,6 +878,38 @@
     existing.setAttribute('data-lang', st.lang);
   }
 
+  /* ---------- v20.3 하단 고정 «전체 풀이 열기 (₩3,900 · 궁합 1회 무료)» 버튼 바 ---------- */
+  function buildCtaBar() {
+    var el = document.getElementById('proCtaBar');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'proCtaBar';
+    el.className = 'pro-cta-bar';
+    el.hidden = true;
+    el.innerHTML = '<button type="button" class="pro-cta-btn" id="proCtaBtn">' +
+      '<span class="pro-cta-ico" aria-hidden="true">' + LOCK_SVG + '</span>' +
+      '<span class="pro-cta-txt" id="proCtaTxt"></span></button>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var tab = document.querySelector('#tabs .tab.is-active');
+      var tname = tab ? tab.getAttribute('data-tab') : '';
+      openModal((tname === 'compat' && compatLocked()) ? 'compat' : 'cta');
+    });
+    return el;
+  }
+  function updateCtaBar(show) {
+    var el = buildCtaBar();
+    if (!el) return;
+    var txt = document.getElementById('proCtaTxt');
+    if (txt) txt.textContent = unlockCtaText();
+    var btn = document.getElementById('proCtaBtn');
+    if (btn) btn.setAttribute('aria-label', T().unlockBarAria);
+    el.setAttribute('data-lang', st.lang);
+    el.hidden = !show;
+    if (document.documentElement) document.documentElement.classList.toggle('pro-cta-on', !!show);
+  }
+
   /* ---------- 전체 잠금 적용 ---------- */
   function apply() {
     if (st.applying) return;
@@ -837,9 +922,11 @@
       var clock = compatLocked();
       if (document.documentElement) document.documentElement.classList.toggle('pro-lock-on', mlock);
       if (document.body) document.body.classList.toggle('pro-lock-on', mlock);
-      if (!forced) return;
       var view = document.getElementById('viewResult');
-      if (!st.chart || !view || view.hidden) return;
+      var viewOpen = !!(st.chart && view && !view.hidden);
+      updateCtaBar(forced && viewOpen && (mlock || clock));
+      if (!forced) return;
+      if (!viewOpen) return;
       if (mlock) {
         lockFortunes();
         lockRoast();
@@ -847,8 +934,10 @@
         lockDaeun();
         lockYear2027();
         lockChartExtra();
+        lockV18Extra();
         lockToday();
         lockAsk();
+        lockShare();
       }
       if (clock) lockCompat();
     } finally {
@@ -965,9 +1054,12 @@
     if (typeof lang === 'string' && LANGS.indexOf(lang) >= 0) st.lang = lang;
     var m = document.getElementById('proModal');
     if (m && !m.hidden) fillModalTexts();
+    var bar = document.getElementById('proCtaBar');
+    if (bar && !bar.hidden) updateCtaBar(true);
   }
   function onLeave() {
     closeModal();
+    updateCtaBar(false);
     document.documentElement.classList.remove('pro-lock-on');
     if (document.body) document.body.classList.remove('pro-lock-on');
   }
@@ -1048,6 +1140,8 @@
         blinds: $$('[data-pro-blind]').length,
         veils: $$('.pro-veil').length,
         banner: !!document.getElementById('proFreeBanner'),
+        ctaBar: (function () { var b = document.getElementById('proCtaBar'); return !!(b && !b.hidden); })(),
+        ctaText: (function () { var t2 = document.getElementById('proCtaTxt'); return t2 ? t2.textContent : ''; })(),
         voiceLock: false,
         key: mainKeyNow(),
         unlocked: hasMainUnlock(),

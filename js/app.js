@@ -15,13 +15,14 @@
 
   /* ============================================================
      앱 설정 — 3개 앱(세모판·서식왕·운명) 통일 원칙
-     PROMO_FREE_OPEN : 홍보·테스트 기간 «전체 무료 오픈» 스위치
-       · true  → 지금처럼 모든 기능을 무료로 개방한다 (현재 상태)
-       · false → 출시 때 유료/구독 모드로 전환한다. 운명은 현재 별도 유료 잠금 기능이 없으므로,
-                 이후 구독·프리미엄 기능을 붙일 때 이 플래그로 잠금을 켜고 끈다.
+     PROMO_FREE_OPEN : «전체 무료 오픈» 스위치
+       · true  → 모든 기능을 무료로 개방한다
+       · false → (현재 상태 · v20.3) 무료는 «한지 두루마리 기본 풀이»(내 일간·오행·사주 원국 기본 +
+                 두루마리 텍스트·성우 재생)만 열고, 나머지 심화·상세 섹션은 전부 블라인드 잠금
+                 (건당 ₩3,900 · unmyeong_reading_once). 웹·Android 앱 모두 동일.
      ============================================================ */
   var CONFIG = window.UNMYEONG_CONFIG = window.UNMYEONG_CONFIG || {
-    PROMO_FREE_OPEN: true
+    PROMO_FREE_OPEN: false
   };
 
   var state = { lang: 'ko', chart: null, tab: 'chart', compat: null, view: 'input', roastMode: 'roast' };
