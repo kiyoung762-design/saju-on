@@ -2317,7 +2317,7 @@ html.v17-opening-open,html.v17-opening-open body{overflow:hidden;height:100%}
 .v18-rod::after{right:-5px}
 .v18-paper{position:relative;z-index:1;display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.25s cubic-bezier(.2,.75,.2,1)}
 .v18-scroll.is-unrolled .v18-paper{grid-template-rows:1fr}
-.v18-paper-in{position:relative;overflow:hidden;min-height:0;color:#2b1d12;padding:0 12px;
+.v18-paper-in{position:relative;overflow:hidden;min-height:0;color:#1e140c;padding:0 12px;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(255,252,240,.85) 0%, rgba(255,252,240,0) 58%),
     repeating-linear-gradient(90deg, rgba(120,90,40,.055) 0 2px, rgba(0,0,0,0) 2px 7px),
@@ -2326,16 +2326,16 @@ html.v17-opening-open,html.v17-opening-open body{overflow:hidden;height:100%}
   border-left:1px solid rgba(120,80,20,.4);border-right:1px solid rgba(120,80,20,.4);
   box-shadow:inset 0 0 44px rgba(120,80,20,.3), inset 0 10px 14px -10px rgba(60,30,0,.65), inset 0 -10px 14px -10px rgba(60,30,0,.65)}
 .v18-paper-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 2px 9px;border-bottom:1px solid rgba(110,70,20,.35)}
-.v18-paper-pre{flex:none;font-family:var(--font-serif);font-weight:900;font-size:11px;letter-spacing:.24em;color:#7a4a12;white-space:nowrap}
-.v18-paper-name{flex:1;min-width:0;text-align:center;font-family:var(--font-serif);font-weight:900;font-size:15.5px;color:#2b1508;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v18-paper-pre{flex:none;font-family:var(--font-serif);font-weight:900;font-size:11px;letter-spacing:.24em;color:#6a3d08;white-space:nowrap}
+.v18-paper-name{flex:1;min-width:0;text-align:center;font-family:var(--font-serif);font-weight:900;font-size:16px;color:#1e1208;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v18-seal-mini{flex:none;width:27px;height:27px;display:grid;place-items:center;border-radius:6px;background:#c2202a;color:#fff3ec;font-family:var(--font-serif);font-weight:900;font-size:15px;transform:rotate(-5deg);box-shadow:0 0 10px rgba(194,32,42,.45)}
 .v18-lines{list-style:none;margin:0;padding:8px 4px 4px 0;max-height:318px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .v18-lines.is-fade-b{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 28px),rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 28px),rgba(0,0,0,0) 100%)}
 .v18-line{position:relative;display:flex;align-items:flex-start;gap:8px;margin:0 0 3px;padding:8px 9px;border-radius:10px;transition:background .45s ease, box-shadow .45s ease}
-.v18-ln{flex:none;width:20px;text-align:center;font-family:var(--font-serif);font-size:13px;font-weight:900;line-height:1.75;color:#a2712a;transition:color .3s ease}
+.v18-ln{flex:none;width:20px;text-align:center;font-family:var(--font-serif);font-size:14px;font-weight:900;line-height:1.82;color:#7a4a0c;transition:color .3s ease}
 .v18-lt-wrap{position:relative;flex:1;min-width:0;padding-bottom:4px}
-.v18-lt-tag{display:inline-block;margin-right:5px;padding:0 5px;border-radius:6px;border:1px solid rgba(138,90,18,.5);font-size:9.5px;font-weight:900;line-height:1.55;color:#8a5a12;vertical-align:2px;white-space:nowrap}
-.v18-lt{font-family:var(--font-serif);font-weight:700;font-size:14px;line-height:1.62;color:#3a2a1c}
+.v18-lt-tag{display:inline-block;margin-right:5px;padding:0 6px;border-radius:6px;border:1px solid rgba(110,68,10,.62);background:rgba(255,250,236,.55);font-size:10.5px;font-weight:900;line-height:1.55;color:#6a3d08;vertical-align:2px;white-space:nowrap}
+.v18-lt{font-family:var(--font-serif);font-weight:800;font-size:15.5px;line-height:1.68;color:#1e140c;letter-spacing:-.005em}
 .v18-brush-u{position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,#b8860b 0%,#f6c84c 36%,#ffe9a8 62%,#c9962b 100%);transform:scaleX(0);transform-origin:left center;transition:transform .85s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease}
 .v18-scroll .v18-line .v18-lt-wrap{clip-path:inset(0 100% 0 0);opacity:.2}
 .v18-scroll.is-unrolled .v18-line .v18-lt-wrap{animation:v18InkWrite .95s cubic-bezier(.25,.7,.25,1) both;animation-delay:calc(.2s + var(--i,0) * .16s)}
@@ -2455,7 +2455,7 @@ html.v18-modal-open{overflow:hidden}
 
 @media (max-width:420px){
   .v18-h2{font-size:17px}
-  .v18-lt{font-size:13.5px}
+  .v18-lt{font-size:15px;line-height:1.66}
   .v18-orb-ball{width:40px;height:40px}
   .v18-orb-ball b{font-size:18px}
   .v18-orb-name{font-size:11.5px}

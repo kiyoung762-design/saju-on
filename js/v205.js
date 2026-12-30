@@ -1,18 +1,25 @@
 /* ============================================================
-   운명(運命) v20.5 — 화려한 결과 등장 연출
-   ① 오행 5기운 원형 파동 + 금빛 회전 링(천간12지 틱 · 오행 5글자) + 황금 섬광
-   ② 한지 두루마리 붓결 펼쳐짐은 v18 이 담당 (이 연출과 같은 순간에 시작)
-   ③ 아래 상세 섹션(원국 8글자·오행 카드·11대 총운·매운맛·10년 대운…)은
+   운명(運命) v20.5.2 — 조선 천문도 · 금박 패철(風水羅經) 아우라
+   ① 결과 등장: 헤더/두루마리 카드 '뒤' 배경에서 극세 금박 헤어라인의
+      천문도(동심원 · 24절기 눈금 · 12지지 · 별자리 · 木火土金水)가 아주 느리게 살아 숨쉬며 떠오른다.
+      → z-index 0 (본문 .app z-index 1 아래) · pointer-events none · 두루마리 5줄/헤더/원국 글자 위를 절대 덮지 않는다.
+   ② 회전: 바깥 링 21s 순회전 · 안쪽 링 29s 역회전 (천천히 · 묵직하게 · linear infinite)
+   ③ 중심: 전통 붉은 命 전각 코어 (과한 네온 발광 0 · 은은한 황금 후광만)
+   ④ 미세 금박 티끌 22개 (저투명도 · 아주 느리게 떠오름 · 약 2.6초)
+   ⑤ 아래 상세 섹션(원국 8글자·오행 카드·11대 총운·매운맛·10년 대운…)은
       화면에 들어올 때 순차 스태거 페이드+상승 (IntersectionObserver — 보이는 것만 애니메이션)
-   ④ 은은한 금박 가루 파티클 (경량 Canvas 1장 · 42개 · 약 1.7초)
    · prefers-reduced-motion: reduce → 애니메이션 0 (JS·CSS 모두 무동작)
-   · 모바일 390px 60fps — transform / opacity / clip-path 만 사용, DPR ≤ 2
+   · 모바일 390px — transform / opacity 만 사용, filter 미사용, DPR ≤ 2
    ============================================================ */
 (function () {
   'use strict';
 
-  var RING_GLYPHS = [['木', '#5EE6A8'], ['火', '#FF6B5E'], ['土', '#F0B44A'], ['金', '#F2E7C8'], ['水', '#6FB6FF']];
-  var DUST_COLORS = ['#FFE9B0', '#F6C84C', '#FFD77A', '#FFF6DC', '#E9B95C'];
+  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var ELEMENTS = [
+    ['木', '#b9d9a6'], ['火', '#e6a48e'], ['土', '#e2c07f'], ['金', '#f3e5c4'], ['水', '#a7c5e0']
+  ];
+  var DUST_COLORS = ['#f3d98f', '#d9b66a', '#fff3d0', '#e8c87e'];
+  var DUST_N = 22;
   /* 스크롤 진입 스태거 대상 — 상세 풀이 카드 전부 (탭 전환 시에도 같은 연출) */
   var REVEAL_SEL = [
     '#chartCard', '#balanceCard', '#v18RadarCard', '#v18DeckCard', '#v18PosterCard',
@@ -28,78 +35,120 @@
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
     catch (e) { return false; }
   }
+  function r1(n) { return Math.round(n * 10) / 10; }
 
   var st = {
     playing: false, phase: 'idle', plays: 0, skipped: 0, lastAt: 0,
-    raf: 0, last: 0, dust: null, endT: 0, t1: 0, t2: 0, t3: 0, tSetup: 0,
+    raf: 0, last: 0, dust: null, endT: 0, tSetup: 0,
     revealed: 0, lastDelays: [], io: null, ioCount: 0, ioBatches: 0,
     ioSeen: {}, ioTimers: [], reduce: false
   };
 
-  /* ---------- 금빛 회전 링 (SVG · 외부 이미지 0 · filter 미사용으로 경량) ---------- */
-  function ringSvg() {
-    var s = '<svg class="v205-orbit-svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">';
-    s += '<defs><linearGradient id="v205GoldGrad" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#FFF1C4"/><stop offset=".48" stop-color="#F6C84C"/><stop offset="1" stop-color="#D99A22"/>' +
-      '</linearGradient></defs>';
-    s += '<circle cx="120" cy="120" r="99" fill="none" stroke="#FFE9B0" stroke-width="11" opacity=".13"/>';
-    s += '<circle cx="120" cy="120" r="113" fill="none" stroke="url(#v205GoldGrad)" stroke-width="1.8" stroke-dasharray="2.6 6.2" opacity=".92"/>';
-    s += '<circle cx="120" cy="120" r="99" fill="none" stroke="url(#v205GoldGrad)" stroke-width="3.4" opacity="1"/>';
-    s += '<circle cx="120" cy="120" r="92" fill="none" stroke="#FFE9B0" stroke-width="1" opacity=".6"/>';
-    for (var t = 0; t < 24; t++) {
-      var a = (t * 15 - 90) * Math.PI / 180;
-      var r1 = t % 2 === 0 ? 103 : 106, r2 = 112;
-      s += '<line x1="' + (120 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (120 + Math.sin(a) * r1).toFixed(1) +
-        '" x2="' + (120 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (120 + Math.sin(a) * r2).toFixed(1) +
-        '" stroke="#F6C84C" stroke-width="' + (t % 2 === 0 ? 2.2 : 1.4) + '" opacity="' + (t % 2 === 0 ? .95 : .6) + '"/>';
+  /* ---------- 조선 천문도 · 금박 패철 SVG (외부 이미지 0 · filter 0) ---------- */
+  function starPath(pts) {
+    var d = '';
+    for (var i = 0; i < pts.length; i++) d += (i ? 'L' : 'M') + r1(pts[i][0]) + ' ' + r1(pts[i][1]);
+    return d;
+  }
+  function constellation(pts, rotDeg, radius) {
+    var s = '<g transform="rotate(' + rotDeg + ' 200 200) translate(200 ' + (200 - radius) + ')" opacity=".5">';
+    s += '<path d="' + starPath(pts) + '" fill="none" stroke="#e3c47e" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>';
+    for (var i = 0; i < pts.length; i++) s += '<circle cx="' + r1(pts[i][0]) + '" cy="' + r1(pts[i][1]) + '" r="1.5" fill="#f7e3ad"/>';
+    s += '</g>';
+    return s;
+  }
+  function outerChartSvg() {
+    var s = '<svg class="v205-svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">';
+    /* 극세 금박 동심원 */
+    s += '<circle cx="200" cy="200" r="194" fill="none" stroke="#d9b66a" stroke-width=".8" opacity=".58"/>';
+    s += '<circle cx="200" cy="200" r="188.5" fill="none" stroke="#f3d98f" stroke-width=".5" stroke-dasharray="0.9 3.3" opacity=".44"/>';
+    /* 24절기 눈금 (12지지 = 긴 눈금 · 24절기 = 짧은 눈금) */
+    for (var k = 0; k < 24; k++) {
+      var a = (k * 15 - 90) * Math.PI / 180, maj = (k % 2 === 0);
+      var r1v = maj ? 175 : 181, r2v = 187;
+      s += '<line x1="' + r1(200 + Math.cos(a) * r1v) + '" y1="' + r1(200 + Math.sin(a) * r1v) +
+        '" x2="' + r1(200 + Math.cos(a) * r2v) + '" y2="' + r1(200 + Math.sin(a) * r2v) +
+        '" stroke="#e8c87e" stroke-width="' + (maj ? 1.05 : 0.6) + '" opacity="' + (maj ? .66 : .38) + '"/>';
     }
-    for (var i = 0; i < RING_GLYPHS.length; i++) {
-      var ga = (i * 72 - 90) * Math.PI / 180;
-      var gx = 120 + Math.cos(ga) * 78, gy = 120 + Math.sin(ga) * 78;
-      s += '<text x="' + gx.toFixed(1) + '" y="' + (gy + 7).toFixed(1) + '" text-anchor="middle" font-size="22" font-weight="900" ' +
-        'font-family="Noto Serif KR, Noto Serif CJK KR, Noto Serif JP, serif" fill="' + RING_GLYPHS[i][1] + '" ' +
-        'stroke="#fff8e6" stroke-width=".6" stroke-opacity=".5">' + RING_GLYPHS[i][0] + '</text>';
+    /* 12지지 — 아주 작은 명조체 */
+    for (var b = 0; b < 12; b++) {
+      s += '<g transform="rotate(' + (b * 30) + ' 200 200)"><text x="200" y="36" text-anchor="middle" ' +
+        'font-family="Noto Serif KR, Noto Serif CJK KR, Noto Serif JP, Georgia, serif" font-size="10.5" font-weight="600" ' +
+        'fill="#d9b66a" opacity=".58">' + BRANCHES[b] + '</text></g>';
+    }
+    s += '<circle cx="200" cy="200" r="149" fill="none" stroke="#d9b66a" stroke-width=".6" opacity=".34"/>';
+    /* 별자리 선 — 북두칠성 + 작은 삼각 별자리 */
+    s += constellation([[-38, -6], [-22, 4], [-5, 0], [9, 8], [24, 5], [34, 16], [19, 21], [-38, -6]], 24, 120);
+    s += constellation([[-16, 4], [-4, -6], [6, 4], [-16, 4]], 140, 122);
+    s += constellation([[-12, -2], [0, 3], [10, -4]], 262, 121);
+    /* 산재한 미세 별 */
+    var stars = [[52, -128], [-70, -118], [96, -84], [-108, -40], [120, 34], [-118, 72], [40, 126], [-40, 130]];
+    for (var j = 0; j < stars.length; j++) {
+      var ang = j * 47 + 18;
+      s += '<g transform="rotate(' + ang + ' 200 200)"><circle cx="200" cy="' + (200 - 118) + '" r=".9" fill="#f3d98f" opacity=".5"/></g>';
+    }
+    /* 오행 木火土金水 — 은은한 세리프 명조 */
+    for (var i = 0; i < ELEMENTS.length; i++) {
+      s += '<g transform="rotate(' + (i * 72 - 90) + ' 200 200)"><text x="200" y="86" text-anchor="middle" ' +
+        'font-family="Noto Serif KR, Noto Serif CJK KR, Noto Serif JP, Georgia, serif" font-size="20" font-weight="700" ' +
+        'fill="' + ELEMENTS[i][1] + '" opacity=".86">' + ELEMENTS[i][0] + '</text></g>';
+    }
+    s += '<circle cx="200" cy="200" r="92" fill="none" stroke="#d9b66a" stroke-width=".7" opacity=".46"/>';
+    s += '<circle cx="200" cy="200" r="86" fill="none" stroke="#f3d98f" stroke-width=".5" stroke-dasharray="1 4" opacity=".34"/>';
+    /* 28수 미세 눈금 */
+    for (var m = 0; m < 28; m++) {
+      var am = (m * 360 / 28 - 90) * Math.PI / 180;
+      s += '<line x1="' + r1(200 + Math.cos(am) * 86) + '" y1="' + r1(200 + Math.sin(am) * 86) +
+        '" x2="' + r1(200 + Math.cos(am) * 90.5) + '" y2="' + r1(200 + Math.sin(am) * 90.5) +
+        '" stroke="#e8c87e" stroke-width=".7" opacity=".42"/>';
     }
     s += '</svg>';
     return s;
   }
+  function innerChartSvg() {
+    var s = '<svg class="v205-svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">';
+    s += '<circle cx="200" cy="200" r="84" fill="none" stroke="#d9b66a" stroke-width=".7" opacity=".48"/>';
+    s += '<circle cx="200" cy="200" r="76" fill="none" stroke="#f3d98f" stroke-width=".5" stroke-dasharray="1.1 3.6" opacity=".4"/>';
+    for (var k = 0; k < 8; k++) {
+      var a = (k * 45 - 90) * Math.PI / 180;
+      s += '<line x1="' + r1(200 + Math.cos(a) * 76) + '" y1="' + r1(200 + Math.sin(a) * 76) +
+        '" x2="' + r1(200 + Math.cos(a) * 84) + '" y2="' + r1(200 + Math.sin(a) * 84) +
+        '" stroke="#e8c87e" stroke-width=".8" opacity=".5"/>';
+    }
+    s += constellation([[-14, 2], [-2, -7], [9, 1], [-14, 2]], 40, 58);
+    s += '<circle cx="200" cy="200" r="46" fill="none" stroke="#d9b66a" stroke-width=".55" opacity=".34"/>';
+    s += '<circle cx="200" cy="200" r="30" fill="none" stroke="#f3d98f" stroke-width=".5" opacity=".3"/>';
+    s += '</svg>';
+    return s;
+  }
 
-  function buildRings() {
+  function buildAura() {
     var old = document.getElementById('v205Rings');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var el = document.createElement('div');
     el.id = 'v205Rings';
     el.className = 'v205-rings';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="v205-flash"></div>' +
+    el.innerHTML =
       '<div class="v205-glow"></div>' +
-      '<span class="v205-ring v205-ring-wood"></span>' +
-      '<span class="v205-ring v205-ring-fire"></span>' +
-      '<span class="v205-ring v205-ring-earth"></span>' +
-      '<span class="v205-ring v205-ring-metal"></span>' +
-      '<span class="v205-ring v205-ring-water"></span>' +
-      '<div class="v205-orbit">' + ringSvg() + '</div>' +
-      '<div class="v205-orbit v205-orbit-b"><svg class="v205-orbit-svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">' +
-        '<circle cx="120" cy="120" r="56" fill="none" stroke="#FFE9B0" stroke-width="2" stroke-dasharray="9 7" opacity=".9"/>' +
-        '<circle cx="120" cy="120" r="44" fill="none" stroke="url(#v205GoldGrad)" stroke-width="1.4" opacity=".75"/>' +
-      '</svg></div>' +
+      '<div class="v205-flash"></div>' +
+      '<div class="v205-rot v205-rot-a">' + outerChartSvg() + '</div>' +
+      '<div class="v205-rot v205-rot-b">' + innerChartSvg() + '</div>' +
       '<div class="v205-core"><span>命</span></div>';
     document.body.appendChild(el);
     return el;
   }
 
-  /* ---------- 금박 가루 파티클 (링 주변 한정 캔버스 — 전체 화면 clear 안 함) ---------- */
+  /* ---------- 미세 금박 티끌 (22개 · 저투명도 · 아주 느리게 떠오름) ---------- */
   function spawnDust(cx, cy) {
     var old = document.getElementById('v205Dust');
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    var w = Math.min(window.innerWidth, 440), h = Math.min(window.innerHeight, 560);
-    var left = Math.max(0, Math.round(cx - w / 2)), top = Math.max(0, Math.round(cy - h / 2));
-    var cw = Math.min(Math.round(w), Math.round(window.innerWidth - left)), ch = Math.min(Math.round(h), Math.round(window.innerHeight - top));
+    var cw = Math.round(window.innerWidth), ch = Math.min(Math.round(window.innerHeight), 560);
     var cv = document.createElement('canvas');
     cv.id = 'v205Dust';
     cv.className = 'v205-dust';
     cv.setAttribute('aria-hidden', 'true');
-    cv.style.left = left + 'px'; cv.style.top = top + 'px'; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    cv.style.left = '0px'; cv.style.top = '0px'; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     document.body.appendChild(cv);
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.max(1, Math.round(cw * dpr));
@@ -109,18 +158,15 @@
     if (!ctx) { if (cv.parentNode) cv.parentNode.removeChild(cv); return null; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var parts = [];
-    var N = 42;
-    var ox = cx - left, oy = cy - top;
-    for (var i = 0; i < N; i++) {
+    for (var i = 0; i < DUST_N; i++) {
       var ang = Math.random() * Math.PI * 2;
-      var rad = 22 + Math.random() * 66;
-      var spd = 24 + Math.random() * 88;
-      var life = 700 + Math.random() * 950;
+      var rad = 26 + Math.random() * 168;
+      var life = 1700 + Math.random() * 1100;
       parts.push({
-        x: ox + Math.cos(ang) * rad, y: oy + Math.sin(ang) * rad * 0.72,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.72 - 16 - Math.random() * 26,
-        r: 1.1 + Math.random() * 2.1, life: life, max: life,
-        a: 0.52 + Math.random() * 0.48, c: DUST_COLORS[i % DUST_COLORS.length], tw: Math.random() * 6.283
+        x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad * 0.66,
+        vx: (Math.random() - 0.5) * 5, vy: -(4 + Math.random() * 11),
+        r: 0.6 + Math.random() * 0.9, life: life, max: life,
+        a: 0.13 + Math.random() * 0.23, c: DUST_COLORS[i % DUST_COLORS.length], tw: Math.random() * 6.283
       });
     }
     st.dust = { cv: cv, ctx: ctx, parts: parts, w: cw, h: ch };
@@ -143,9 +189,9 @@
       if (p.life <= 0) continue;
       alive++;
       p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000;
-      p.vy += 22 * dt / 1000; p.vx *= 0.994;
+      p.vy -= 1.2 * dt / 1000;
       var t = p.life / p.max;
-      var al = Math.min(1, t * 1.8) * p.a * (0.78 + 0.22 * Math.sin(now / 90 + p.tw));
+      var al = Math.min(1, t * 2.2) * p.a * (0.72 + 0.28 * Math.sin(now / 420 + p.tw));
       ctx.globalAlpha = Math.max(0, al);
       ctx.fillStyle = p.c;
       ctx.beginPath();
@@ -153,14 +199,21 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (alive > 0 && st.playing) {
+    if (alive > 0 && st.dust === d) {
       st.raf = requestAnimationFrame(dustFrame);
     } else {
       st.raf = 0;
       try { ctx.clearRect(0, 0, d.w, d.h); } catch (e) {}
       if (d.cv && d.cv.parentNode) d.cv.parentNode.removeChild(d.cv);
-      st.dust = null;
+      if (st.dust === d) st.dust = null;
     }
+  }
+  function removeDust() {
+    if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} st.raf = 0; }
+    if (st.dust && st.dust.cv && st.dust.cv.parentNode) st.dust.cv.parentNode.removeChild(st.dust.cv);
+    st.dust = null;
+    var dust = document.getElementById('v205Dust');
+    if (dust && dust.parentNode) dust.parentNode.removeChild(dust);
   }
 
   /* ---------- 스크롤 진입 스태거 리빌 (보이는 카드만 · 탭 전환 포함) ---------- */
@@ -177,7 +230,6 @@
     el.classList.remove('v205-in');
     void el.offsetWidth;
     el.classList.add('v205-in');
-    /* 원국 8글자 — 카드가 처음 보일 때 v16 필러 스태거를 다시 켠다 */
     if (el.id === 'chartCard') {
       el.classList.remove('v16-enter'); void el.offsetWidth; el.classList.add('v16-enter');
       st.ioTimers.push(setTimeout(function () { if (el.isConnected) el.classList.remove('v16-enter'); }, 2200));
@@ -221,29 +273,35 @@
     var vr = document.getElementById('viewResult');
     if (!vr || vr.hidden) return;
     if (reduceMQ()) return;
-    if (st.playing) return; /* 연출 중이면 tSetup 타이머가 현재 DOM 으로 다시 건다 */
+    if (st.playing) return;
     var targets = $$(REVEAL_SEL, vr).filter(function (el) { return !el.closest('.pro-blind'); });
     if (!targets.length) return;
     if (st.io && st.ioTargets && st.ioTargets.length === targets.length && st.ioTargets[0] === targets[0] && st.ioTargets[st.ioTargets.length - 1] === targets[targets.length - 1]) return;
-    /* 해금·재잠금·재렌더 — 새로 나타난 카드가 다시 한 번 스태거로 떠오르도록 관찰 기록 초기화 */
     $$('[data-v205-played]', vr).forEach(function (el) { el.removeAttribute('data-v205-played'); el.classList.remove('v205-in'); });
     setupScrollReveal();
   }
 
   /* ---------- 정리 ---------- */
-  function finish() {
+  function clearTimers() {
     if (st.endT) { clearTimeout(st.endT); st.endT = 0; }
-    if (st.t1) { clearTimeout(st.t1); st.t1 = 0; }
-    if (st.t2) { clearTimeout(st.t2); st.t2 = 0; }
-    if (st.t3) { clearTimeout(st.t3); st.t3 = 0; }
     if (st.tSetup) { clearTimeout(st.tSetup); st.tSetup = 0; }
-    if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} st.raf = 0; }
+  }
+  /* 등장 연출만 정리 — 천문도 아우라는 배경에 남아 천천히 살아 숨쉰다 (스크롤 리빌 관찰 예약은 유지) */
+  function settle() {
+    if (st.endT) { clearTimeout(st.endT); st.endT = 0; }
+    removeDust();
+    st.playing = false;
+    var vr = document.getElementById('viewResult');
+    if (vr) vr.classList.remove('v205-enter');
+    if (document.getElementById('v205Rings')) st.phase = 'aura';
+    else st.phase = 'done';
+  }
+  /* 완전 제거 (결과 화면 이탈 · 재등장 준비) */
+  function teardown() {
+    clearTimers();
+    removeDust();
     st.playing = false;
     st.last = 0;
-    if (st.dust && st.dust.cv && st.dust.cv.parentNode) st.dust.cv.parentNode.removeChild(st.dust.cv);
-    st.dust = null;
-    var dust = document.getElementById('v205Dust');
-    if (dust && dust.parentNode) dust.parentNode.removeChild(dust);
     var rings = document.getElementById('v205Rings');
     if (rings && rings.parentNode) rings.parentNode.removeChild(rings);
     var vr = document.getElementById('viewResult');
@@ -260,63 +318,72 @@
     st.lastDelays = [];
     st.ioSeen = {};
     if (st.reduce) {
-      finish();
+      teardown();
       disconnectScrollReveal();
       st.phase = 'reduced';
       return;
     }
-    if (st.playing) finish();
     var vr = document.getElementById('viewResult');
     if (!vr || vr.hidden) return;
 
-    /* 이전 스크롤 리빌 흔적 초기화 (재계산·언어 전환 후) */
+    teardown();
     $$('[data-v205-played]', vr).forEach(function (el) { el.removeAttribute('data-v205-played'); el.classList.remove('v205-in'); });
 
-    buildRings();
+    buildAura();
     vr.classList.remove('v205-enter');
     void vr.offsetWidth;
     vr.classList.add('v205-enter');
 
     st.playing = true;
-    st.phase = 'rings';
+    st.phase = 'entrance';
 
     var cx = window.innerWidth / 2;
-    var cy = window.innerHeight * 0.36;
+    var cy = window.innerHeight * 0.30;
     spawnDust(cx, cy);
     st.last = 0;
     st.raf = requestAnimationFrame(dustFrame);
 
     /* 한지 두루마리 펼침(v18 ≈1.5초)이 끝난 뒤 스크롤 리빌 관찰 시작 — 접힌 레이아웃에서 잘못 발동하지 않게 */
     disconnectScrollReveal();
-    st.tSetup = setTimeout(function () { st.tSetup = 0; setupScrollReveal(); }, 1400);
-
-    st.t1 = setTimeout(function () { if (st.playing) st.phase = 'scroll'; }, 760);
-    st.t2 = setTimeout(function () { if (st.playing) st.phase = 'stagger'; }, 1320);
-    st.t3 = setTimeout(function () { if (st.playing) st.phase = 'dust'; }, 1850);
-    st.endT = setTimeout(function () { st.endT = 0; if (st.playing) finish(); }, 2800);
+    st.tSetup = setTimeout(function () { st.tSetup = 0; setupScrollReveal(); }, 1300);
+    st.endT = setTimeout(function () { st.endT = 0; if (st.playing) settle(); }, 1250);
   }
 
   function skip() {
     if (!st.playing && !document.getElementById('v205Rings')) return false;
     st.skipped++;
-    finish();
+    if (st.playing) settle();
     return true;
   }
 
   function onLeave() {
-    finish();
+    teardown();
     disconnectScrollReveal();
     $$('[data-v205-played]').forEach(function (el) { el.removeAttribute('data-v205-played'); el.classList.remove('v205-in'); });
     st.phase = 'idle';
   }
 
+  function spinDurations() {
+    function dur(sel) {
+      var e = document.querySelector(sel);
+      if (!e) return '';
+      try { return getComputedStyle(e).animationDuration; } catch (err) { return ''; }
+    }
+    return { a: dur('.v205-rot-a'), b: dur('.v205-rot-b') };
+  }
+
   function state() {
     var vr = document.getElementById('viewResult');
+    var rings = document.getElementById('v205Rings');
     return {
       playing: st.playing, phase: st.phase, reduce: reduceMQ(),
-      rings: !!document.getElementById('v205Rings'),
+      rings: !!rings, aura: !!(rings && rings.querySelector('.v205-rot-a')),
+      orbit: document.querySelectorAll('#v205Rings .v205-rot').length,
+      core: !!document.querySelector('#v205Rings .v205-core'),
+      flash: !!document.querySelector('#v205Rings .v205-flash'),
+      spin: spinDurations(),
       dust: !!document.getElementById('v205Dust'),
-      orbit: !!document.querySelector('#v205Rings .v205-orbit-svg'),
+      dustN: st.dust ? st.dust.parts.length : 0,
       enter: !!(vr && vr.classList.contains('v205-enter')),
       plays: st.plays, skipped: st.skipped, lastAt: st.lastAt,
       revealed: st.revealed, ioBatches: st.ioBatches, ioWatching: st.io ? 1 : 0,
