@@ -28,8 +28,9 @@
         바깥 21s 순회전·안쪽 29s 역회전, 표지가 걷히면 같은 자리·위상의 입력 아우라가 끊김 없이 이어받아 결과 화면 아우라로 자연스럽게 넘어간다. · SW unmyeong-shell-v20-5-3
    v18: 100% 성우 MP3 클립(로봇 TTS 0% · 4개국 75클립 24kHz 모노 64kbps -17 LUFS) 음성 풀이,
         한지 두루마리 붓글씨 · 오행 5기운 레이더 · 점괘 카드 3장 · 내 사주 포스터(1080×1920 PNG).
-        영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다(성우 mp3 미캐시). */
-const CACHE = 'unmyeong-shell-v20-5-3';
+        영상·음성(media/Range) 요청은 서비스 워커 캐시를 거치지 않고 브라우저에 그대로 넘긴다(성우 mp3 미캐시).
+   v20.5.4: 앱 업데이트 안내 표준(js/daon-update.js?v=20270102a · version.json latestVersion 19.2.0) — 앱 진입 시 최신 버전보다 낮으면 딥네이비+로열골드 업데이트 모달. version.json은 캐시하지 않고 네트워크에서 새로 읽는다. · SW unmyeong-shell-v20-5-4 */
+const CACHE = 'unmyeong-shell-v20-5-4';
 const FILES = [
   './',
   './index.html',
@@ -85,6 +86,7 @@ const FILES = [
   './js/v205.js?v=4',
   './js/app.js?v=17',
   './js/pro.js?v=7',
+  './js/daon-update.js?v=20270102a',
   './assets/og-cover.jpg',
   './assets/splash-bg.jpg',
   './assets/splash-wide.jpg',
@@ -141,6 +143,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
+
+  /* v20.5.4: version.json(업데이트 안내 기준)은 서비스 워커 캐시를 거치지 않고 항상 네트워크에서 새로 읽는다 */
+  if (/\/version\.json$/i.test(path)) return;
 
   /* v17: 영상·음성(media)과 Range(부분 요청)는 서비스 워커 캐시를 우회 — 스트리밍·구간 요청 보호 */
   let hasRange = false;
