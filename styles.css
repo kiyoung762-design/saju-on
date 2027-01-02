@@ -261,6 +261,8 @@ html[data-lang="hi"] .seal-hero{color:#FFE2A6;border-color:#FFB020;background:rg
 .disclaimer{margin:16px 4px 0;font-size:11.5px;line-height:1.55;color:var(--muted);text-align:center}
 .foot{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:11.5px;color:var(--muted)}
 .foot a{color:var(--ink-2);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.foot a.foot-apps{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink-2);font-size:11px;font-weight:800;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;transition:.15s}
+.foot a.foot-apps:hover,.foot a.foot-apps:focus-visible{background:var(--card-2);color:var(--ink)}
 .foot-dot{opacity:.5}
 
 /* ---------- result head ---------- */
